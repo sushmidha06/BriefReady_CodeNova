@@ -21,11 +21,11 @@
           <button type="button" @click="$emit('startAnalyse')" class="text-[#D4FF24] transition-colors">
             Analyze Request
           </button>
-          <a href="#adaption-architecture" class="hover:text-[#D4FF24] transition-colors">
-            Adaption Arch
-          </a>
           <button type="button" @click="$emit('openModule', 'clarification-agent')" class="hover:text-[#D4FF24] transition-colors">
             Clarifications
+          </button>
+          <button type="button" @click="$emit('openModule', 'scope-change')" class="hover:text-[#D4FF24] transition-colors">
+            Scope &amp; Risk
           </button>
           <button type="button" @click="$emit('openModule', 'integrations')" class="hover:text-[#D4FF24] transition-colors">
             Integrations
