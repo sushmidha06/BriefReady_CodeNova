@@ -18,6 +18,7 @@ import { generateChatReply } from '../shared/chatbot.js';
 import { checkRateLimitAsync, validateSubmissionGuard } from './rateLimit.js';
 import { getConfiguredLLMProviders } from '../shared/llm.js';
 import emailHandler from '../api/email.js';
+import healthHandler from '../api/health.js';
 import projectsHandler from '../api/projects.js';
 import calendarHandler from '../api/calendar.js';
 import meetingsHandler from '../api/meetings.js';
@@ -172,6 +173,10 @@ export function createApp() {
   app.all('/api/integrations/:integrationAction', (req, res) => {
     req.query = { ...req.query, integrationAction: req.params.integrationAction };
     return emailHandler(req, res);
+  });
+  app.all('/api/auth/:authAction', (req, res) => {
+    req.query = { ...req.query, authAction: req.params.authAction };
+    return healthHandler(req, res);
   });
 
   // Serve built frontend in production

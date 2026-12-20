@@ -1,6 +1,11 @@
+import { handleAuthRequest } from '../shared/auth.js';
 import { getConfiguredLLMProviders } from '../shared/llm.js';
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
+  if (req.query?.authAction) {
+    return handleAuthRequest(req, res, String(req.query.authAction));
+  }
+
   const providers = getConfiguredLLMProviders();
   const primary = providers[0] || null;
 

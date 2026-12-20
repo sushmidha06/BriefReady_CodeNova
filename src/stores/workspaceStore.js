@@ -122,7 +122,9 @@ export const useWorkspaceStore = defineStore('workspace', {
         googleOAuthConfigured: false,
         microsoftOAuthConfigured: false,
         connected: { google: false, microsoft: false }
-      }
+      },
+      authUser: null,
+      authGoogleConfigured: false
     };
   },
 
@@ -537,6 +539,65 @@ export const useWorkspaceStore = defineStore('workspace', {
         a.enabled = !a.enabled;
         this.persist();
       }
+    },
+
+    async fetchAuthSession() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const data = await res.json();
+          this.authUser = data.user || null;
+          this.authGoogleConfigured = Boolean(data.googleOAuthConfigured);
+        }
+      } catch {
+        /* ignore offline */
+      }
+    },
+
+    async signUp({ fullName, email, password, confirmPassword, agreedTerms }) {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, email, password, confirmPassword, agreedTerms })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Account creation failed.');
+      this.authUser = data.user;
+      this.logActivity(`Created account: ${data.user.email}`, 'Auth');
+      return data.user;
+    },
+
+    async signIn({ email, password, rememberMe = false }) {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, rememberMe })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Invalid email or password.');
+      this.authUser = data.user;
+      this.logActivity(`Signed in: ${data.user.email}`, 'Auth');
+      return data.user;
+    },
+
+    async resetPassword({ email, newPassword }) {
+      const res = await fetch('/api/auth/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Password reset failed.');
+      return data;
+    },
+
+    async signOut() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch {
+        /* ignore */
+      }
+      this.authUser = null;
     }
   }
 });

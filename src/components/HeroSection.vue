@@ -32,14 +32,46 @@
           </button>
         </nav>
 
-        <button
-          type="button"
-          @click="$emit('openModule', 'home')"
-          class="lime-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-[0.16em]"
-        >
-          Dashboard
-          <ArrowRight class="w-3.5 h-3.5" />
-        </button>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <template v-if="ws.authUser">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1558C9]/20 border border-[#1558C9]/50 text-xs text-[#DCE7FF]">
+              <UserCheck class="w-3.5 h-3.5 text-[#BFE268]" />
+              {{ ws.authUser.name }}
+            </span>
+            <button
+              type="button"
+              @click="ws.signOut()"
+              class="px-3 py-2 rounded-full border border-white/15 text-xs text-[#B8C7E8] hover:border-[#FF4D6D]/60 hover:text-[#FFB3C0] transition-colors"
+            >
+              Sign Out
+            </button>
+          </template>
+          <template v-else>
+            <button
+              type="button"
+              @click="$emit('openAuth', 'login')"
+              class="px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.03] text-xs font-medium text-[#DCE7FF] hover:border-[#4B8BFF] hover:text-white transition-colors"
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              @click="$emit('openAuth', 'signup')"
+              class="hidden sm:inline-flex px-3.5 py-2 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/20 text-xs font-medium text-[#CFE0FF] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
+            >
+              Sign Up
+            </button>
+          </template>
+
+          <button
+            type="button"
+            @click="$emit('openModule', 'home')"
+            class="lime-btn inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-[0.14em]"
+          >
+            Dashboard
+            <ArrowRight class="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </header>
 
@@ -139,8 +171,11 @@
 </template>
 
 <script setup>
-import { ArrowRight, Play } from 'lucide-vue-next';
+import { ArrowRight, Play, UserCheck } from 'lucide-vue-next';
+import { useWorkspaceStore } from '@/stores/workspaceStore';
 import HeroCanvas3D from './HeroCanvas3D.vue';
 
-defineEmits(['tryDemo', 'startAnalyse', 'openModule']);
+const ws = useWorkspaceStore();
+
+defineEmits(['tryDemo', 'startAnalyse', 'openModule', 'openAuth']);
 </script>

@@ -7,11 +7,19 @@
     @apply-answers="applyClientAnswers"
   />
 
+  <AuthGlassPage
+    v-else-if="authMode"
+    :initial-mode="authMode"
+    @close="authMode = null"
+    @authenticated="onAuthenticated"
+  />
+
   <div v-else-if="showLanding" class="min-h-screen bg-[#030407] text-[#F5F7FF] flex flex-col">
     <HeroSection
       @start-analyse="enterWorkspace('clarify')"
       @open-module="enterWorkspace"
       @try-demo="runLiveDemo"
+      @open-auth="(m) => (authMode = m)"
     />
     <FeaturesCarousel3D @open-feature="enterWorkspace" />
     <ArchitectureFooter @open-module="enterWorkspace" />
@@ -29,6 +37,7 @@
         :has-analysis="store.hasAnalysis"
         @open-export="exportOpen = true"
         @open-landing="showLanding = true"
+        @open-auth="(m) => (authMode = m)"
         @toggle-mobile="mobileSidebarOpen = !mobileSidebarOpen"
       />
 
@@ -94,6 +103,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import SidebarNav from '@/components/SidebarNav.vue';
+import AuthGlassPage from '@/components/AuthGlassPage.vue';
 import HeroSection from '@/components/HeroSection.vue';
 import FeaturesCarousel3D from '@/components/FeaturesCarousel3D.vue';
 import Navbar from '@/components/Navbar.vue';
@@ -123,6 +133,7 @@ import ClientAnswerPage from '@/components/ClientAnswerPage.vue';
 const store = useBriefStore();
 const ws = useWorkspaceStore();
 const showLanding = ref(true);
+const authMode = ref(null);
 const exportOpen = ref(false);
 const chatOpen = ref(false);
 const mobileSidebarOpen = ref(false);
@@ -137,6 +148,12 @@ function enterWorkspace(mod = 'home') {
   showLanding.value = false;
 }
 
+function onAuthenticated() {
+  authMode.value = null;
+  ws.setModule('clarify');
+  showLanding.value = false;
+}
+
 async function runLiveDemo() {
   showLanding.value = false;
   ws.setModule('clarify');
@@ -145,6 +162,7 @@ async function runLiveDemo() {
 
 onMounted(() => {
   ws.refreshIntegrations();
+  ws.fetchAuthSession();
   try {
     const params = new URLSearchParams(window.location.search);
     if (params.get('clientMode') === '1' && params.get('brief')) {

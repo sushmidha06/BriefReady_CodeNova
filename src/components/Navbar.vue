@@ -15,7 +15,26 @@
       <h2 class="text-sm font-grotesk font-bold text-white truncate">{{ pageTitle }}</h2>
     </div>
 
-    <div class="flex items-center gap-2.5">
+    <div class="flex items-center gap-2">
+      <button
+        v-if="!ws.authUser"
+        type="button"
+        @click="$emit('openAuth', 'login')"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-xs font-medium text-[#CFE0FF] hover:border-[#4B8BFF] transition-colors"
+      >
+        <LogIn class="w-3.5 h-3.5 text-[#93B8FF]" />
+        Sign In
+      </button>
+      <div
+        v-else
+        class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#1558C9]/50 bg-[#1558C9]/15 text-xs text-[#DCE7FF]"
+      >
+        <span class="truncate max-w-[110px]">{{ ws.authUser.name }}</span>
+        <button type="button" @click="ws.signOut()" class="text-[#93A0C0] hover:text-[#FFB3C0]" title="Sign Out">
+          <LogOut class="w-3 h-3" />
+        </button>
+      </div>
+
       <button
         type="button"
         @click="$emit('openLanding')"
@@ -51,14 +70,14 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Download, Menu, Plus, Sparkles } from 'lucide-vue-next';
+import { Download, LogIn, LogOut, Menu, Plus, Sparkles } from 'lucide-vue-next';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 
 defineProps({
   hasAnalysis: { type: Boolean, default: false }
 });
 
-defineEmits(['openExport', 'toggleMobile', 'openLanding']);
+defineEmits(['openExport', 'toggleMobile', 'openLanding', 'openAuth']);
 
 const ws = useWorkspaceStore();
 

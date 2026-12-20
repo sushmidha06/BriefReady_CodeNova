@@ -15,6 +15,10 @@
       "source": "/api/integrations/:integrationAction",
       "destination": "/api/email?integrationAction=:integrationAction"
     },
+    {
+      "source": "/api/auth/:authAction",
+      "destination": "/api/health?authAction=:authAction"
+    },
     { "source": "/((?!api/.*).*)", "destination": "/index.html" }
   ]
 }
