@@ -20,12 +20,11 @@
         </div>
       </a>
 
-      <!-- Minimal uppercase navigation matching reference aesthetic -->
+      <!-- Minimal uppercase navigation -->
       <nav class="hidden md:flex items-center gap-8 text-[11px] font-medium uppercase tracking-[0.22em] text-[#A8B4D4]">
+        <a href="#top" class="hover:text-[#D4FF24] transition-colors">Overview</a>
         <a href="#workspace" class="hover:text-[#D4FF24] transition-colors">Analyse</a>
-        <a href="#features" class="hover:text-[#D4FF24] transition-colors">Capabilities</a>
-        <a href="#architecture" class="hover:text-[#D4FF24] transition-colors">Architecture</a>
-        <a href="#safety" class="hover:text-[#D4FF24] transition-colors">AI Guard</a>
+        <a v-if="hasAnalysis" href="#dashboard" class="hover:text-[#D4FF24] transition-colors">Dashboard</a>
       </nav>
 
       <!-- Actions -->

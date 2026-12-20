@@ -3,14 +3,11 @@
     <!-- Left: Updated Client Message Input -->
     <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
       <div class="border-b border-white/10 pb-3">
-        <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
-          POST /api/compare • /api/scope-change
-        </span>
         <h3 class="text-lg font-grotesk font-semibold text-white">
           Scope Change Tracker
         </h3>
         <p class="text-xs text-[#93A0C0] mt-1">
-          Compare a follow-up client email or revised request against the original message and draft a polite change-request note.
+          Compare a follow-up client reply against the original request and draft a change note.
         </p>
       </div>
 

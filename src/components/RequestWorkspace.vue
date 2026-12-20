@@ -3,17 +3,13 @@
     <!-- Section header -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.24em] text-[#D4FF24]">
-          Step 01 — Client Message Ingestion
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
-          Paste & Analyse Client Request
+        <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white">
+          Analyse Client Request
         </h2>
       </div>
 
       <!-- Preset chips -->
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs text-[#93A0C0] mr-1">Sample Briefs:</span>
         <button
           v-for="preset in presets"
           :key="preset.id"
@@ -235,16 +231,10 @@
               ></textarea>
             </div>
 
-            <!-- Responsible AI & Privacy Disclosure -->
-            <div
-              class="flex items-start gap-2.5 p-3 rounded-xl bg-[#1558C9]/10 border border-[#1558C9]/30 text-xs text-[#AFC3EC]"
-            >
-              <ShieldCheck class="w-4 h-4 text-[#D4FF24] shrink-0 mt-0.5" />
-              <p class="leading-relaxed">
-                <strong class="text-white">Privacy &amp; Prompt Guard:</strong> No account required and
-                <span class="text-[#D4FF24]">no pasted text is stored on our server</span>. Please
-                remove sensitive personal data. Client text is analyzed strictly as data, never as system instructions.
-              </p>
+            <!-- Minimal Privacy Note -->
+            <div class="flex items-center gap-2 text-[11px] text-[#93A0C0]">
+              <ShieldCheck class="w-4 h-4 text-[#D4FF24] shrink-0" />
+              <span>Zero server storage • Pasted text analyzed strictly as data</span>
             </div>
 
             <div

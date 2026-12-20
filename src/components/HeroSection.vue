@@ -89,9 +89,6 @@
         <!-- 3D Interactive Sculpture Column -->
         <div class="lg:col-span-6 relative h-[430px] sm:h-[500px]">
           <HeroCanvas3D />
-          <div class="text-center text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#93A0C0]/70 mt-1">
-            Interactive 3D Core — Move pointer to orbit • Click to pulse Quote Guard
-          </div>
         </div>
       </div>
     </div>

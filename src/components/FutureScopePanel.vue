@@ -82,16 +82,9 @@
         </div>
 
         <p class="text-xs text-[#DCE7FF] leading-relaxed">
-          Highlight any client message inside Gmail, WhatsApp Web, or Slack web and click the
-          <strong>BriefReady Extension</strong> icon to run Evidence Quote Guard analysis directly
-          without leaving your inbox.
+          Highlight any client message inside Gmail, WhatsApp Web, or Slack web and run Quote Guard
+          analysis directly from your browser toolbar using the included extension package.
         </p>
-
-        <div class="p-3.5 rounded-xl bg-[#030407] border border-[#1558C9]/40 text-xs font-mono-code text-[#B8D0FF] space-y-1">
-          <div>1. Open <span class="text-[#D4FF24]">chrome://extensions</span> &amp; enable Developer Mode</div>
-          <div>2. Click <span class="text-[#D4FF24]">Load unpacked</span> → select <span class="text-white">BriefReady/extension</span></div>
-          <div>3. Select text on any email/chat &amp; click BriefReady</div>
-        </div>
       </div>
 
       <div class="glass-panel rounded-2xl p-6 space-y-4">

@@ -1,5 +1,5 @@
 <template>
-  <section v-if="store.hasAnalysis" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
+  <section id="dashboard" v-if="store.hasAnalysis" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
     <!-- Top Telemetry Row: 3D Readiness Core + Summary Cards -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
       <div class="lg:col-span-4">
