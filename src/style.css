@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-midnight: #030407;
+    --bg-elevated: #080b14;
+    --bg-glass: rgba(10, 14, 26, 0.72);
+    --cobalt: #1558C9;
+    --cobalt-bright: #3B82F6;
+    --acid-lime: #D4FF24;
+    --text-primary: #F5F7FF;
+    --text-muted: #93A0C0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #030407;
+    color: #F5F7FF;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 75% 18%, rgba(21, 88, 201, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 18% 72%, rgba(212, 255, 36, 0.06) 0%, transparent 40%),
+      #030407;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-grotesk {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Editorial cobalt & acid-lime glass surface */
+.glass-panel {
+  background: linear-gradient(145deg, rgba(11, 16, 31, 0.86), rgba(4, 6, 12, 0.92));
+  border: 1px solid rgba(21, 88, 201, 0.28);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+}
+
+.glass-panel-lime {
+  background: linear-gradient(145deg, rgba(14, 19, 28, 0.9), rgba(3, 4, 7, 0.96));
+  border: 1px solid rgba(212, 255, 36, 0.35);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.7),
+    0 0 36px rgba(212, 255, 36, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+/* Custom hairline & glow */
+.cobalt-glow {
+  box-shadow: 0 0 40px rgba(21, 88, 201, 0.38);
+}
+
+.lime-glow {
+  box-shadow: 0 0 28px rgba(212, 255, 36, 0.35);
+}
+
+.lime-btn {
+  background-color: #D4FF24;
+  color: #030407;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease;
+}
+
+.lime-btn:hover {
+  background-color: #e2ff61;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(212, 255, 36, 0.38);
+}
+
+.lime-btn:active {
+  transform: translateY(0);
+}
+
+/* 3D Perspective utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #030407;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(21, 88, 201, 0.45);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D4FF24;
+}
+
+/* Print export styling */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

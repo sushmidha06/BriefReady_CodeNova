@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.*
+.vercel/
+Intelligent-Multi-Agent-Productivity-Assistant/
+*.log
+.DS_Store

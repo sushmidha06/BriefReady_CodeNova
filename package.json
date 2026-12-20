@@ -1,0 +1,37 @@
+{
+  "name": "briefready",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BriefReady — AI-Powered Project Requirement Clarification Platform by Team CODENOVA",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,green \"node server/index.js\" \"vite\"",
+    "dev:web": "vite",
+    "dev:api": "node server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "lucide-vue-next": "^0.475.0",
+    "pinia": "^2.3.1",
+    "three": "^0.173.0",
+    "vue": "^3.5.13",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.9",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "concurrently": "^9.1.2",
+    "rollup": "npm:@rollup/wasm-node@^4.71.1",
+    "tailwindcss": "^4.0.9",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.7"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.34.0"
+  }
+}
