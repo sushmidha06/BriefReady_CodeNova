@@ -81,6 +81,16 @@
           </option>
         </select>
 
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs border border-white/15 bg-[#030407] text-[#CFE0FF] cursor-pointer hover:border-[#1558C9]">
+          <input
+            type="checkbox"
+            :checked="store.autoSaveEnabled"
+            @change="store.toggleAutoSave()"
+            class="accent-[#D4FF24]"
+          />
+          <span>Auto-Save</span>
+        </label>
+
         <button
           type="button"
           @click="saveDraft"
@@ -278,7 +288,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import { FileText, FileUp, ImagePlus, Mic, ShieldCheck, Sparkles } from 'lucide-vue-next';
 import { PRESET_REQUESTS, useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
@@ -312,6 +322,23 @@ const dragging = ref(false);
 const uploadedImages = ref([]);
 const extractionStatus = ref('');
 const extractionError = ref('');
+
+let autoSaveTimer = null;
+
+watch(
+  () => [store.requestText, store.projectContext, store.autoSaveEnabled],
+  () => {
+    if (!store.autoSaveEnabled) return;
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+      store.autoSaveActiveDraft();
+    }, 600);
+  }
+);
+
+onBeforeUnmount(() => {
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+});
 
 function selectPreset(preset) {
   store.loadPreset(preset);

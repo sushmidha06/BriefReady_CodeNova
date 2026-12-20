@@ -1,11 +1,21 @@
+import crypto from 'crypto';
+
 const ipBuckets = new Map();
 
+export function hashIp(ip) {
+  return crypto
+    .createHash('sha256')
+    .update(String(ip || 'unknown'))
+    .digest('hex')
+    .slice(0, 24);
+}
+
 /**
- * Simple in-memory per-IP sliding-window rate limiter.
- * No pasted client text is stored.
+ * In-memory per-IP sliding-window rate limiter.
+ * Stores hashed IPs only; no pasted client text is retained.
  */
 export function checkRateLimit(ip, { windowMs = 60_000, maxRequests = 45 } = {}) {
-  const key = ip || 'unknown';
+  const key = hashIp(ip);
   const now = Date.now();
   const timestamps = (ipBuckets.get(key) || []).filter((ts) => now - ts < windowMs);
 
@@ -13,7 +23,8 @@ export function checkRateLimit(ip, { windowMs = 60_000, maxRequests = 45 } = {})
     return {
       allowed: false,
       remaining: 0,
-      retryAfterSec: Math.ceil((windowMs - (now - timestamps[0])) / 1000)
+      retryAfterSec: Math.ceil((windowMs - (now - timestamps[0])) / 1000),
+      backend: 'memory'
     };
   }
 
@@ -22,8 +33,63 @@ export function checkRateLimit(ip, { windowMs = 60_000, maxRequests = 45 } = {})
   return {
     allowed: true,
     remaining: maxRequests - timestamps.length,
-    retryAfterSec: 0
+    retryAfterSec: 0,
+    backend: 'memory'
   };
+}
+
+/**
+ * Production rate limiter using Upstash Redis / Vercel KV REST API when configured
+ * (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` or `KV_REST_API_URL` + `KV_REST_API_TOKEN`),
+ * falling back cleanly to the in-memory sliding window limiter.
+ */
+export async function checkRateLimitAsync(ip, { windowMs = 60_000, maxRequests = 45 } = {}) {
+  const kvUrl =
+    typeof process !== 'undefined'
+      ? process.env?.UPSTASH_REDIS_REST_URL || process.env?.KV_REST_API_URL
+      : '';
+  const kvToken =
+    typeof process !== 'undefined'
+      ? process.env?.UPSTASH_REDIS_REST_TOKEN || process.env?.KV_REST_API_TOKEN
+      : '';
+
+  if (!kvUrl || !kvToken) {
+    return checkRateLimit(ip, { windowMs, maxRequests });
+  }
+
+  const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
+  const hashedKey = `br:rl:${hashIp(ip)}:${Math.floor(Date.now() / windowMs)}`;
+
+  try {
+    const resp = await fetch(`${kvUrl.replace(/\/$/, '')}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${kvToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify([
+        ['INCR', hashedKey],
+        ['EXPIRE', hashedKey, String(windowSec)]
+      ])
+    });
+
+    if (!resp.ok) {
+      return checkRateLimit(ip, { windowMs, maxRequests });
+    }
+
+    const results = await resp.json();
+    const count = Number(results?.[0]?.result ?? 1);
+    const allowed = count <= maxRequests;
+
+    return {
+      allowed,
+      remaining: Math.max(0, maxRequests - count),
+      retryAfterSec: allowed ? 0 : windowSec,
+      backend: 'upstash-kv'
+    };
+  } catch {
+    return checkRateLimit(ip, { windowMs, maxRequests });
+  }
 }
 
 /**

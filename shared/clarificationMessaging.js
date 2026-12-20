@@ -1,4 +1,5 @@
 import { analyzeWithRules } from './analyzer.js';
+import { callLLM } from './llm.js';
 import { verifyQuoteAgainstSource } from './quoteGuard.js';
 
 const GROUP_META = [
@@ -154,54 +155,22 @@ export async function generateClarificationMessageWithAI(params = {}) {
   const base = generateClarificationMessage(params);
   if (base.openCount === 0) return { ...base, aiPolished: false };
 
-  const openAiKey = typeof process !== 'undefined' ? process.env?.OPENAI_API_KEY : undefined;
-  const groqKey = typeof process !== 'undefined' ? process.env?.GROQ_API_KEY : undefined;
-  if (!openAiKey && !groqKey) {
-    return { ...base, aiPolished: false };
-  }
-
-  const endpoint = openAiKey
-    ? 'https://api.openai.com/v1/chat/completions'
-    : 'https://api.groq.com/openai/v1/chat/completions';
-  const apiKey = openAiKey || groqKey;
-  const model = openAiKey ? 'gpt-4o-mini' : 'llama-3.3-70b-versatile';
-
   const allowedQuestions = base.groups
     .flatMap((g) => g.items.map((i) => `[${g.title}] ${i.question}`))
     .join('\n');
 
-  try {
-    const resp = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.3,
-        messages: [
-          {
-            role: 'system',
-            content:
-              'You are a polite freelance project coordinator. Rewrite ONLY the provided clarification questions into one grouped, clear, friendly message for the specified channel. Do NOT invent new requirements or extra questions.'
-          },
-          {
-            role: 'user',
-            content: `Channel: ${params.channel || 'email'}\nTone: ${params.tone || 'friendly'}\nLength: ${params.length || 'standard'}\nClient: ${params.clientName || 'Client'}\nProject: ${params.analysis?.brief?.projectTitle || 'Project'}\n\nQuestions to group and ask:\n${allowedQuestions}`
-          }
-        ]
-      })
-    });
+  const llmRes = await callLLM({
+    systemPrompt:
+      'You are a polite freelance project coordinator. Rewrite ONLY the provided clarification questions into one grouped, clear, friendly message for the specified channel. Do NOT invent new requirements or extra questions.',
+    userPrompt: `Channel: ${params.channel || 'email'}\nTone: ${params.tone || 'friendly'}\nLength: ${params.length || 'standard'}\nClient: ${params.clientName || 'Client'}\nProject: ${params.analysis?.brief?.projectTitle || 'Project'}\n\nQuestions to group and ask:\n${allowedQuestions}`,
+    temperature: 0.3,
+    maxTokens: 700
+  });
 
-    if (!resp.ok) return { ...base, aiPolished: false };
-    const data = await resp.json();
-    const polished = String(data?.choices?.[0]?.message?.content || '').trim();
-    if (polished.length < 30) return { ...base, aiPolished: false };
-    return { ...base, message: polished, aiPolished: true };
-  } catch {
-    return { ...base, aiPolished: false };
+  if (llmRes?.text && llmRes.text.length >= 30) {
+    return { ...base, message: llmRes.text, aiPolished: true, provider: llmRes.provider };
   }
+  return { ...base, aiPolished: false };
 }
 
 const NON_ANSWER_PATTERNS = [

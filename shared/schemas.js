@@ -171,6 +171,15 @@ export const ScopeChangeItemSchema = z.object({
 
 export const ScopeChangeResponseSchema = z.object({
   items: z.array(ScopeChangeItemSchema),
+  textDiff: z
+    .array(
+      z.object({
+        value: z.string(),
+        added: z.boolean().default(false),
+        removed: z.boolean().default(false)
+      })
+    )
+    .default([]),
   summary: z.string(),
   changeRequestNote: z.string().default(''),
   quoteGuard: QuoteGuardAuditSchema

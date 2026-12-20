@@ -154,31 +154,59 @@ npm test
 
 ## Environment Variables
 
-BriefReady runs out of the box using its deterministic rule engine with zero API keys required. Optionally configure an LLM key on the server only:
+BriefReady runs out of the box using its deterministic rule engine with zero API keys required. Optionally configure server-side credentials for live LLM enrichment, distributed KV rate limiting, or OAuth:
 
 | Variable | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `PORT` | No | `3001` | Port for the Express server |
-| `OPENAI_API_KEY` | No | — | Enables optional OpenAI enrichment (verified by Zod & Quote Guard) |
-| `OPENAI_MODEL` | No | `gpt-4o-mini` | Model used when `OPENAI_API_KEY` is set |
+| `ANTHROPIC_API_KEY` | No | — | Optional Anthropic Claude LLM key for `shared/llm.js` |
+| `OPENAI_API_KEY` | No | — | Optional OpenAI key (`shared/llm.js`, Vision OCR, Whisper audio) |
+| `GROQ_API_KEY` | No | — | Optional Groq key (`shared/llm.js`, Whisper audio fallback) |
+| `UPSTASH_REDIS_REST_URL` / `TOKEN` | No | — | Optional Upstash Redis / Vercel KV REST credentials for hashed-IP rate limiting |
 
 ---
 
-## Security & Responsible AI
+## AI Use, Privacy Limits & Known Limits (Disclosures)
 
-- **Prompt Injection Defense**: Pasted client text is treated strictly as untrusted data, never as system instructions.
-- **No Unverified Claims**: Requirements are never marked Confirmed without a verbatim supporting quote verified by `applyQuoteGuard`.
-- **Human-in-the-Loop Control**: Users can edit, clarify, override, or reject every extracted item.
-- **Stateless Privacy**: No server-side persistence of pasted client messages.
-- **Input & Abuse Protection**: Zod schema limits, honeypot field, minimum submit-time check, and per-IP sliding-window rate limiting.
+### AI Use Disclosure
+- **Hybrid Architecture**: BriefReady combines a deterministic rule engine (`shared/rules.js`, `shared/analyzer.js`) with an optional multi-provider LLM wrapper (`shared/llm.js` supporting Anthropic, OpenAI, and Groq).
+- **Evidence Quote Guard**: Every quote returned by rules or an LLM is verified verbatim against the source request (`shared/quoteGuard.js`). Unverified quotes are rejected before display.
+- **Multimodal Extraction**: Screenshot/scanned-PDF OCR uses browser-side `tesseract.js` (or OpenAI Vision when configured); voice transcription uses OpenAI/Groq Whisper and fails transparently (`503`) when no speech key is set.
+- **AI Assistance**: Built with Vue 3, Three.js, Pinia, Tailwind CSS, Zod, `diff`, `tesseract.js`, `unpdf`, `mammoth`, and Vitest, with AI coding assistance used during development.
+
+### Privacy & Security Limits
+- **Stateless Requests**: Pasted client messages are not persisted on the server database; auto-saved drafts and workspace items are stored locally in the user's browser (`localStorage`).
+- **Third-Party LLM Transfer**: When `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GROQ_API_KEY` is configured on the server, submitted request text is sent to that LLM provider for extraction—users are advised to redact sensitive PII.
+- **Rate Limiting & OAuth**: `server/rateLimit.js` stores SHA-256 hashed IPs only (`br:rl:<hash>`); OAuth integration tokens stay server-side in AES-256-GCM encrypted HTTP-only cookies.
+- **Human-in-the-Loop Control**: Every label, deliverable, clarification message, email, Slack/Discord message, or calendar write requires explicit user confirmation.
+
+### Known Limits
+- **Rule vs. Live LLM Boundaries**: Without a live server LLM key configured, extraction relies on pattern rules (`shared/rules.js`) and may miss deeply implicit domain context outside built-in English and Tanglish/Hinglish rules.
+- **Live Cloud Secrets & Human Evaluation**: Automated tests verify Anthropic/OpenAI/Groq and Upstash KV paths with mocked responses unless real keys are added in Vercel Project Environment Variables; external human participant surveys/interviews must be collected separately and are not simulated in code.
+
+---
+
+## Automated Evaluation Benchmark (`scripts/run-evaluation.mjs`)
+
+Measured directly across the 20-request annotated benchmark (`node scripts/run-evaluation.mjs`):
+
+| Metric | Target | Measured Benchmark Result |
+| :--- | :--- | :--- |
+| Quote Accuracy (verbatim source match) | `100%` | `100%` (`82 / 82` verified quotes) |
+| Missing-Decision Coverage | `>= 80%` | `100%` (`39 / 39` expected gaps detected) |
+| False-Confirmed Rate | `< 5%` | `0%` (`0 / 59` confirmed items unverified or vague) |
+| Readiness Status Agreement | `>= 80%` | `95%` (`19 / 20` matching readiness status) |
+| Time to Question List | `~ 1 min` | `36.88 ms` total (`1.844 ms` avg per request) |
+
+*Note: Human participant studies (freelancer survey responses, interviews, and manual triage baseline sessions) are external empirical activities and are not fabricated by automated scripts.*
 
 ---
 
 ## Deployment (Vercel)
 
-The repository includes [vercel.json](vercel.json) and serverless routes under `api/`:
+The repository includes [vercel.json](vercel.json) and 12 serverless functions under `api/`:
 
-1. Import `sushmidha06/BriefReady_CodeNova` in the Vercel Dashboard (or run `vercel --prod` locally).
+1. Import `sushmidha06/BriefReady_CodeNova` in the Vercel Dashboard (or run `vercel --prod --yes` locally).
 2. Build Command: `npm run build`
 3. Output Directory: `dist`
-4. Optionally add `OPENAI_API_KEY` in Vercel Project Environment Variables.
+4. Optionally add `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` and `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` in Vercel Project Environment Variables.

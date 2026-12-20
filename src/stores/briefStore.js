@@ -3,6 +3,7 @@ import { buildStructuredBriefFields, computeReadinessScore } from '@shared/analy
 import { PROJECT_TYPE_LIBRARIES } from '@shared/rules.js';
 
 const DRAFTS_KEY = 'briefready_local_drafts_v1';
+const AUTO_SAVE_KEY = 'briefready_autosave_state_v1';
 const TEAM_LIB_KEY = 'briefready_team_library_v1';
 const FEEDBACK_KEY = 'briefready_feedback_v1';
 
@@ -66,10 +67,21 @@ export const useBriefStore = defineStore('brief', {
       rejectedCount: 0,
       suppressedRuleIds: []
     });
+    const autoState = safeLoadJson(AUTO_SAVE_KEY, {
+      enabled: true,
+      requestText: '',
+      projectContext: '',
+      savedAt: null
+    });
 
     return {
-      requestText: PRESET_REQUESTS[0].text,
-      projectContext: PRESET_REQUESTS[0].context,
+      requestText: autoState.enabled && autoState.requestText ? autoState.requestText : PRESET_REQUESTS[0].text,
+      projectContext:
+        autoState.enabled && autoState.requestText
+          ? autoState.projectContext || ''
+          : PRESET_REQUESTS[0].context,
+      autoSaveEnabled: Boolean(autoState.enabled),
+      lastAutoSavedAt: autoState.savedAt || null,
       projectType: teamLib.projectType || 'general',
       customVagueTerms: teamLib.customVagueTerms || [],
       suppressedRuleIds: feedback.suppressedRuleIds || [],
@@ -182,6 +194,22 @@ export const useBriefStore = defineStore('brief', {
       this.savedDrafts = [entry, ...this.savedDrafts].slice(0, 12);
       safeSaveJson(DRAFTS_KEY, this.savedDrafts);
       return entry;
+    },
+
+    toggleAutoSave() {
+      this.autoSaveEnabled = !this.autoSaveEnabled;
+      this.autoSaveActiveDraft();
+    },
+
+    autoSaveActiveDraft() {
+      const now = this.autoSaveEnabled ? new Date().toISOString() : this.lastAutoSavedAt;
+      this.lastAutoSavedAt = now;
+      safeSaveJson(AUTO_SAVE_KEY, {
+        enabled: this.autoSaveEnabled,
+        requestText: this.autoSaveEnabled ? this.requestText : '',
+        projectContext: this.autoSaveEnabled ? this.projectContext : '',
+        savedAt: now
+      });
     },
 
     loadLocalDraft(draft) {

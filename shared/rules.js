@@ -30,13 +30,23 @@ export const VAGUE_TERM_RULES = [
   },
   {
     id: 'vague-user-friendly',
-    pattern: /\b(user-friendly|intuitive|easy to use|seamless|smooth|effortless|simple)\b/gi,
+    pattern: /\b(user-friendly|intuitive|easy\s+to\s+use|seamless|smooth|effortless)\b/gi,
     point: 'Usability & UX Standards',
     reason: 'Usability expectation is subjective without defined user flows, target personas, or accessibility targets.',
     question: 'Who are the primary users and are there specific accessibility (e.g., WCAG) or UX flows required?',
     impactArea: 'Scope',
     priority: 'medium',
     quickOptions: ['Mobile-first consumer UX', 'WCAG AA accessible', 'Admin / power-user flow']
+  },
+  {
+    id: 'vague-simple',
+    pattern: /\b(simple|basic|minimalist|easy|lightweight|straightforward)\b/gi,
+    point: 'Simplicity & Scope Boundary',
+    reason: 'Calling a product "simple" or "basic" is ambiguous without specifying exact screens, workflows, or exclusions.',
+    question: 'What exact pages or single core workflow define "simple" for v1?',
+    impactArea: 'Scope',
+    priority: 'medium',
+    quickOptions: ['1-page landing site', 'Single core workflow only', '3-screen starter MVP']
   },
   {
     id: 'vague-scalable',
@@ -86,9 +96,9 @@ export const VAGUE_TERM_RULES = [
 export const MIXED_LANGUAGE_VAGUE_RULES = [
   {
     id: 'mix-urgency',
-    pattern: /(\b(?:seekiram|udane|vegama|jaldi|turant|abhi|fatafat)\b|உடனே|விரைவில்|जल्दी|तुरंत)/gi,
+    pattern: /(\b(?:seekiram|udane|vegama|jaldi|turant|abhi|fatafat|naalai|naalaiku|indha\s+vaaram|adutha\s+vaaram|kal(?:\s+tak)?|agle\s+hafte)\b|உடனே|விரைவில்|நாளை|அடுத்த\s+வாரம்|जल्दी|तुरंत|कल|अगले\s+हफ्ते)/gi,
     point: 'Delivery Timeline (Mixed-Language)',
-    reason: 'Urgency phrase in Tamil/Hindi/Tanglish/Hinglish without a specific calendar deadline.',
+    reason: 'Urgency or relative date phrase in Tamil/Hindi/Tanglish/Hinglish without a specific calendar deadline.',
     question: 'Which exact calendar date do you need this delivered by?',
     impactArea: 'Deadline',
     priority: 'high',
@@ -96,9 +106,9 @@ export const MIXED_LANGUAGE_VAGUE_RULES = [
   },
   {
     id: 'mix-design',
-    pattern: /(\b(?:nalla|azhaga|supera|semma|achha|accha|sundar|badhiya)\b|நல்லா|அழகா|अच्छा|सुंदर)/gi,
+    pattern: /(\b(?:nalla|azhaga|supera|semma|achha|accha|sundar|badhiya|aasan|sulabama|easya|neata|simple-?a)\b|நல்லா|அழகா|சுலபமாக|अच्छा|सुंदर|आसान)/gi,
     point: 'Visual & Quality Direction (Mixed-Language)',
-    reason: 'Subjective Tamil/Hindi praise adjective used instead of concrete layout or brand references.',
+    reason: 'Subjective Tamil/Hindi quality or simplicity adjective used instead of concrete layout or brand references.',
     question: 'Could you share 2-3 reference websites or brand colours you prefer?',
     impactArea: 'Scope',
     priority: 'medium',
@@ -257,7 +267,8 @@ export const MISSING_DECISION_CHECKS = [
     impact: 'high',
     satisfiedBy: /\b(\d+\s*(?:pages?|screens?|views?|sections?)|single[- ]page|one[- ]page|multi[- ]page|home,\s*about|landing\s*page\s*only)\b/i,
     reason: 'Exact page or screen count is not specified; effort scales directly with page count.',
-    question: 'How many pages or core screens are needed in this initial release?'
+    question: 'How many pages or core screens are needed in this initial release?',
+    quickOptions: ['1-page landing site', '3–5 core pages', '6+ multi-screen app']
   },
   {
     id: 'miss-content',
@@ -266,7 +277,8 @@ export const MISSING_DECISION_CHECKS = [
     impact: 'high',
     satisfiedBy: /\b(we\s*(?:will|'ll)\s*provide\s*(?:copy|content|text|images|assets|photos)|copywriting\s*included|you\s*write\s*the\s*copy|client\s*supplies\s*content|brand\s*kit\s*ready)\b/i,
     reason: 'Does not specify who writes copy, provides product images, or supplies brand assets.',
-    question: 'Who provides the final text copy, photography, and brand assets (client or team)?'
+    question: 'Who provides the final text copy, photography, and brand assets (client or team)?',
+    quickOptions: ['Client supplies copy & assets', 'Team writes copy & sources media', 'Placeholder content for v1']
   },
   {
     id: 'miss-deadline',
@@ -275,7 +287,8 @@ export const MISSING_DECISION_CHECKS = [
     impact: 'high',
     satisfiedBy: /\b(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|by\s+(?:monday|tuesday|wednesday|thursday|friday)|in\s+\d+\s+(?:weeks?|months?))\b/i,
     reason: 'No concrete launch date or milestone review calendar is confirmed.',
-    question: 'What is the target delivery date and preferred milestone review cadence?'
+    question: 'What is the target delivery date and preferred milestone review cadence?',
+    quickOptions: ['2 weeks from kickoff', '4 weeks with weekly check-ins', '6+ weeks staged rollout']
   },
   {
     id: 'miss-hosting',
@@ -284,7 +297,8 @@ export const MISSING_DECISION_CHECKS = [
     impact: 'medium',
     satisfiedBy: /\b(vercel|netlify|aws|azure|gcp|heroku|digitalocean|shopify|webflow|wordpress|our\s*own\s*server|we\s*have\s*hosting|domain\s*registered)\b/i,
     reason: 'Hosting platform, domain ownership, and post-launch maintenance responsibility are unstated.',
-    question: 'Where will the project be hosted and who owns the domain/infrastructure accounts?'
+    question: 'Where will the project be hosted and who owns the domain/infrastructure accounts?',
+    quickOptions: ['Vercel + client-owned domain', 'Client AWS / cloud account', 'Managed hosting setup needed']
   },
   {
     id: 'miss-done',
@@ -293,7 +307,8 @@ export const MISSING_DECISION_CHECKS = [
     impact: 'medium',
     satisfiedBy: /\b(acceptance\s*criteria|definition\s*of\s*done|uat|sign-?off\s*by|approved\s*when|success\s*metric)\b/i,
     reason: 'Definition of done, QA expectations, and final client sign-off criteria are missing.',
-    question: 'What acceptance criteria or UAT checks define final completion and sign-off?'
+    question: 'What acceptance criteria or UAT checks define final completion and sign-off?',
+    quickOptions: ['Staging UAT + mobile check', 'Core user-flow checklist', 'Written client sign-off']
   },
   {
     id: 'miss-revisions',
@@ -302,7 +317,8 @@ export const MISSING_DECISION_CHECKS = [
     impact: 'medium',
     satisfiedBy: /\b(\d+\s*revisions?|two\s*rounds|three\s*rounds|revision\s*limit)\b/i,
     reason: 'Number of included design/build revision rounds is not established.',
-    question: 'How many rounds of design and functional revisions should be included in the quote?'
+    question: 'How many rounds of design and functional revisions should be included in the quote?',
+    quickOptions: ['2 revision rounds included', '3 revision rounds included', 'Hourly change orders after v1']
   },
   {
     id: 'miss-payment-provider',
@@ -312,7 +328,8 @@ export const MISSING_DECISION_CHECKS = [
     onlyWhenMatch: /\b(payment|payments|checkout|billing|subscriptions?|panam|upi)\b/i,
     satisfiedBy: /\b(stripe|paypal|razorpay|square|apple\s*pay|google\s*pay|upi|credit\s*card\s*via)\b/i,
     reason: 'Payment is requested, but the payment gateway, currencies, and payout flow are unspecified.',
-    question: 'Which payment provider (e.g., Stripe, Razorpay, PayPal) and currencies must be supported?'
+    question: 'Which payment provider (e.g., Stripe, Razorpay, PayPal) and currencies must be supported?',
+    quickOptions: ['Stripe (cards + wallets)', 'Razorpay / UPI (INR)', 'PayPal + Stripe']
   },
   {
     id: 'miss-auth-method',
@@ -322,7 +339,8 @@ export const MISSING_DECISION_CHECKS = [
     onlyWhenMatch: /\b(login|sign\s*in|authentication|auth|user\s*accounts?)\b/i,
     satisfiedBy: /\b(google\s*login|oauth|email\s*and\s*password|magic\s*link|sso|saml|roles?:)\b/i,
     reason: 'Login is mentioned, but auth methods (email/password, OAuth, SSO) and user roles are not stated.',
-    question: 'Which login methods (email/password, Google OAuth, SSO) and user roles are required?'
+    question: 'Which login methods (email/password, Google OAuth, SSO) and user roles are required?',
+    quickOptions: ['Email/password + Google OAuth', 'Magic link login', 'Email/password + Admin role']
   }
 ];
 
@@ -348,7 +366,8 @@ export const PROJECT_TYPE_LIBRARIES = {
         impact: 'high',
         satisfiedBy: /\b(\d+\s*(?:products?|skus?|items?)|catalog\s*size)\b/i,
         reason: 'Product catalog size, variants, and inventory import format are unspecified.',
-        question: 'How many products/SKUs will launch in v1 and who prepares the CSV/images?'
+        question: 'How many products/SKUs will launch in v1 and who prepares the CSV/images?',
+        quickOptions: ['Under 25 SKUs (client CSV)', '25–150 SKUs', '150+ SKUs / ERP sync']
       },
       {
         id: 'miss-ecom-shipping',
@@ -357,7 +376,8 @@ export const PROJECT_TYPE_LIBRARIES = {
         impact: 'high',
         satisfiedBy: /\b(shipping\s*zones?|flat\s*rate\s*shipping|gst|vat|tax\s*rules?)\b/i,
         reason: 'Shipping carriers, regional rates, and tax/GST calculation rules are missing.',
-        question: 'Which shipping regions, carriers, and tax/GST rules apply at checkout?'
+        question: 'Which shipping regions, carriers, and tax/GST rules apply at checkout?',
+        quickOptions: ['Domestic flat-rate + GST', 'International carrier rates', 'Digital delivery only']
       }
     ]
   },
@@ -373,7 +393,8 @@ export const PROJECT_TYPE_LIBRARIES = {
         impact: 'high',
         satisfiedBy: /\b(roles?:|rbac|admin\s*and\s*member|permissions?\s*matrix)\b/i,
         reason: 'SaaS applications require explicit role boundaries (owner, admin, member, viewer).',
-        question: 'What distinct user roles and permission levels are needed in v1?'
+        question: 'What distinct user roles and permission levels are needed in v1?',
+        quickOptions: ['Admin + Standard Member', 'Owner + Admin + Viewer', 'Full custom RBAC']
       },
       {
         id: 'miss-saas-billing',
@@ -382,7 +403,8 @@ export const PROJECT_TYPE_LIBRARIES = {
         impact: 'medium',
         satisfiedBy: /\b(free\s*trial|pricing\s*tiers?|monthly\s*and\s*annual|freemium)\b/i,
         reason: 'Pricing plan tiers, trial duration, and seat-based vs flat billing are not specified.',
-        question: 'Are there subscription tiers, free trials, or seat-based limits required?'
+        question: 'Are there subscription tiers, free trials, or seat-based limits required?',
+        quickOptions: ['Monthly flat tier', '14-day free trial + Pro plan', 'Per-seat pricing']
       }
     ]
   },
@@ -398,7 +420,8 @@ export const PROJECT_TYPE_LIBRARIES = {
         impact: 'high',
         satisfiedBy: /\b(apple\s*developer|play\s*console|testflight|our\s*store\s*account)\b/i,
         reason: 'Store review compliance and developer account ownership are unstated.',
-        question: 'Does the client own the Apple Developer and Google Play Console accounts?'
+        question: 'Does the client own the Apple Developer and Google Play Console accounts?',
+        quickOptions: ['Client owns both accounts', 'Need setup help', 'Internal / TestFlight only']
       }
     ]
   },
@@ -414,7 +437,8 @@ export const PROJECT_TYPE_LIBRARIES = {
         impact: 'medium',
         satisfiedBy: /\b(ga4|google\s*analytics|meta\s*pixel|hubspot|mailchimp|crm)\b/i,
         reason: 'Where lead forms submit (email, CRM, HubSpot) and tracking pixels are unspecified.',
-        question: 'Where should contact form leads be sent, and which analytics pixels are required?'
+        question: 'Where should contact form leads be sent, and which analytics pixels are required?',
+        quickOptions: ['Email inbox + GA4', 'HubSpot / CRM webhook', 'Mailchimp + Meta Pixel']
       }
     ]
   }
@@ -521,5 +545,12 @@ export const DEPENDENCY_RULES = [
     owner: 'Client',
     pattern: /\b(privacy\s*policy|terms|gdpr|hipaa|compliance|cookie\s*banner|login|payment)\b/i,
     deadlineCondition: 'Legal text must be approved by client before public launch.'
+  },
+  {
+    id: 'dep-deadline-gate',
+    dependency: 'Client Input Gating Launch Deadline',
+    owner: 'Client',
+    pattern: /\b(depends\s*on\s*(?:our|client|team|us|you)|once\s*(?:we|i|you)\s*(?:send|share|provide|approve)|after\s*(?:we|client)\s*(?:send|share|finalize)|waiting\s*(?:on|for)\s*(?:client|feedback|approval|content|keys))\b/i,
+    deadlineCondition: 'Target delivery timeline depends directly on timely receipt of this client input/approval.'
   }
 ];

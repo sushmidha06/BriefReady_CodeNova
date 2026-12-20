@@ -68,6 +68,29 @@
           {{ store.scopeChangeResult.summary }}
         </div>
 
+        <!-- Inline Word-Level Diff (powered by 'diff') -->
+        <div
+          v-if="store.scopeChangeResult.textDiff?.length"
+          class="p-4 rounded-xl bg-[#030407] border border-white/15 space-y-2"
+        >
+          <div class="text-[10px] font-mono-code uppercase tracking-wider text-[#93B8FF]">
+            Word-Level Text Diff
+          </div>
+          <p class="text-xs leading-relaxed">
+            <span
+              v-for="(part, idx) in store.scopeChangeResult.textDiff"
+              :key="idx"
+              :class="
+                part.added
+                  ? 'bg-[#D4FF24]/20 text-[#D4FF24] px-0.5 rounded'
+                  : part.removed
+                    ? 'bg-[#FF4D6D]/20 text-[#FF8FA3] line-through px-0.5 rounded'
+                    : 'text-[#B8C7E8]'
+              "
+            >{{ part.value }}</span>
+          </p>
+        </div>
+
         <div
           v-for="item in store.scopeChangeResult.items"
           :key="item.id"

@@ -15,7 +15,7 @@ import {
   extractDependencies
 } from '../shared/analyzer.js';
 import { generateChatReply } from '../shared/chatbot.js';
-import { checkRateLimit, validateSubmissionGuard } from './rateLimit.js';
+import { checkRateLimitAsync, validateSubmissionGuard } from './rateLimit.js';
 import emailHandler from '../api/email.js';
 import projectsHandler from '../api/projects.js';
 import calendarHandler from '../api/calendar.js';
@@ -39,9 +39,9 @@ export function createApp() {
   });
 
   // Per-IP Rate limiting on /api/*
-  app.use('/api', (req, res, next) => {
+  app.use('/api', async (req, res, next) => {
     const ip = req.headers['x-forwarded-for']?.toString().split(',')[0]?.trim() || req.ip;
-    const rl = checkRateLimit(ip);
+    const rl = await checkRateLimitAsync(ip);
     res.setHeader('X-RateLimit-Remaining', String(rl.remaining));
     if (!rl.allowed) {
       return res.status(429).json({
