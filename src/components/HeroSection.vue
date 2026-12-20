@@ -18,14 +18,14 @@
         </div>
 
         <nav class="hidden md:flex items-center gap-7 text-xs font-mono-code uppercase tracking-[0.16em] text-[#B8C7E8]">
-          <button type="button" @click="$emit('openModule', 'home')" class="hover:text-[#D4FF24] transition-colors">
-            Workspace
+          <button type="button" @click="$emit('startAnalyse')" class="text-[#D4FF24] transition-colors">
+            Analyze Request
           </button>
-          <button type="button" @click="$emit('startAnalyse')" class="hover:text-[#D4FF24] transition-colors">
-            Analyse
+          <button type="button" @click="$emit('openModule', 'clarification-agent')" class="hover:text-[#D4FF24] transition-colors">
+            Clarifications
           </button>
-          <button type="button" @click="$emit('openModule', 'projects')" class="hover:text-[#D4FF24] transition-colors">
-            Projects
+          <button type="button" @click="$emit('openModule', 'scope-change')" class="hover:text-[#D4FF24] transition-colors">
+            Scope &amp; Risk
           </button>
           <button type="button" @click="$emit('openModule', 'integrations')" class="hover:text-[#D4FF24] transition-colors">
             Integrations
@@ -37,7 +37,7 @@
           @click="$emit('openModule', 'home')"
           class="lime-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-[0.16em]"
         >
-          Open Workspace
+          Dashboard
           <ArrowRight class="w-3.5 h-3.5" />
         </button>
       </div>

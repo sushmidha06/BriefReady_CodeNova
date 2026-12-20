@@ -17,9 +17,9 @@
     <div class="h-14 px-3.5 border-b border-white/10 flex items-center justify-between gap-2">
       <button
         type="button"
-        @click="selectModule('home')"
+        @click="selectModule('clarify')"
         class="flex items-center gap-2.5 text-left focus:outline-none min-w-0"
-        title="BriefReady Home"
+        title="BriefReady Analyzer"
       >
         <div
           class="w-8 h-8 rounded-lg bg-[#0B1120] border border-[#1558C9]/60 flex items-center justify-center shrink-0"
@@ -221,6 +221,17 @@ const appsDrawerOpen = ref(false);
 
 const navGroups = computed(() => [
   {
+    title: 'BRIEFREADY CORE',
+    items: [
+      { id: 'clarify', label: 'Analyze Client Request', icon: Sparkles, badge: 0 },
+      { id: 'clarification-agent', label: 'Clarification Agent', icon: Bot, badge: briefStore.pendingQuestions.length },
+      { id: 'briefs', label: 'Project Briefs', icon: FileText, badge: ws.briefs.length },
+      { id: 'scope-change', label: 'Scope Change Tracker', icon: ArrowLeftRight, badge: 0 },
+      { id: 'readiness', label: 'Risk & Readiness', icon: ShieldAlert, badge: 0 },
+      { id: 'traceability', label: 'Requirement Traceability', icon: GitBranch, badge: 0 }
+    ]
+  },
+  {
     title: 'WORKSPACE',
     items: [
       { id: 'home', label: 'Home Dashboard', icon: Home, badge: 0 },
@@ -229,17 +240,6 @@ const navGroups = computed(() => [
       { id: 'calendar', label: 'Calendar', icon: Calendar, badge: ws.calendarEvents.length },
       { id: 'clients', label: 'Clients', icon: Users, badge: ws.clients.length },
       { id: 'documents', label: 'Documents', icon: BookOpen, badge: ws.documents.length }
-    ]
-  },
-  {
-    title: 'BRIEFREADY',
-    items: [
-      { id: 'clarify', label: 'Analyze Client Request', icon: Sparkles, badge: 0 },
-      { id: 'briefs', label: 'Project Briefs', icon: FileText, badge: ws.briefs.length },
-      { id: 'clarification-agent', label: 'Clarification Agent', icon: Bot, badge: briefStore.pendingQuestions.length },
-      { id: 'scope-change', label: 'Scope Change Tracker', icon: ArrowLeftRight, badge: 0 },
-      { id: 'readiness', label: 'Risk & Readiness', icon: ShieldAlert, badge: 0 },
-      { id: 'traceability', label: 'Requirement Traceability', icon: GitBranch, badge: 0 }
     ]
   },
   {

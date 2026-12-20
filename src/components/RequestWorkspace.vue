@@ -28,6 +28,27 @@
       </div>
     </div>
 
+    <!-- 7-Step Core Workflow (From BriefReady Plan) -->
+    <div class="flex flex-wrap items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#070B16] border border-white/10 text-[11px] font-mono-code">
+      <span
+        v-for="(step, idx) in coreSteps"
+        :key="step"
+        class="inline-flex items-center gap-1.5"
+      >
+        <span
+          class="px-2 py-0.5 rounded-full border transition-colors"
+          :class="
+            (!store.hasAnalysis && idx <= 1) || (store.hasAnalysis && idx >= 2)
+              ? 'border-[#D4FF24]/50 bg-[#D4FF24]/12 text-[#D4FF24]'
+              : 'border-white/10 bg-[#030407] text-[#7D8FB8]'
+          "
+        >
+          {{ idx + 1 }}. {{ step }}
+        </span>
+        <span v-if="idx < coreSteps.length - 1" class="text-[#5B6B92]">→</span>
+      </span>
+    </div>
+
     <!-- Input Mode Selector (Text | Screenshots OCR | Documents & PDFs | Voice Audio) -->
     <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#080C18] border border-white/10">
       <div class="flex flex-wrap gap-2">
@@ -266,6 +287,16 @@ import SourceHighlighter from './SourceHighlighter.vue';
 const store = useBriefStore();
 const ws = useWorkspaceStore();
 const presets = PRESET_REQUESTS;
+
+const coreSteps = [
+  'Paste Request',
+  'Analyse',
+  'Classify & Quote Check',
+  'Generate Brief',
+  'Review',
+  'Edit',
+  'Copy / Clarify'
+];
 
 const activeInputMode = ref('text');
 const inputModes = [

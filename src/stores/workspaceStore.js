@@ -71,7 +71,7 @@ export const useWorkspaceStore = defineStore('workspace', {
   state: () => {
     const saved = loadState();
     return {
-      activeModule: 'home', // home | projects | tasks | calendar | clients | documents | clarify | briefs | clarification-agent | scope-change | readiness | traceability | email | messages | meetings | follow-ups | copilot | automations | activity | reports | integrations
+      activeModule: 'clarify', // clarify (priority first) | home | projects | tasks | calendar | clients | documents | briefs | clarification-agent | scope-change | readiness | traceability | email | messages | meetings | follow-ups | automations | activity | reports | integrations
       sidebarCollapsed: loadCollapsed(),
       selectedProjectId: saved?.selectedProjectId || null,
       projects: saved?.projects || [],
