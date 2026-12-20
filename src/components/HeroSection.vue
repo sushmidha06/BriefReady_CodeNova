@@ -79,10 +79,7 @@
             </h1>
 
             <p class="mt-6 max-w-lg text-sm sm:text-base text-[#A8B4D4] leading-relaxed">
-              Turn vague client messages into structured, editable project briefs. BriefReady
-              separates <span class="text-white font-medium">confirmed facts</span> from
-              <span class="text-[#93B8FF] font-medium">unclear wording</span> and
-              <span class="text-[#D4FF24] font-medium">missing decisions</span>—with 100% verbatim quote verification.
+              Turn vague client messages into clear project briefs—separating confirmed facts, unclear wording, and missing decisions with 100% verbatim quote verification.
             </p>
 
             <!-- Primary Pill CTA + Secondary Action -->

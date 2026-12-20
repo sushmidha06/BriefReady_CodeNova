@@ -1,52 +1,25 @@
 <template>
   <section id="workspace" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
     <!-- Clean Header -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-grotesk font-bold text-white">Client Request Analyzer</h1>
-        <p class="text-sm text-[#93A0C0] mt-1">
-          Submit text, screenshots, PDFs/DOCX files, or voice messages—review extracted text, then analyze with Evidence Quote Guard.
+        <h1 class="text-xl sm:text-2xl font-grotesk font-bold text-white">Analyze Client Request</h1>
+        <p class="text-xs text-[#93A0C0] mt-0.5">
+          1. Input text, images, files or voice → 2. Review quote-verified brief → 3. Ask client or export.
         </p>
       </div>
 
-      <!-- Sample Briefs -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          v-for="preset in presets"
-          :key="preset.id"
-          type="button"
-          @click="selectPreset(preset)"
-          class="px-3 py-1.5 rounded-full text-xs border transition-colors"
-          :class="
-            store.requestText === preset.text
-              ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
-              : 'border-white/15 bg-[#080C18] text-[#B8C7E8] hover:border-[#1558C9]'
-          "
-        >
-          {{ preset.label }}
-        </button>
-      </div>
-    </div>
-
-    <!-- 7-Step Core Workflow (From BriefReady Plan) -->
-    <div class="flex flex-wrap items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#070B16] border border-white/10 text-[11px] font-mono-code">
-      <span
-        v-for="(step, idx) in coreSteps"
-        :key="step"
-        class="inline-flex items-center gap-1.5"
+      <!-- Single Compact Sample Picker -->
+      <select
+        aria-label="Load sample client request"
+        @change="(e) => { const p = presets.find((x) => x.id === e.target.value); if (p) selectPreset(p); }"
+        class="rounded-full bg-[#080C18] border border-white/15 px-3.5 py-2 text-xs text-[#DCE7FF] hover:border-[#D4FF24] focus:outline-none"
       >
-        <span
-          class="px-2 py-0.5 rounded-full border transition-colors"
-          :class="
-            (!store.hasAnalysis && idx <= 1) || (store.hasAnalysis && idx >= 2)
-              ? 'border-[#D4FF24]/50 bg-[#D4FF24]/12 text-[#D4FF24]'
-              : 'border-white/10 bg-[#030407] text-[#7D8FB8]'
-          "
-        >
-          {{ idx + 1 }}. {{ step }}
-        </span>
-        <span v-if="idx < coreSteps.length - 1" class="text-[#5B6B92]">→</span>
-      </span>
+        <option value="">Load sample request...</option>
+        <option v-for="preset in presets" :key="preset.id" :value="preset.id">
+          {{ preset.label }}
+        </option>
+      </select>
     </div>
 
     <!-- Input Mode Selector (Text | Screenshots OCR | Documents & PDFs | Voice Audio) -->
@@ -298,22 +271,12 @@ const store = useBriefStore();
 const ws = useWorkspaceStore();
 const presets = PRESET_REQUESTS;
 
-const coreSteps = [
-  'Paste Request',
-  'Analyse',
-  'Classify & Quote Check',
-  'Generate Brief',
-  'Review',
-  'Edit',
-  'Copy / Clarify'
-];
-
 const activeInputMode = ref('text');
 const inputModes = [
-  { id: 'text', label: 'Typed Text', icon: FileText },
-  { id: 'images', label: 'Screenshots / Images', icon: ImagePlus },
-  { id: 'document', label: 'PDF / DOCX / EML', icon: FileUp },
-  { id: 'audio', label: 'Voice Message', icon: Mic }
+  { id: 'text', label: 'Text', icon: FileText },
+  { id: 'images', label: 'Images / OCR', icon: ImagePlus },
+  { id: 'document', label: 'PDF / DOCX', icon: FileUp },
+  { id: 'audio', label: 'Voice', icon: Mic }
 ];
 
 const showDrafts = ref(false);

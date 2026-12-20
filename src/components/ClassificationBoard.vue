@@ -2,19 +2,17 @@
   <div class="space-y-6">
     <!-- 1. CONFIRMED (Explicitly stated + verbatim quote) -->
     <section class="glass-panel rounded-2xl p-5 flex flex-col gap-4 border-[#D4FF24]/30">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+        <div class="flex items-center gap-2">
           <CheckCircle2 class="w-4 h-4 text-[#D4FF24]" />
           <h3 class="font-grotesk font-semibold text-white text-sm uppercase tracking-wider">
-            1. Confirmed Requirements
+            1. Confirmed
           </h3>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-mono-code bg-[#D4FF24]/15 text-[#D4FF24]">
+          <span class="px-2 py-0.5 rounded-full text-xs font-mono-code bg-[#D4FF24]/15 text-[#D4FF24]">
             {{ store.analysis.confirmed.length }}
           </span>
         </div>
-        <p class="text-xs text-[#93A0C0]">
-          Explicitly stated by the client with a verified verbatim quote. Hover to highlight, click to edit or reject.
-        </p>
+        <span class="text-[11px] text-[#7D8FB8]">Verified quotes</span>
       </div>
 
       <div v-if="store.analysis.confirmed.length === 0" class="text-xs text-[#93A0C0] italic py-3">
@@ -90,19 +88,17 @@
 
     <!-- 2. UNCLEAR (Ambiguous wording + Tap-to-answer chips) -->
     <section class="glass-panel rounded-2xl p-5 flex flex-col gap-4 border-[#1558C9]/45">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+        <div class="flex items-center gap-2">
           <HelpCircle class="w-4 h-4 text-[#4B8BFF]" />
           <h3 class="font-grotesk font-semibold text-white text-sm uppercase tracking-wider">
-            2. Unclear Expressions
+            2. Unclear
           </h3>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-mono-code bg-[#1558C9]/25 text-[#93B8FF]">
+          <span class="px-2 py-0.5 rounded-full text-xs font-mono-code bg-[#1558C9]/25 text-[#93B8FF]">
             {{ store.analysis.unclear.length }}
           </span>
         </div>
-        <p class="text-xs text-[#93A0C0]">
-          Mentioned by client but ambiguous. Tap a preset chip or type a measurable definition.
-        </p>
+        <span class="text-[11px] text-[#7D8FB8]">Pick a chip or define spec</span>
       </div>
 
       <div v-if="store.analysis.unclear.length === 0" class="text-xs text-[#93A0C0] italic py-3">
@@ -162,7 +158,7 @@
               Quote: "{{ item.quote }}"
             </div>
 
-            <p class="text-xs text-[#93A0C0] leading-relaxed">{{ item.reason }}</p>
+            <p class="text-[11px] text-[#93A0C0] line-clamp-1 hover:line-clamp-none">{{ item.reason }}</p>
           </div>
 
           <div class="space-y-2 pt-1">
@@ -198,19 +194,17 @@
 
     <!-- 3. MISSING DECISIONS (Planning gaps, never fabricated as requirements) -->
     <section class="glass-panel rounded-2xl p-5 flex flex-col gap-4 border-[#FF4D6D]/30">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+        <div class="flex items-center gap-2">
           <AlertTriangle class="w-4 h-4 text-[#FF6B86]" />
           <h3 class="font-grotesk font-semibold text-white text-sm uppercase tracking-wider">
             3. Missing Decisions
           </h3>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-mono-code bg-[#FF4D6D]/20 text-[#FF8FA3]">
+          <span class="px-2 py-0.5 rounded-full text-xs font-mono-code bg-[#FF4D6D]/20 text-[#FF8FA3]">
             {{ store.analysis.missing.length }}
           </span>
         </div>
-        <p class="text-xs text-[#93A0C0]">
-          Absent planning decisions shown explicitly as gaps—tap a chip or record an answer when confirmed.
-        </p>
+        <span class="text-[11px] text-[#7D8FB8]">Never assumed • Fill when confirmed</span>
       </div>
 
       <div v-if="store.analysis.missing.length === 0" class="text-xs text-[#D4FF24] py-3">
@@ -247,7 +241,7 @@
             </div>
 
             <div class="text-sm font-semibold text-white">{{ item.decision }}</div>
-            <p class="text-xs text-[#93A0C0] leading-relaxed">{{ item.reason }}</p>
+            <p class="text-[11px] text-[#93A0C0] line-clamp-1 hover:line-clamp-none">{{ item.reason }}</p>
           </div>
 
           <div class="space-y-2 pt-1">

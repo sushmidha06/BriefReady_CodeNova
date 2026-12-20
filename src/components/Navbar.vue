@@ -63,26 +63,26 @@ defineEmits(['openExport', 'toggleMobile', 'openLanding']);
 const ws = useWorkspaceStore();
 
 const TITLE_MAP = {
-  home: 'Home Dashboard',
-  projects: 'My Projects',
-  tasks: 'Tasks & To-Do',
-  calendar: 'Calendar & Schedule',
+  clarify: 'Analyze Request',
+  'clarification-agent': 'Ask Client',
+  home: 'Dashboard',
+  projects: 'Projects & Tasks',
+  tasks: 'Projects & Tasks',
+  calendar: 'Calendar',
   clients: 'Clients',
-  documents: 'Documents & Knowledge',
-  clarify: 'Analyze Client Request',
-  briefs: 'Project Briefs',
-  'clarification-agent': 'Clarification Agent',
-  'scope-change': 'Scope Change Tracker',
-  readiness: 'Risk & Readiness',
-  traceability: 'Requirement Traceability',
+  documents: 'Documents',
+  briefs: 'Saved Briefs',
+  'scope-change': 'Scope Diff',
+  readiness: 'Risk Score',
+  traceability: '3D Map',
   email: 'Email Inbox',
-  messages: 'Messages',
-  meetings: 'Meeting Notes',
+  messages: 'Chat Threads',
+  meetings: 'Meetings',
   'follow-ups': 'Follow-ups',
-  automations: 'Automation Center',
-  activity: 'Activity History',
+  automations: 'Automations',
+  activity: 'Activity',
   reports: 'Reports',
-  integrations: 'Connected Apps & Integrations'
+  integrations: 'Integrations'
 };
 
 const pageTitle = computed(() => TITLE_MAP[ws.activeModule] || 'BriefReady');

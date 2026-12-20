@@ -105,10 +105,10 @@
         <button
           type="button"
           @click="$emit('openExport')"
-          class="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/15 text-xs font-medium text-white hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/15 text-xs font-medium text-white hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
         >
           <Download class="w-3.5 h-3.5" />
-          Copy / Export Brief
+          Export
         </button>
       </div>
     </div>
@@ -174,7 +174,7 @@ function saveCurrentBrief() {
 const tabs = computed(() => [
   {
     id: 'classifications',
-    label: 'Evidence Labels',
+    label: 'Results',
     icon: Layers,
     badge:
       (store.analysis?.confirmed.length || 0) +
@@ -183,26 +183,26 @@ const tabs = computed(() => [
   },
   {
     id: 'brief',
-    label: 'Draft Brief & Checklist',
+    label: 'Brief',
     icon: FileEdit,
     badge: store.analysis?.brief.deliverables.length || 0
   },
   {
     id: 'agent',
-    label: 'Clarification Agent',
+    label: 'Ask Client',
     icon: Bot,
     badge: store.pendingQuestions.length
   },
   {
     id: 'risks',
-    label: 'Conflicts & Creep',
+    label: 'Risks',
     icon: ShieldAlert,
     badge:
       (store.analysis?.conflicts.length || 0) + (store.analysis?.scopeWarnings.length || 0)
   },
   {
     id: 'traceability',
-    label: '3D Traceability',
+    label: '3D Map',
     icon: GitBranch,
     badge: 0
   },
@@ -214,13 +214,13 @@ const tabs = computed(() => [
   },
   {
     id: 'scopeChange',
-    label: 'Scope Change Tracker',
+    label: 'Scope Diff',
     icon: ArrowLeftRight,
     badge: 0
   },
   {
     id: 'futureScope',
-    label: 'Client Link & Tools',
+    label: 'Client Link',
     icon: Sparkles,
     badge: 0
   }
