@@ -18,10 +18,20 @@
     <div class="flex items-center gap-2.5">
       <button
         type="button"
+        @click="$emit('openLanding')"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-xs font-medium text-[#B8C7E8] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+        title="Return to Main Page"
+      >
+        <Sparkles class="w-3.5 h-3.5 text-[#D4FF24]" />
+        <span class="hidden md:inline">Main Page</span>
+      </button>
+
+      <button
+        type="button"
         @click="$emit('openChat')"
         class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/15 text-xs font-medium text-[#CFE0FF] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
       >
-        <Sparkles class="w-3.5 h-3.5 text-[#D4FF24]" />
+        <Bot class="w-3.5 h-3.5 text-[#93B8FF]" />
         <span class="hidden sm:inline">AI Copilot</span>
       </button>
 
@@ -49,14 +59,14 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Download, Menu, Plus, Sparkles } from 'lucide-vue-next';
+import { Bot, Download, Menu, Plus, Sparkles } from 'lucide-vue-next';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 
 defineProps({
   hasAnalysis: { type: Boolean, default: false }
 });
 
-defineEmits(['openExport', 'openChat', 'toggleMobile']);
+defineEmits(['openExport', 'openChat', 'toggleMobile', 'openLanding']);
 
 const ws = useWorkspaceStore();
 

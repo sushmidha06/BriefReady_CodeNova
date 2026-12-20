@@ -7,6 +7,16 @@
     @apply-answers="applyClientAnswers"
   />
 
+  <div v-else-if="showLanding" class="min-h-screen bg-[#030407] text-[#F5F7FF] flex flex-col">
+    <HeroSection
+      @start-analyse="enterWorkspace('clarify')"
+      @open-module="enterWorkspace"
+      @try-demo="runLiveDemo"
+    />
+    <ArchitectureFooter />
+    <ChatbotWidget v-model:open="chatOpen" />
+  </div>
+
   <div v-else class="flex h-screen overflow-hidden bg-[#030407] text-[#F5F7FF]">
     <SidebarNav
       :mobile-open="mobileSidebarOpen"
@@ -19,6 +29,7 @@
         :has-analysis="store.hasAnalysis"
         @open-export="exportOpen = true"
         @open-chat="chatOpen = true"
+        @open-landing="showLanding = true"
         @toggle-mobile="mobileSidebarOpen = !mobileSidebarOpen"
       />
 
@@ -84,6 +95,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import SidebarNav from '@/components/SidebarNav.vue';
+import HeroSection from '@/components/HeroSection.vue';
 import Navbar from '@/components/Navbar.vue';
 import HomeDashboardView from '@/components/HomeDashboardView.vue';
 import RequestWorkspace from '@/components/RequestWorkspace.vue';
@@ -110,6 +122,7 @@ import ClientAnswerPage from '@/components/ClientAnswerPage.vue';
 
 const store = useBriefStore();
 const ws = useWorkspaceStore();
+const showLanding = ref(true);
 const exportOpen = ref(false);
 const chatOpen = ref(false);
 const mobileSidebarOpen = ref(false);
@@ -118,6 +131,17 @@ const clientPayload = ref(null);
 const isBriefReadySubModule = computed(() =>
   ['clarification-agent', 'scope-change', 'readiness', 'traceability'].includes(ws.activeModule)
 );
+
+function enterWorkspace(mod = 'home') {
+  ws.setModule(mod || 'home');
+  showLanding.value = false;
+}
+
+async function runLiveDemo() {
+  showLanding.value = false;
+  ws.setModule('clarify');
+  await store.runAnalysis();
+}
 
 onMounted(() => {
   ws.refreshIntegrations();
@@ -128,7 +152,10 @@ onMounted(() => {
       const json = decodeURIComponent(escape(atob(b64)));
       clientPayload.value = JSON.parse(json);
     } else if (params.get('oauth')) {
+      showLanding.value = false;
       ws.setModule('integrations');
+    } else if (params.get('view') === 'workspace') {
+      showLanding.value = false;
     }
   } catch {
     clientPayload.value = null;
