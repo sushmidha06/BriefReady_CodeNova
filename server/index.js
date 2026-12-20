@@ -69,10 +69,12 @@ export function createApp() {
     }
 
     try {
-      const result = await analyzeClientRequest(
-        parsed.data.requestText,
-        parsed.data.projectContext || ''
-      );
+      const result = await analyzeClientRequest(parsed.data.requestText, {
+        projectContext: parsed.data.projectContext || '',
+        projectType: parsed.data.projectType || 'general',
+        customVagueTerms: parsed.data.customVagueTerms || [],
+        suppressedRuleIds: parsed.data.suppressedRuleIds || []
+      });
       return res.json(result);
     } catch (err) {
       return res.status(500).json({
@@ -90,6 +92,16 @@ export function createApp() {
     }
     const diff = compareScopeChanges(parsed.data.originalRequest, parsed.data.updatedRequest);
     return res.json(diff);
+  });
+
+  app.post('/api/compare', (req, res) => {
+    const parsed = ScopeChangeRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: parsed.error.issues[0]?.message || 'Invalid compare input.'
+      });
+    }
+    return res.json(compareScopeChanges(parsed.data.originalRequest, parsed.data.updatedRequest));
   });
 
   app.post('/api/readiness', (req, res) => {

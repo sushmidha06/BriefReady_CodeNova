@@ -110,6 +110,7 @@
       <TraceabilityMatrix v-else-if="store.activeTab === 'traceability'" />
       <DependenciesPanel v-else-if="store.activeTab === 'dependencies'" />
       <ScopeChangeTracker v-else-if="store.activeTab === 'scopeChange'" />
+      <FutureScopePanel v-else-if="store.activeTab === 'futureScope'" @preview-client="$emit('previewClient')" />
     </div>
   </section>
 </template>
@@ -124,7 +125,8 @@ import {
   GitBranch,
   Layers,
   Link2,
-  ShieldAlert
+  ShieldAlert,
+  Sparkles
 } from 'lucide-vue-next';
 import { useBriefStore } from '@/stores/briefStore';
 import ReadinessOrb3D from './ReadinessOrb3D.vue';
@@ -136,8 +138,9 @@ import ConflictsAndWarnings from './ConflictsAndWarnings.vue';
 import TraceabilityMatrix from './TraceabilityMatrix.vue';
 import DependenciesPanel from './DependenciesPanel.vue';
 import ScopeChangeTracker from './ScopeChangeTracker.vue';
+import FutureScopePanel from './FutureScopePanel.vue';
 
-defineEmits(['openExport']);
+defineEmits(['openExport', 'previewClient']);
 
 const store = useBriefStore();
 
@@ -186,6 +189,12 @@ const tabs = computed(() => [
     id: 'scopeChange',
     label: 'Scope Change Tracker',
     icon: ArrowLeftRight,
+    badge: 0
+  },
+  {
+    id: 'futureScope',
+    label: 'Client Link & Tools',
+    icon: Sparkles,
     badge: 0
   }
 ]);

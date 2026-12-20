@@ -4,11 +4,11 @@
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
     @click.self="$emit('close')"
   >
-    <div class="glass-panel-lime w-full max-w-2xl rounded-3xl p-6 sm:p-7 space-y-5 relative">
+    <div class="glass-panel-lime w-full max-w-3xl rounded-3xl p-6 sm:p-7 space-y-5 relative">
       <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <span class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
-            Share & Archive Without Account
+            Export to Tools &amp; Share Without Account
           </span>
           <h3 class="text-xl font-grotesk font-bold text-white mt-0.5">
             Export Verified Project Brief
@@ -23,26 +23,53 @@
         </button>
       </div>
 
+      <!-- Format Tabs (Markdown, Notion, Trello JSON, Proposal, Raw JSON) -->
       <div class="flex flex-wrap gap-2">
         <button
-          v-for="mode in ['markdown', 'json']"
-          :key="mode"
+          v-for="mode in exportModes"
+          :key="mode.id"
           type="button"
-          @click="previewMode = mode"
+          @click="previewMode = mode.id"
           class="px-3.5 py-1.5 rounded-full text-xs font-mono-code uppercase border transition-colors"
           :class="
-            previewMode === mode
+            previewMode === mode.id
               ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
-              : 'border-white/15 text-[#93A0C0]'
+              : 'border-white/15 text-[#93A0C0] hover:text-white'
           "
         >
-          {{ mode }} Preview
+          {{ mode.label }}
         </button>
       </div>
 
       <pre
         class="max-h-72 overflow-y-auto rounded-2xl bg-[#030407] border border-[#1558C9]/40 p-4 text-xs font-mono-code text-[#DCE7FF] whitespace-pre-wrap leading-relaxed"
       >{{ previewContent }}</pre>
+
+      <!-- Shareable Client Answer Page Link -->
+      <div class="p-3.5 rounded-2xl bg-[#060B18] border border-[#1558C9]/40 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold text-white">Client Tap-to-Answer Link (No Sign-up)</div>
+          <div class="text-[11px] text-[#93A0C0]">
+            Stateless link where your client taps quick answers to open questions.
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            @click="copyClientLink"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1558C9] text-white hover:bg-[#246be2]"
+          >
+            {{ clientLinkCopied ? 'Link Copied!' : 'Copy Client Link' }}
+          </button>
+          <button
+            type="button"
+            @click="openClientPreview"
+            class="px-3.5 py-1.5 rounded-full text-xs border border-[#D4FF24]/50 text-[#D4FF24] hover:bg-[#D4FF24]/15"
+          >
+            Preview Client View
+          </button>
+        </div>
+      </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="flex flex-wrap gap-2.5">
@@ -53,7 +80,7 @@
           >
             <Check v-if="copied" class="w-4 h-4" />
             <Copy v-else class="w-4 h-4" />
-            {{ copied ? 'Copied!' : 'Copy to Clipboard' }}
+            {{ copied ? 'Copied!' : 'Copy Output' }}
           </button>
 
           <button
@@ -97,17 +124,28 @@ defineProps({
   open: { type: Boolean, default: false }
 });
 
-defineEmits(['close']);
+const emit = defineEmits(['close', 'previewClient']);
 
 const store = useBriefStore();
 const previewMode = ref('markdown');
 const copied = ref(false);
+const clientLinkCopied = ref(false);
+
+const exportModes = [
+  { id: 'markdown', label: 'Markdown' },
+  { id: 'notion', label: 'Notion' },
+  { id: 'trello', label: 'Trello JSON' },
+  { id: 'proposal', label: 'Proposal' },
+  { id: 'json', label: 'Full JSON' }
+];
 
 const previewContent = computed(() => {
   if (!store.analysis) return '';
-  return previewMode.value === 'markdown'
-    ? store.buildMarkdownExport()
-    : JSON.stringify(store.analysis, null, 2);
+  if (previewMode.value === 'markdown') return store.buildMarkdownExport();
+  if (previewMode.value === 'notion') return store.buildNotionExport();
+  if (previewMode.value === 'trello') return store.buildTrelloJsonExport();
+  if (previewMode.value === 'proposal') return store.buildProposalExport();
+  return JSON.stringify(store.analysis, null, 2);
 });
 
 async function copyOutput() {
@@ -122,16 +160,35 @@ async function copyOutput() {
   }
 }
 
+async function copyClientLink() {
+  const link = store.buildClientAnswerLink();
+  if (!link) return;
+  await navigator.clipboard.writeText(link);
+  clientLinkCopied.value = true;
+  setTimeout(() => { clientLinkCopied.value = false; }, 1800);
+}
+
+function openClientPreview() {
+  emit('close');
+  emit('previewClient');
+}
+
 function downloadFile(ext) {
   const content =
-    ext === 'md' ? store.buildMarkdownExport() : JSON.stringify(store.analysis, null, 2);
+    ext === 'md'
+      ? previewMode.value === 'notion'
+        ? store.buildNotionExport()
+        : store.buildMarkdownExport()
+      : previewMode.value === 'trello'
+        ? store.buildTrelloJsonExport()
+        : JSON.stringify(store.analysis, null, 2);
   const blob = new Blob([content], {
     type: ext === 'md' ? 'text/markdown;charset=utf-8' : 'application/json;charset=utf-8'
   });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `briefready-export.${ext}`;
+  a.download = previewMode.value === 'trello' ? 'briefready-trello.json' : `briefready-export.${ext}`;
   a.click();
   URL.revokeObjectURL(url);
 }

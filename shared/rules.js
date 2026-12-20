@@ -1,11 +1,10 @@
 /**
  * Maintained Rule Lists for BriefReady
- * - Vague terms & relative time expressions
+ * - Vague terms & relative time expressions (with Tap-to-Answer quick options)
+ * - Mixed-language support (Tamil / Tanglish & Hindi / Hinglish in chat requests)
  * - Concrete deliverables & technical requirements
- * - Missing critical planning decisions
- * - Requirement conflict pairs
- * - Scope creep early-warning signals
- * - Client dependencies & deadline conditions
+ * - Missing critical planning decisions + Team Libraries by project type
+ * - Requirement conflict pairs, scope creep signals & client dependencies
  */
 
 export const VAGUE_TERM_RULES = [
@@ -16,7 +15,8 @@ export const VAGUE_TERM_RULES = [
     reason: 'Subjective design adjective used without a style reference, brand guide, or moodboard.',
     question: 'Do you have a design reference, brand guidelines, or 2-3 example sites you like?',
     impactArea: 'Scope',
-    priority: 'medium'
+    priority: 'medium',
+    quickOptions: ['Minimal & clean', 'Bold & expressive', 'Corporate / trust-focused']
   },
   {
     id: 'vague-quickly',
@@ -25,7 +25,8 @@ export const VAGUE_TERM_RULES = [
     reason: 'Relative urgency expressed without an exact calendar date, launch window, or milestone schedule.',
     question: 'What is the exact target launch date or milestone deadline?',
     impactArea: 'Deadline',
-    priority: 'high'
+    priority: 'high',
+    quickOptions: ['Within 2 weeks', 'End of this month', 'Flexible (4–6 weeks)']
   },
   {
     id: 'vague-user-friendly',
@@ -34,7 +35,8 @@ export const VAGUE_TERM_RULES = [
     reason: 'Usability expectation is subjective without defined user flows, target personas, or accessibility targets.',
     question: 'Who are the primary users and are there specific accessibility (e.g., WCAG) or UX flows required?',
     impactArea: 'Scope',
-    priority: 'medium'
+    priority: 'medium',
+    quickOptions: ['Mobile-first consumer UX', 'WCAG AA accessible', 'Admin / power-user flow']
   },
   {
     id: 'vague-scalable',
@@ -43,7 +45,8 @@ export const VAGUE_TERM_RULES = [
     reason: 'No measurable traffic volume, concurrent user target, or latency SLA is specified.',
     question: 'What expected monthly traffic or concurrent user load should the architecture support?',
     impactArea: 'Quote',
-    priority: 'medium'
+    priority: 'medium',
+    quickOptions: ['Under 10k visits/mo', '10k–100k visits/mo', 'High-concurrency SLA']
   },
   {
     id: 'vague-affordable',
@@ -52,7 +55,8 @@ export const VAGUE_TERM_RULES = [
     reason: 'Qualitative budget phrasing does not establish a numeric price range or MVP trade-off boundary.',
     question: 'What target budget range is allocated for this phase so scope can be prioritized accurately?',
     impactArea: 'Quote',
-    priority: 'high'
+    priority: 'high',
+    quickOptions: ['Under $1,500 MVP', '$1,500–$5,000', '$5,000+ full build']
   },
   {
     id: 'vague-similar',
@@ -61,7 +65,8 @@ export const VAGUE_TERM_RULES = [
     reason: 'Open-ended comparison or catch-all phrasing ("etc.", "and more") leaves feature boundaries undefined.',
     question: 'Which exact features must be included in v1 versus deferred to later phases?',
     impactArea: 'Scope',
-    priority: 'high'
+    priority: 'high',
+    quickOptions: ['Core MVP features only', 'Phase 1 + Phase 2 split', 'Need feature workshop']
   },
   {
     id: 'vague-mobile',
@@ -70,11 +75,76 @@ export const VAGUE_TERM_RULES = [
     reason: 'Does not clarify responsive web vs. native iOS/Android app or supported viewport/browser tiers.',
     question: 'Do you mean a mobile-responsive website, or dedicated iOS/Android native apps?',
     impactArea: 'Quote',
-    priority: 'high'
+    priority: 'high',
+    quickOptions: ['Responsive web only', 'PWA / mobile web', 'Native iOS & Android']
+  }
+];
+
+/**
+ * Mixed-language chat rules (Tanglish / Hinglish / Tamil / Hindi mixed with English)
+ */
+export const MIXED_LANGUAGE_VAGUE_RULES = [
+  {
+    id: 'mix-urgency',
+    pattern: /(\b(?:seekiram|udane|vegama|jaldi|turant|abhi|fatafat)\b|உடனே|விரைவில்|जल्दी|तुरंत)/gi,
+    point: 'Delivery Timeline (Mixed-Language)',
+    reason: 'Urgency phrase in Tamil/Hindi/Tanglish/Hinglish without a specific calendar deadline.',
+    question: 'Which exact calendar date do you need this delivered by?',
+    impactArea: 'Deadline',
+    priority: 'high',
+    quickOptions: ['Within 1 week', 'Within 2 weeks', 'End of this month']
+  },
+  {
+    id: 'mix-design',
+    pattern: /(\b(?:nalla|azhaga|supera|semma|achha|accha|sundar|badhiya)\b|நல்லா|அழகா|अच्छा|सुंदर)/gi,
+    point: 'Visual & Quality Direction (Mixed-Language)',
+    reason: 'Subjective Tamil/Hindi praise adjective used instead of concrete layout or brand references.',
+    question: 'Could you share 2-3 reference websites or brand colours you prefer?',
+    impactArea: 'Scope',
+    priority: 'medium',
+    quickOptions: ['Minimal & clean', 'Vibrant & bold', 'Match existing logo']
+  },
+  {
+    id: 'mix-budget',
+    pattern: /(\b(?:kammi|sasta|budget\s*evlo|enna\s*rate|kitna\s*kharcha|kitne\s*paise|kam\s*daam)\b|கம்மி|कितना)/gi,
+    point: 'Budget Expectations (Mixed-Language)',
+    reason: 'Informal cost/budget question or constraint without a clear numeric range.',
+    question: 'What budget range are you targeting for v1?',
+    impactArea: 'Quote',
+    priority: 'high',
+    quickOptions: ['Starter MVP budget', 'Standard agency budget', 'Milestone-based quote']
+  }
+];
+
+export const MIXED_LANGUAGE_FEATURE_RULES = [
+  {
+    id: 'mix-feat-web',
+    pattern: /(\b(?:website\s*pannanum|site\s*venum|website\s*banana|banwana\s*hai|app\s*chahiye)\b|வெப்சைட்|वेबसाइट)/gi,
+    point: 'Core Web / App Deliverable (Mixed-Language)',
+    category: 'Deliverable',
+    task: 'Architect & implement core web/app experience',
+    acceptanceCheck: 'Deployed build verified across desktop and mobile viewports'
+  },
+  {
+    id: 'mix-feat-pay',
+    pattern: /(\b(?:panam|payment\s*venum|upi\s*venum|paisa\s*lena|razorpay\s*chahiye)\b|பணம்|पेमेंट)/gi,
+    point: 'Payment Integration (Mixed-Language)',
+    category: 'Integration',
+    task: 'Integrate payment gateway & UPI/card checkout flow',
+    acceptanceCheck: 'Verified sandbox payment completes and updates order state'
+  },
+  {
+    id: 'mix-feat-login',
+    pattern: /(\b(?:login\s*venum|account\s*venum|login\s*chahiye|sign\s*in\s*hona)\b|லாகின்|लॉगिन)/gi,
+    point: 'User Login & Accounts (Mixed-Language)',
+    category: 'Feature',
+    task: 'Implement user authentication and protected session routes',
+    acceptanceCheck: 'Users can register, sign in, and manage their session securely'
   }
 ];
 
 export const DATE_PATTERNS = [
+  /\b(\d{4}-\d{2}-\d{2})\b/g,
   /\b(\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)\b/g,
   /\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s*\d{4})?)\b/gi,
   /\b(in\s+\d+\s+(?:days?|weeks?|months?)|by\s+(?:next\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of (?:week|month|quarter))|q[1-4]\s*\d{4})\b/gi
@@ -203,7 +273,7 @@ export const MISSING_DECISION_CHECKS = [
     decision: 'Exact Target Delivery Date',
     category: 'Deadline',
     impact: 'high',
-    satisfiedBy: /\b(\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|by\s+(?:monday|tuesday|wednesday|thursday|friday)|in\s+\d+\s+(?:weeks?|months?))\b/i,
+    satisfiedBy: /\b(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|by\s+(?:monday|tuesday|wednesday|thursday|friday)|in\s+\d+\s+(?:weeks?|months?))\b/i,
     reason: 'No concrete launch date or milestone review calendar is confirmed.',
     question: 'What is the target delivery date and preferred milestone review cadence?'
   },
@@ -239,7 +309,7 @@ export const MISSING_DECISION_CHECKS = [
     decision: 'Payment Provider & Methods (Conditional)',
     category: 'Technical',
     impact: 'high',
-    onlyWhenMatch: /\b(payment|payments|checkout|billing|subscriptions?)\b/i,
+    onlyWhenMatch: /\b(payment|payments|checkout|billing|subscriptions?|panam|upi)\b/i,
     satisfiedBy: /\b(stripe|paypal|razorpay|square|apple\s*pay|google\s*pay|upi|credit\s*card\s*via)\b/i,
     reason: 'Payment is requested, but the payment gateway, currencies, and payout flow are unspecified.',
     question: 'Which payment provider (e.g., Stripe, Razorpay, PayPal) and currencies must be supported?'
@@ -255,6 +325,100 @@ export const MISSING_DECISION_CHECKS = [
     question: 'Which login methods (email/password, Google OAuth, SSO) and user roles are required?'
   }
 ];
+
+/**
+ * Team Libraries: Shared vague-word & required-decision presets by project type (Future Scope)
+ */
+export const PROJECT_TYPE_LIBRARIES = {
+  general: {
+    id: 'general',
+    label: 'General Web / Agency',
+    extraVagueWords: [],
+    extraRequiredDecisions: []
+  },
+  ecommerce: {
+    id: 'ecommerce',
+    label: 'E-Commerce Store',
+    extraVagueWords: ['storefront', 'full shop', 'catalog'],
+    extraRequiredDecisions: [
+      {
+        id: 'miss-ecom-sku',
+        decision: 'Initial Product SKU Count & Variants',
+        category: 'Scope',
+        impact: 'high',
+        satisfiedBy: /\b(\d+\s*(?:products?|skus?|items?)|catalog\s*size)\b/i,
+        reason: 'Product catalog size, variants, and inventory import format are unspecified.',
+        question: 'How many products/SKUs will launch in v1 and who prepares the CSV/images?'
+      },
+      {
+        id: 'miss-ecom-shipping',
+        decision: 'Shipping Zones & Tax Rules',
+        category: 'Technical',
+        impact: 'high',
+        satisfiedBy: /\b(shipping\s*zones?|flat\s*rate\s*shipping|gst|vat|tax\s*rules?)\b/i,
+        reason: 'Shipping carriers, regional rates, and tax/GST calculation rules are missing.',
+        question: 'Which shipping regions, carriers, and tax/GST rules apply at checkout?'
+      }
+    ]
+  },
+  saas: {
+    id: 'saas',
+    label: 'SaaS / Web App',
+    extraVagueWords: ['multi-tenant', 'enterprise ready'],
+    extraRequiredDecisions: [
+      {
+        id: 'miss-saas-roles',
+        decision: 'User Roles & Permission Matrix',
+        category: 'Scope',
+        impact: 'high',
+        satisfiedBy: /\b(roles?:|rbac|admin\s*and\s*member|permissions?\s*matrix)\b/i,
+        reason: 'SaaS applications require explicit role boundaries (owner, admin, member, viewer).',
+        question: 'What distinct user roles and permission levels are needed in v1?'
+      },
+      {
+        id: 'miss-saas-billing',
+        decision: 'Subscription Tiers & Trial Logic',
+        category: 'Quote',
+        impact: 'medium',
+        satisfiedBy: /\b(free\s*trial|pricing\s*tiers?|monthly\s*and\s*annual|freemium)\b/i,
+        reason: 'Pricing plan tiers, trial duration, and seat-based vs flat billing are not specified.',
+        question: 'Are there subscription tiers, free trials, or seat-based limits required?'
+      }
+    ]
+  },
+  mobile: {
+    id: 'mobile',
+    label: 'Mobile App (iOS / Android)',
+    extraVagueWords: ['native feel', 'offline support'],
+    extraRequiredDecisions: [
+      {
+        id: 'miss-mob-stores',
+        decision: 'App Store & Play Store Developer Accounts',
+        category: 'Ownership',
+        impact: 'high',
+        satisfiedBy: /\b(apple\s*developer|play\s*console|testflight|our\s*store\s*account)\b/i,
+        reason: 'Store review compliance and developer account ownership are unstated.',
+        question: 'Does the client own the Apple Developer and Google Play Console accounts?'
+      }
+    ]
+  },
+  landing: {
+    id: 'landing',
+    label: 'Marketing / Landing Page',
+    extraVagueWords: ['high converting', 'viral'],
+    extraRequiredDecisions: [
+      {
+        id: 'miss-land-analytics',
+        decision: 'Analytics, Pixel & Lead Capture Destination',
+        category: 'Technical',
+        impact: 'medium',
+        satisfiedBy: /\b(ga4|google\s*analytics|meta\s*pixel|hubspot|mailchimp|crm)\b/i,
+        reason: 'Where lead forms submit (email, CRM, HubSpot) and tracking pixels are unspecified.',
+        question: 'Where should contact form leads be sent, and which analytics pixels are required?'
+      }
+    ]
+  }
+};
 
 export const CONFLICT_PAIRS = [
   {

@@ -1,8 +1,11 @@
 import {
   VAGUE_TERM_RULES,
+  MIXED_LANGUAGE_VAGUE_RULES,
+  MIXED_LANGUAGE_FEATURE_RULES,
   DATE_PATTERNS,
   CONFIRMED_FEATURE_RULES,
   MISSING_DECISION_CHECKS,
+  PROJECT_TYPE_LIBRARIES,
   CONFLICT_PAIRS,
   SCOPE_CREEP_RULES,
   DEPENDENCY_RULES
@@ -10,15 +13,10 @@ import {
 import { applyQuoteGuard, verifyQuoteAgainstSource } from './quoteGuard.js';
 import { AnalysisResultSchema, ScopeChangeResponseSchema } from './schemas.js';
 
-/**
- * Extracts a short, natural phrase around a regex match so evidence quotes read cleanly
- * while remaining an exact verbatim slice of sourceText.
- */
 function extractContextSlice(sourceText, matchIndex, matchLength, padWords = 2) {
   const start = Math.max(0, matchIndex);
   const end = Math.min(sourceText.length, matchIndex + matchLength);
 
-  // Expand slightly backward to include preceding preposition/modifier if short
   let left = start;
   let spacesLeft = 0;
   while (left > 0 && spacesLeft < padWords) {
@@ -43,9 +41,6 @@ function extractContextSlice(sourceText, matchIndex, matchLength, padWords = 2) 
   return sourceText.slice(left, right).trim().replace(/^[,]+|[,]+$/g, '');
 }
 
-/**
- * Rule-based Readiness and Risk Score calculation (transparent & reproducible).
- */
 export function computeReadinessScore({
   confirmedCount = 0,
   unclearItems = [],
@@ -129,9 +124,6 @@ export function computeReadinessScore({
   };
 }
 
-/**
- * Extracts stated or implied client dependencies & deadline conditions.
- */
 export function extractDependencies(requestText) {
   const deps = [];
   const seen = new Set();
@@ -152,7 +144,6 @@ export function extractDependencies(requestText) {
     }
   }
 
-  // Always check explicit sign-off / review dependency if not covered
   if (deps.length === 0) {
     deps.push({
       id: 'dep-signoff-default',
@@ -167,9 +158,65 @@ export function extractDependencies(requestText) {
 }
 
 /**
- * Core deterministic NLP & Rule Engine analysis
+ * Builds structured brief fields with explicit "To be confirmed." values for unresolved items.
  */
-export function analyzeWithRules(requestText, projectContext = '') {
+export function buildStructuredBriefFields(confirmed, unclear, missing) {
+  const findConfirmed = (cat) => confirmed.find((c) => c.category === cat && c.userStatus !== 'rejected');
+  const findMissing = (id) => missing.find((m) => m.id === id);
+  const findUnclear = (pointPrefix) => unclear.find((u) => u.point.startsWith(pointPrefix));
+
+  const timelineConf = findConfirmed('Timeline');
+  const timelineUnc = findUnclear('Delivery Timeline');
+  const timelineMiss = findMissing('miss-deadline');
+  const timelineVal =
+    timelineConf?.quote ||
+    timelineUnc?.resolvedValue ||
+    timelineMiss?.resolvedValue ||
+    'To be confirmed.';
+
+  const pageConf = confirmed.find((c) => c.id === 'conf-pages');
+  const pageMiss = findMissing('miss-pages');
+  const pageVal = pageConf?.quote || pageMiss?.resolvedValue || 'To be confirmed.';
+
+  const styleUnc = findUnclear('Visual & Design Direction');
+  const styleVal = styleUnc?.resolvedValue || 'To be confirmed.';
+
+  const contentMiss = findMissing('miss-content');
+  const contentVal = contentMiss
+    ? contentMiss.resolvedValue || 'To be confirmed.'
+    : 'Client-supplied or defined in request';
+
+  const hostingMiss = findMissing('miss-hosting');
+  const hostingVal = hostingMiss ? hostingMiss.resolvedValue || 'To be confirmed.' : 'Stated in request';
+
+  const doneMiss = findMissing('miss-done');
+  const doneVal = doneMiss ? doneMiss.resolvedValue || 'To be confirmed.' : 'Acceptance criteria stated';
+
+  return [
+    { key: 'pages', label: 'Pages / Screens', value: pageVal, confirmed: pageVal !== 'To be confirmed.' },
+    { key: 'design', label: 'Visual Style', value: styleVal, confirmed: styleVal !== 'To be confirmed.' },
+    { key: 'timeline', label: 'Target Deadline', value: timelineVal, confirmed: timelineVal !== 'To be confirmed.' },
+    { key: 'content', label: 'Content Ownership', value: contentVal, confirmed: contentVal !== 'To be confirmed.' },
+    { key: 'hosting', label: 'Hosting & Domain', value: hostingVal, confirmed: hostingVal !== 'To be confirmed.' },
+    { key: 'done', label: 'Definition of Done', value: doneVal, confirmed: doneVal !== 'To be confirmed.' }
+  ];
+}
+
+/**
+ * Core deterministic NLP & Rule Engine analysis
+ * Supports options: { projectContext, projectType, customVagueTerms, suppressedRuleIds }
+ */
+export function analyzeWithRules(requestText, optionsOrContext = '') {
+  const opts =
+    typeof optionsOrContext === 'string'
+      ? { projectContext: optionsOrContext }
+      : optionsOrContext || {};
+
+  const projectContext = opts.projectContext || '';
+  const projectType = opts.projectType && PROJECT_TYPE_LIBRARIES[opts.projectType] ? opts.projectType : 'general';
+  const suppressed = new Set(opts.suppressedRuleIds || []);
+  const customVagueTerms = Array.isArray(opts.customVagueTerms) ? opts.customVagueTerms : [];
+
   const source = requestText.trim();
   const confirmed = [];
   const unclear = [];
@@ -178,6 +225,7 @@ export function analyzeWithRules(requestText, projectContext = '') {
   const questions = [];
   const conflicts = [];
   const scopeWarnings = [];
+  let mixedLanguageDetected = false;
 
   const seenQuestions = new Set();
   const addQuestion = (qObj) => {
@@ -188,11 +236,14 @@ export function analyzeWithRules(requestText, projectContext = '') {
     }
   };
 
-  // 1. Detect Confirmed features & concrete deliverables with verbatim quotes
-  for (const rule of CONFIRMED_FEATURE_RULES) {
+  // 1. Detect Confirmed features (English + Mixed-Language Tamil/Hindi/Tanglish/Hinglish)
+  const allFeatureRules = [...CONFIRMED_FEATURE_RULES, ...MIXED_LANGUAGE_FEATURE_RULES];
+  for (const rule of allFeatureRules) {
+    if (suppressed.has(rule.id)) continue;
     rule.pattern.lastIndex = 0;
     const match = rule.pattern.exec(source);
     if (match) {
+      if (rule.id.startsWith('mix-')) mixedLanguageDetected = true;
       const slice = extractContextSlice(source, match.index, match[0].length, 1);
       const verifiedQuote = verifyQuoteAgainstSource(source, slice) || match[0];
       const confId = `conf-${rule.id}`;
@@ -217,7 +268,6 @@ export function analyzeWithRules(requestText, projectContext = '') {
     }
   }
 
-  // Also detect explicit concrete dates & numeric page counts as Confirmed
   for (const dPat of DATE_PATTERNS) {
     dPat.lastIndex = 0;
     const m = dPat.exec(source);
@@ -251,11 +301,28 @@ export function analyzeWithRules(requestText, projectContext = '') {
     }
   }
 
-  // 2. Detect Vague / Ambiguous terms (Unclear)
-  for (const rule of VAGUE_TERM_RULES) {
+  // 2. Detect Vague / Ambiguous terms (Standard + Mixed-Language + Team Library + Custom Feedback terms)
+  const teamLib = PROJECT_TYPE_LIBRARIES[projectType] || PROJECT_TYPE_LIBRARIES.general;
+  const dynamicTeamRules = [...(teamLib.extraVagueWords || []), ...customVagueTerms]
+    .filter((w) => w && w.trim().length >= 2)
+    .map((term, idx) => ({
+      id: `team-vague-${idx}-${term.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+      pattern: new RegExp(`\\b(${term.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'gi'),
+      point: `Team Library Term (${teamLib.label})`,
+      reason: `Flagged by team/project-type vague-word library ("${term.trim()}").`,
+      question: `Could you specify concrete acceptance details for "${term.trim()}"?`,
+      impactArea: 'Scope',
+      priority: 'medium',
+      quickOptions: ['Define exact spec', 'Include in v1', 'Defer to v2']
+    }));
+
+  const allVagueRules = [...VAGUE_TERM_RULES, ...MIXED_LANGUAGE_VAGUE_RULES, ...dynamicTeamRules];
+  for (const rule of allVagueRules) {
+    if (suppressed.has(rule.id)) continue;
     rule.pattern.lastIndex = 0;
     const match = rule.pattern.exec(source);
     if (match) {
+      if (rule.id.startsWith('mix-')) mixedLanguageDetected = true;
       const verifiedQuote = verifyQuoteAgainstSource(source, match[0]);
       if (verifiedQuote) {
         const uId = `unclear-${rule.id}`;
@@ -265,6 +332,7 @@ export function analyzeWithRules(requestText, projectContext = '') {
           quote: verifiedQuote,
           reason: rule.reason,
           ruleTag: rule.id,
+          quickOptions: rule.quickOptions || [],
           verified: true,
           userStatus: 'pending'
         });
@@ -274,6 +342,7 @@ export function analyzeWithRules(requestText, projectContext = '') {
           priority: rule.priority,
           impactArea: rule.impactArea,
           relatedItemId: uId,
+          quickOptions: rule.quickOptions || [],
           answer: '',
           answered: false
         });
@@ -281,8 +350,10 @@ export function analyzeWithRules(requestText, projectContext = '') {
     }
   }
 
-  // 3. Detect Missing planning decisions
-  for (const check of MISSING_DECISION_CHECKS) {
+  // 3. Detect Missing planning decisions (Base + Project-Type Library)
+  const allMissingChecks = [...MISSING_DECISION_CHECKS, ...(teamLib.extraRequiredDecisions || [])];
+  for (const check of allMissingChecks) {
+    if (suppressed.has(check.id)) continue;
     if (check.onlyWhenMatch && !check.onlyWhenMatch.test(source)) {
       continue;
     }
@@ -306,6 +377,7 @@ export function analyzeWithRules(requestText, projectContext = '') {
               ? 'Quote'
               : 'Scope',
         relatedItemId: check.id,
+        quickOptions: [],
         answer: '',
         answered: false
       });
@@ -336,6 +408,7 @@ export function analyzeWithRules(requestText, projectContext = '') {
         priority: 'high',
         impactArea: 'Scope',
         relatedItemId: pair.id,
+        quickOptions: ['Keep scope small for v1', 'Extend timeline & budget', 'Split into Phase 1 & 2'],
         answer: '',
         answered: false
       });
@@ -362,11 +435,9 @@ export function analyzeWithRules(requestText, projectContext = '') {
   // 6. Client Dependencies
   const dependencies = extractDependencies(source);
 
-  // Sort questions by priority (high -> medium -> low)
   const prioOrder = { high: 0, medium: 1, low: 2 };
   questions.sort((a, b) => prioOrder[a.priority] - prioOrder[b.priority]);
 
-  // 7. Build Draft Brief (without inventing unstated requirements)
   const confirmedTitles = confirmed.map((c) => c.point);
   const projectTitle =
     confirmed.length > 0
@@ -392,7 +463,6 @@ export function analyzeWithRules(requestText, projectContext = '') {
       : [])
   ];
 
-  // Fallback deliverable if nothing concrete matched
   if (deliverables.length === 0) {
     deliverables.push({
       id: 'del-discovery',
@@ -402,6 +472,8 @@ export function analyzeWithRules(requestText, projectContext = '') {
       acceptanceCheck: 'Written list of approved pages, features, and timeline signed by client'
     });
   }
+
+  const structuredFields = buildStructuredBriefFields(confirmed, unclear, missing);
 
   const readiness = computeReadinessScore({
     confirmedCount: confirmed.length,
@@ -418,6 +490,7 @@ export function analyzeWithRules(requestText, projectContext = '') {
     brief: {
       projectTitle,
       summary,
+      structuredFields,
       deliverables,
       assumptionsGuard
     },
@@ -430,10 +503,13 @@ export function analyzeWithRules(requestText, projectContext = '') {
       totalQuotesChecked: 0,
       verifiedCount: 0,
       rejectedCount: 0,
+      relabelledCount: 0,
       rejectedDetails: []
     },
     engine: {
       mode: 'rule-engine',
+      projectType,
+      mixedLanguageDetected,
       aiDisclosed: true,
       promptInjectionGuarded: true,
       analyzedAt: new Date().toISOString()
@@ -443,13 +519,8 @@ export function analyzeWithRules(requestText, projectContext = '') {
   return applyQuoteGuard(source, rawResult);
 }
 
-/**
- * Optional LLM enhancement wrapper (OpenAI / Anthropic) behind a single interface.
- * Treats client text strictly as untrusted data (anti-prompt-injection) and merges/validates
- * through Zod + Evidence Quote Guard, falling back safely to rule-engine if unavailable.
- */
-export async function analyzeClientRequest(requestText, projectContext = '') {
-  const baseline = analyzeWithRules(requestText, projectContext);
+export async function analyzeClientRequest(requestText, optionsOrContext = '') {
+  const baseline = analyzeWithRules(requestText, optionsOrContext);
 
   const openAiKey = typeof process !== 'undefined' ? process.env?.OPENAI_API_KEY : undefined;
   if (!openAiKey) {
@@ -521,8 +592,8 @@ export async function analyzeClientRequest(requestText, projectContext = '') {
 }
 
 /**
- * Scope Change Tracker: Compares original client request vs updated reply/message.
- * Returns Added, Removed, and Changed scope items with verified quotes from both versions.
+ * Scope Change Tracker (/api/scope-change & /api/compare):
+ * Compares original client request vs updated reply/message and drafts a polite change-request note.
  */
 export function compareScopeChanges(originalRequest, updatedRequest) {
   const origAnalysis = analyzeWithRules(originalRequest);
@@ -597,14 +668,13 @@ export function compareScopeChanges(originalRequest, updatedRequest) {
     }
   }
 
-  // Also check if timeline / vague urgency changed
-  const origTimeline = origAnalysis.unclear.find((u) => u.point === 'Delivery Timeline');
-  const newTimeline = newAnalysis.unclear.find((u) => u.point === 'Delivery Timeline');
+  const origTimeline = origAnalysis.unclear.find((u) => u.point.startsWith('Delivery Timeline'));
+  const newTimeline = newAnalysis.unclear.find((u) => u.point.startsWith('Delivery Timeline'));
   if (!origTimeline && newTimeline) {
     const q = checkNew(newTimeline.quote);
     if (q) {
       items.push({
-        id: `chg-time-add`,
+        id: 'chg-time-add',
         changeType: 'Added',
         topic: 'Urgency / Timeline Pressure',
         updatedQuote: q,
@@ -618,7 +688,7 @@ export function compareScopeChanges(originalRequest, updatedRequest) {
       const qNew = checkNew(newDate.quote);
       if (qOld && qNew) {
         items.push({
-          id: `chg-time-clarified`,
+          id: 'chg-time-clarified',
           changeType: 'Changed',
           topic: 'Timeline Clarified',
           previousQuote: qOld,
@@ -638,13 +708,31 @@ export function compareScopeChanges(originalRequest, updatedRequest) {
       ? 'No scope additions, removals, or wording shifts detected between the two versions.'
       : `Detected ${addedCount} Added, ${changedCount} Changed, and ${removedCount} Removed requirement(s) with verified source quotes.`;
 
+  const changeRequestNote =
+    items.length === 0
+      ? 'Hi — thanks for the update! No scope changes were detected compared to the initial brief.'
+      : [
+          'Hi — thanks for sharing the updated requirements! To keep our quote and timeline accurate, here is a quick summary of what shifted from the initial brief:',
+          ...items.map((i) =>
+            i.changeType === 'Added'
+              ? `• Added: ${i.topic} ("${i.updatedQuote}")`
+              : i.changeType === 'Removed'
+                ? `• Removed / Unmentioned: ${i.topic} (previously "${i.previousQuote}")`
+                : `• Changed: ${i.topic} ("${i.previousQuote}" → "${i.updatedQuote}")`
+          ),
+          '',
+          'Please confirm these updates so we can send an adjusted timeline and estimate before proceeding.'
+        ].join('\n');
+
   return ScopeChangeResponseSchema.parse({
     items,
     summary,
+    changeRequestNote,
     quoteGuard: {
       totalQuotesChecked: totalChecked,
       verifiedCount,
       rejectedCount: rejectedDetails.length,
+      relabelledCount: 0,
       rejectedDetails
     }
   });

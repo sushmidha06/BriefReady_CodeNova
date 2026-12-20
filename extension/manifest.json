@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "BriefReady — Requirement Evidence Checker",
+  "version": "1.0.0",
+  "description": "Analyse selected client requests in Gmail, WhatsApp Web, or Slack web with verified evidence quotes.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": [
+    "https://briefready-codenova.vercel.app/*",
+    "http://localhost:3001/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "BriefReady Quote Check"
+  }
+}

@@ -36,6 +36,19 @@
               {{ currentQuestion.question }}
             </p>
 
+            <!-- Tap-to-answer options -->
+            <div v-if="currentQuestion.quickOptions?.length" class="flex flex-wrap gap-1.5">
+              <button
+                v-for="opt in currentQuestion.quickOptions"
+                :key="opt"
+                type="button"
+                @click="agentAnswer = opt; submitAgentAnswer()"
+                class="px-3 py-1 rounded-full text-[11px] border border-[#1558C9]/50 bg-[#080B14] text-[#DCE7FF] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+              >
+                {{ opt }}
+              </button>
+            </div>
+
             <div class="space-y-3">
               <input
                 v-model="agentAnswer"

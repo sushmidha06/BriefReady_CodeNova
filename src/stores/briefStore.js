@@ -1,44 +1,97 @@
 import { defineStore } from 'pinia';
-import { computeReadinessScore } from '@shared/analyzer.js';
+import { buildStructuredBriefFields, computeReadinessScore } from '@shared/analyzer.js';
+import { PROJECT_TYPE_LIBRARIES } from '@shared/rules.js';
+
+const DRAFTS_KEY = 'briefready_local_drafts_v1';
+const TEAM_LIB_KEY = 'briefready_team_library_v1';
+const FEEDBACK_KEY = 'briefready_feedback_v1';
+
+function safeLoadJson(key, fallback) {
+  try {
+    if (typeof localStorage === 'undefined') return fallback;
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeSaveJson(key, val) {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+  } catch { /* ignore storage quota */ }
+}
 
 export const PRESET_REQUESTS = [
   {
     id: 'pdf-example',
     label: 'Classic Incomplete Brief (PDF Demo)',
     context: 'Web & Checkout Build',
+    projectType: 'general',
     text: 'Build a modern website quickly with login and payment.'
+  },
+  {
+    id: 'mixed-lang',
+    label: 'Mixed-Language (Tanglish / Hinglish)',
+    context: 'Regional Chat Request',
+    projectType: 'ecommerce',
+    text: 'Website pannanum seekiram with login venum and payment integration, design romba nalla irukanum, jaldi quote sollunga.'
   },
   {
     id: 'conflict-example',
     label: 'Conflicting Scope & Creep Signals',
     context: 'E-Commerce Rush',
+    projectType: 'ecommerce',
     text: 'We just need a simple one-page website ASAP by Friday for a tiny budget, but it needs full e-commerce marketplace features, custom 3D product viewer, Stripe payment, admin dashboard, unlimited revisions until we are 100% happy, etc.'
   },
   {
     id: 'saas-mvp',
     label: 'Detailed SaaS MVP + Dependencies',
     context: 'B2B Client Portal',
+    projectType: 'saas',
     text: 'Looking to build a user-friendly SaaS portal with 5 pages, Google OAuth login, Stripe subscriptions, and an analytics dashboard. We will provide our logo and brand guidelines, and host on Vercel. Need it launched by June 15, 2027 with automated email notifications.'
   }
 ];
 
 export const useBriefStore = defineStore('brief', {
-  state: () => ({
-    requestText: PRESET_REQUESTS[0].text,
-    projectContext: PRESET_REQUESTS[0].context,
-    formRenderedAt: Date.now(),
-    honeypot: '',
-    isLoading: false,
-    errorMessage: '',
-    analysis: null,
-    activeQuoteHighlight: null,
-    activeTab: 'classifications',
-    scopeChangeResult: null,
-    scopeChangeLoading: false,
-    scopeChangeError: '',
-    updatedClientText:
-      'Update: We actually want 6 pages instead of a quick site, with Stripe payment, booking calendar, and launch by May 20, 2027. Drop the old vague timeline.'
-  }),
+  state: () => {
+    const teamLib = safeLoadJson(TEAM_LIB_KEY, {
+      projectType: 'general',
+      customVagueTerms: []
+    });
+    const feedback = safeLoadJson(FEEDBACK_KEY, {
+      acceptedCount: 0,
+      rejectedCount: 0,
+      suppressedRuleIds: []
+    });
+
+    return {
+      requestText: PRESET_REQUESTS[0].text,
+      projectContext: PRESET_REQUESTS[0].context,
+      projectType: teamLib.projectType || 'general',
+      customVagueTerms: teamLib.customVagueTerms || [],
+      suppressedRuleIds: feedback.suppressedRuleIds || [],
+      feedbackStats: {
+        acceptedCount: feedback.acceptedCount || 0,
+        rejectedCount: feedback.rejectedCount || 0
+      },
+      savedDrafts: safeLoadJson(DRAFTS_KEY, []),
+      formRenderedAt: Date.now() - 1000,
+      honeypot: '',
+      isLoading: false,
+      errorMessage: '',
+      analysis: null,
+      activeQuoteHighlight: null,
+      activeTab: 'classifications',
+      scopeChangeResult: null,
+      scopeChangeLoading: false,
+      scopeChangeError: '',
+      updatedClientText:
+        'Update: We actually want 6 pages instead of a quick site, with Stripe payment, booking calendar, and launch by May 20, 2027. Drop the old vague timeline.'
+    };
+  },
 
   getters: {
     hasAnalysis: (state) => Boolean(state.analysis),
@@ -47,15 +100,101 @@ export const useBriefStore = defineStore('brief', {
     pendingQuestions: (state) =>
       (state.analysis?.questions || []).filter((q) => !q.answered),
     answeredQuestions: (state) =>
-      (state.analysis?.questions || []).filter((q) => q.answered)
+      (state.analysis?.questions || []).filter((q) => q.answered),
+    projectTypeOptions: () => Object.values(PROJECT_TYPE_LIBRARIES)
   },
 
   actions: {
     loadPreset(preset) {
       this.requestText = preset.text;
       this.projectContext = preset.context;
+      if (preset.projectType) {
+        this.setProjectType(preset.projectType);
+      }
       this.formRenderedAt = Date.now() - 1000;
       this.errorMessage = '';
+    },
+
+    setProjectType(type) {
+      this.projectType = PROJECT_TYPE_LIBRARIES[type] ? type : 'general';
+      safeSaveJson(TEAM_LIB_KEY, {
+        projectType: this.projectType,
+        customVagueTerms: this.customVagueTerms
+      });
+    },
+
+    addCustomVagueTerm(term) {
+      const clean = String(term || '').trim();
+      if (clean.length < 2) return;
+      if (!this.customVagueTerms.some((t) => t.toLowerCase() === clean.toLowerCase())) {
+        this.customVagueTerms.push(clean);
+        safeSaveJson(TEAM_LIB_KEY, {
+          projectType: this.projectType,
+          customVagueTerms: this.customVagueTerms
+        });
+      }
+    },
+
+    removeCustomVagueTerm(term) {
+      this.customVagueTerms = this.customVagueTerms.filter((t) => t !== term);
+      safeSaveJson(TEAM_LIB_KEY, {
+        projectType: this.projectType,
+        customVagueTerms: this.customVagueTerms
+      });
+    },
+
+    recordLabelFeedback(kind, ruleTag = null) {
+      if (kind === 'accepted') {
+        this.feedbackStats.acceptedCount += 1;
+      } else if (kind === 'rejected') {
+        this.feedbackStats.rejectedCount += 1;
+        if (ruleTag && !this.suppressedRuleIds.includes(ruleTag)) {
+          this.suppressedRuleIds.push(ruleTag);
+        }
+      }
+      safeSaveJson(FEEDBACK_KEY, {
+        acceptedCount: this.feedbackStats.acceptedCount,
+        rejectedCount: this.feedbackStats.rejectedCount,
+        suppressedRuleIds: this.suppressedRuleIds
+      });
+    },
+
+    resetFeedbackLearning() {
+      this.feedbackStats = { acceptedCount: 0, rejectedCount: 0 };
+      this.suppressedRuleIds = [];
+      safeSaveJson(FEEDBACK_KEY, {
+        acceptedCount: 0,
+        rejectedCount: 0,
+        suppressedRuleIds: []
+      });
+    },
+
+    saveLocalDraft() {
+      const entry = {
+        id: `draft-${Date.now()}`,
+        title: this.analysis?.brief?.projectTitle || this.projectContext || 'Saved Draft',
+        requestText: this.requestText,
+        projectContext: this.projectContext,
+        projectType: this.projectType,
+        analysis: this.analysis,
+        savedAt: new Date().toISOString()
+      };
+      this.savedDrafts = [entry, ...this.savedDrafts].slice(0, 12);
+      safeSaveJson(DRAFTS_KEY, this.savedDrafts);
+      return entry;
+    },
+
+    loadLocalDraft(draft) {
+      this.requestText = draft.requestText;
+      this.projectContext = draft.projectContext || '';
+      this.projectType = draft.projectType || 'general';
+      this.analysis = draft.analysis || null;
+      this.activeQuoteHighlight = null;
+    },
+
+    deleteLocalDraft(id) {
+      this.savedDrafts = this.savedDrafts.filter((d) => d.id !== id);
+      safeSaveJson(DRAFTS_KEY, this.savedDrafts);
     },
 
     highlightQuote(quoteText) {
@@ -64,6 +203,15 @@ export const useBriefStore = defineStore('brief', {
 
     clearHighlight() {
       this.activeQuoteHighlight = null;
+    },
+
+    syncStructuredFields() {
+      if (!this.analysis) return;
+      this.analysis.brief.structuredFields = buildStructuredBriefFields(
+        this.analysis.confirmed,
+        this.analysis.unclear,
+        this.analysis.missing
+      );
     },
 
     recalculateReadiness() {
@@ -79,6 +227,7 @@ export const useBriefStore = defineStore('brief', {
         conflictsCount: unresolvedConflicts,
         warningsCount: this.analysis.scopeWarnings.length
       });
+      this.syncStructuredFields();
     },
 
     async runAnalysis() {
@@ -96,6 +245,9 @@ export const useBriefStore = defineStore('brief', {
           body: JSON.stringify({
             requestText: this.requestText,
             projectContext: this.projectContext,
+            projectType: this.projectType,
+            customVagueTerms: this.customVagueTerms,
+            suppressedRuleIds: this.suppressedRuleIds,
             honeypot: this.honeypot,
             formRenderedAt: this.formRenderedAt
           })
@@ -121,6 +273,7 @@ export const useBriefStore = defineStore('brief', {
       const item = this.analysis.confirmed.find((c) => c.id === id);
       if (item) {
         item.userStatus = status;
+        this.recordLabelFeedback(status === 'rejected' ? 'rejected' : 'accepted');
         this.recalculateReadiness();
       }
     },
@@ -131,6 +284,7 @@ export const useBriefStore = defineStore('brief', {
       if (item && newPoint.trim()) {
         item.point = newPoint.trim();
         item.userStatus = 'edited';
+        this.recordLabelFeedback('accepted');
       }
     },
 
@@ -140,7 +294,7 @@ export const useBriefStore = defineStore('brief', {
       if (item) {
         item.resolvedValue = clarificationAnswer.trim();
         item.userStatus = clarificationAnswer.trim() ? 'clarified' : 'pending';
-        // Also sync matching question if exists
+        if (clarificationAnswer.trim()) this.recordLabelFeedback('accepted');
         const q = this.analysis.questions.find((qu) => qu.relatedItemId === id);
         if (q) {
           q.answer = clarificationAnswer.trim();
@@ -150,11 +304,14 @@ export const useBriefStore = defineStore('brief', {
       }
     },
 
-    rejectUnclear(id) {
+    rejectUnclear(id, suppressRule = false) {
       if (!this.analysis) return;
       const item = this.analysis.unclear.find((u) => u.id === id);
       if (item) {
         item.userStatus = item.userStatus === 'rejected' ? 'pending' : 'rejected';
+        if (item.userStatus === 'rejected') {
+          this.recordLabelFeedback('rejected', suppressRule ? item.ruleTag : null);
+        }
         this.recalculateReadiness();
       }
     },
@@ -206,7 +363,7 @@ export const useBriefStore = defineStore('brief', {
         }
       }
 
-      if (clean && !this.analysis.brief.summary.includes(clean)) {
+      if (clean && !this.analysis.brief.deliverables.some((d) => d.title.includes(clean))) {
         this.analysis.brief.deliverables.push({
           id: `del-clarified-${q.id}`,
           title: `Clarified (${q.impactArea}): ${clean}`,
@@ -258,7 +415,7 @@ export const useBriefStore = defineStore('brief', {
       }
       this.scopeChangeLoading = true;
       try {
-        const res = await fetch('/api/scope-change', {
+        const res = await fetch('/api/compare', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -279,6 +436,29 @@ export const useBriefStore = defineStore('brief', {
       }
     },
 
+    buildClientAnswerLink() {
+      if (!this.analysis || typeof window === 'undefined') return '';
+      const payload = {
+        title: this.analysis.brief.projectTitle,
+        confirmed: this.analysis.confirmed
+          .filter((c) => c.userStatus !== 'rejected')
+          .map((c) => ({ point: c.point, quote: c.quote })),
+        questions: this.analysis.questions.map((q) => ({
+          id: q.id,
+          question: q.question,
+          impactArea: q.impactArea,
+          quickOptions: q.quickOptions || [],
+          answer: q.answer || ''
+        }))
+      };
+      const json = JSON.stringify(payload);
+      const encoded = btoa(unescape(encodeURIComponent(json)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+      return `${window.location.origin}${window.location.pathname}?clientMode=1&brief=${encoded}`;
+    },
+
     buildMarkdownExport() {
       if (!this.analysis) return '';
       const a = this.analysis;
@@ -290,6 +470,9 @@ export const useBriefStore = defineStore('brief', {
         ``,
         `## Project Summary`,
         a.brief.summary,
+        ``,
+        `## Structured Brief Details`,
+        ...(a.brief.structuredFields || []).map((f) => `- **${f.label}:** ${f.value}`),
         ``,
         `## Confirmed Requirements (Evidence-Backed)`,
         ...a.confirmed
@@ -308,7 +491,7 @@ export const useBriefStore = defineStore('brief', {
         ...a.missing.map(
           (m) =>
             `- [${m.impact.toUpperCase()}] **${m.decision}**: ${
-              m.resolvedValue ? `Resolved → ${m.resolvedValue}` : `NOT PROVIDED — ${m.reason}`
+              m.resolvedValue ? `Resolved → ${m.resolvedValue}` : `To be confirmed — ${m.reason}`
             }`
         ),
         ``,
@@ -331,12 +514,99 @@ export const useBriefStore = defineStore('brief', {
         `## Client Dependencies`,
         ...a.dependencies.map(
           (dep) => `- **${dep.dependency}** (Owner: ${dep.owner}) — ${dep.deadlineCondition}`
-        ),
-        ``,
-        `---`,
-        `Generated by BriefReady (Team CODENOVA — Sarathy V, Sushmidha M)`
+        )
       ];
       return lines.join('\n');
+    },
+
+    buildNotionExport() {
+      if (!this.analysis) return '';
+      const a = this.analysis;
+      return [
+        `# 📋 ${a.brief.projectTitle}`,
+        `> **Readiness:** ${a.readiness.status} (${a.readiness.score}/100) • **Verified Quotes:** ${a.quoteGuard.verifiedCount}/${a.quoteGuard.totalQuotesChecked}`,
+        ``,
+        `## Key Specs`,
+        ...(a.brief.structuredFields || []).map((f) => `- **${f.label}:** ${f.value}`),
+        ``,
+        `## ✅ Confirmed Scope`,
+        ...a.confirmed
+          .filter((c) => c.userStatus !== 'rejected')
+          .map((c) => `- [x] **${c.point}** — _"${c.quote}"_`),
+        ``,
+        `## 📦 Deliverables Backlog`,
+        ...a.brief.deliverables.map(
+          (d) => `- [${d.done ? 'x' : ' '}] **${d.title}**\n  - Task: ${d.task || 'TBD'}\n  - Acceptance: ${d.acceptanceCheck || 'TBD'}`
+        ),
+        ``,
+        `## ❓ Open Client Questions`,
+        ...a.questions.map((q) => `- [ ] **[${q.impactArea}]** ${q.question}${q.answer ? ` → **${q.answer}**` : ''}`)
+      ].join('\n');
+    },
+
+    buildTrelloJsonExport() {
+      if (!this.analysis) return '';
+      const a = this.analysis;
+      return JSON.stringify(
+        {
+          boardName: `BriefReady — ${a.brief.projectTitle}`,
+          lists: [
+            {
+              name: 'Confirmed Deliverables (To Do)',
+              cards: a.brief.deliverables.map((d) => ({
+                name: d.title,
+                desc: `Task: ${d.task || ''}\nAcceptance: ${d.acceptanceCheck || ''}${d.quote ? `\nSource Quote: "${d.quote}"` : ''}`,
+                closed: d.done
+              }))
+            },
+            {
+              name: 'Client Clarifications Needed',
+              cards: a.questions
+                .filter((q) => !q.answered)
+                .map((q) => ({
+                  name: `[${q.priority.toUpperCase()} / ${q.impactArea}] ${q.question}`,
+                  desc: q.quickOptions?.length ? `Suggested options: ${q.quickOptions.join(', ')}` : ''
+                }))
+            },
+            {
+              name: 'Client Dependencies',
+              cards: a.dependencies.map((dep) => ({
+                name: `${dep.dependency} (${dep.owner})`,
+                desc: dep.deadlineCondition
+              }))
+            }
+          ]
+        },
+        null,
+        2
+      );
+    },
+
+    buildProposalExport() {
+      if (!this.analysis) return '';
+      const a = this.analysis;
+      return [
+        `PROJECT PROPOSAL & SCOPE BRIEF`,
+        `Project: ${a.brief.projectTitle}`,
+        `Readiness Status: ${a.readiness.status} (${a.readiness.score}/100)`,
+        ``,
+        `1. EXECUTIVE SUMMARY`,
+        a.brief.summary,
+        ``,
+        `2. CONFIRMED DELIVERABLES`,
+        ...a.brief.deliverables.map((d, i) => `${i + 1}. ${d.title}${d.quote ? ` (Client quote: "${d.quote}")` : ''}`),
+        ``,
+        `3. PARAMETERS TO BE CONFIRMED BEFORE FINAL QUOTE`,
+        ...(a.brief.structuredFields || [])
+          .filter((f) => !f.confirmed)
+          .map((f) => `- ${f.label}: To be confirmed.`),
+        ``,
+        `4. CLARIFICATION QUESTIONS`,
+        ...a.questions.filter((q) => !q.answered).map((q, i) => `${i + 1}. ${q.question}`),
+        ``,
+        `5. CLIENT DEPENDENCIES`,
+        ...a.dependencies.map((d) => `- ${d.dependency} (${d.owner}): ${d.deadlineCondition}`)
+      ].join('\n');
     }
   }
 });

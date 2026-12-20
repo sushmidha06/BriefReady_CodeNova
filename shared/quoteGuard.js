@@ -142,6 +142,7 @@ export function applyQuoteGuard(sourceText, payload) {
       totalQuotesChecked,
       verifiedCount,
       rejectedCount: rejectedDetails.length,
+      relabelledCount: 0,
       rejectedDetails
     }
   };

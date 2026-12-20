@@ -4,13 +4,13 @@
     <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
       <div class="border-b border-white/10 pb-3">
         <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
-          POST /api/scope-change
+          POST /api/compare • /api/scope-change
         </span>
         <h3 class="text-lg font-grotesk font-semibold text-white">
           Scope Change Tracker
         </h3>
         <p class="text-xs text-[#93A0C0] mt-1">
-          Compare a follow-up client email or revised request against the original message.
+          Compare a follow-up client email or revised request against the original message and draft a polite change-request note.
         </p>
       </div>
 
@@ -41,7 +41,7 @@
       </button>
     </div>
 
-    <!-- Right: Added / Removed / Changed Evidence Diff -->
+    <!-- Right: Added / Removed / Changed Evidence Diff + Polite Change-Request Note -->
     <div class="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div>
@@ -66,7 +66,7 @@
         Removed, and Changed requirements with exact quotes from both messages.
       </div>
 
-      <div v-else class="space-y-3">
+      <div v-else class="space-y-4">
         <div class="p-3 rounded-xl bg-[#1558C9]/15 border border-[#1558C9]/40 text-xs text-[#DCE7FF]">
           {{ store.scopeChangeResult.summary }}
         </div>
@@ -103,20 +103,51 @@
 
           <p class="text-xs text-[#93A0C0]">{{ item.impact }}</p>
         </div>
+
+        <!-- Polite Change-Request Note -->
+        <div
+          v-if="store.scopeChangeResult.changeRequestNote"
+          class="p-4 rounded-xl bg-[#030407] border border-[#D4FF24]/40 space-y-2.5"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+              Polite Change-Request Note (Ready to Send)
+            </span>
+            <button
+              type="button"
+              @click="copyNote"
+              class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#D4FF24]/15 border border-[#D4FF24]/50 text-[#D4FF24] hover:bg-[#D4FF24] hover:text-[#030407] transition-colors"
+            >
+              {{ copiedNote ? 'Copied!' : 'Copy Note' }}
+            </button>
+          </div>
+          <pre class="text-xs text-[#DCE7FF] whitespace-pre-wrap font-sans leading-relaxed">{{
+            store.scopeChangeResult.changeRequestNote
+          }}</pre>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import { ArrowLeftRight } from 'lucide-vue-next';
 import { useBriefStore } from '@/stores/briefStore';
 
 const store = useBriefStore();
+const copiedNote = ref(false);
 
 function badgeClass(type) {
   if (type === 'Added') return 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/45';
   if (type === 'Removed') return 'bg-[#FF4D6D]/20 text-[#FF8FA3] border border-[#FF4D6D]/45';
   return 'bg-[#1558C9]/25 text-[#93B8FF] border border-[#1558C9]/50';
+}
+
+async function copyNote() {
+  if (!store.scopeChangeResult?.changeRequestNote) return;
+  await navigator.clipboard.writeText(store.scopeChangeResult.changeRequestNote);
+  copiedNote.value = true;
+  setTimeout(() => { copiedNote.value = false; }, 1600);
 }
 </script>

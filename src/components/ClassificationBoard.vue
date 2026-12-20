@@ -84,7 +84,7 @@
       </div>
     </div>
 
-    <!-- Column 2: Unclear (Ambiguous wording / relative time) -->
+    <!-- Column 2: Unclear (Ambiguous wording + Tap-to-answer options + Adaptive feedback) -->
     <div class="glass-panel rounded-2xl p-5 flex flex-col gap-4 border-[#1558C9]/45">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div class="flex items-center gap-2">
@@ -99,7 +99,7 @@
       </div>
 
       <p class="text-xs text-[#93A0C0]">
-        Mentioned by client but ambiguous. Add a concrete definition to resolve.
+        Mentioned by client but ambiguous. Tap a preset or type a measurable definition.
       </p>
 
       <div v-if="store.analysis.unclear.length === 0" class="text-xs text-[#93A0C0] italic py-4">
@@ -127,14 +127,25 @@
             </span>
             <div class="text-sm font-semibold text-white mt-0.5">{{ item.point }}</div>
           </div>
-          <button
-            type="button"
-            @click="store.rejectUnclear(item.id)"
-            class="p-1.5 rounded-lg text-[#93A0C0] hover:text-[#FF6B86]"
-            title="Dismiss or restore unclear item"
-          >
-            <XCircle class="w-3.5 h-3.5" />
-          </button>
+          <div class="flex items-center gap-1">
+            <button
+              v-if="item.ruleTag && item.userStatus !== 'rejected'"
+              type="button"
+              @click="store.rejectUnclear(item.id, true)"
+              class="px-2 py-1 rounded text-[10px] font-mono-code text-[#93A0C0] hover:text-[#FF8FA3] border border-white/10"
+              title="Reject and teach BriefReady to suppress this rule"
+            >
+              Suppress
+            </button>
+            <button
+              type="button"
+              @click="store.rejectUnclear(item.id, false)"
+              class="p-1.5 rounded-lg text-[#93A0C0] hover:text-[#FF6B86]"
+              title="Dismiss or restore unclear item"
+            >
+              <XCircle class="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         <div
@@ -145,12 +156,30 @@
 
         <p class="text-xs text-[#93A0C0] leading-relaxed">{{ item.reason }}</p>
 
+        <!-- Tap-to-answer options -->
+        <div v-if="item.quickOptions?.length" class="flex flex-wrap gap-1.5 pt-1">
+          <button
+            v-for="opt in item.quickOptions"
+            :key="opt"
+            type="button"
+            @click="store.promoteUnclearToClarified(item.id, opt)"
+            class="px-2.5 py-1 rounded-full text-[10px] border transition-colors"
+            :class="
+              item.resolvedValue === opt
+                ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
+                : 'border-white/15 bg-[#080B14] text-[#B8C7E8] hover:border-[#D4FF24]'
+            "
+          >
+            {{ opt }}
+          </button>
+        </div>
+
         <div class="flex gap-2 pt-1">
           <input
             type="text"
             :value="item.resolvedValue || ''"
             @change="(e) => store.promoteUnclearToClarified(item.id, e.target.value)"
-            placeholder="Define measurable spec..."
+            placeholder="Or define custom measurable spec..."
             class="flex-1 rounded-lg bg-[#080B14] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
           />
         </div>

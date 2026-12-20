@@ -62,6 +62,13 @@ describe('BriefReady REST API Endpoints', () => {
       expect(scopeRes.status).toBe(200);
       expect(scopeRes.body.items.some((i) => i.changeType === 'Added')).toBe(true);
 
+      const compareRes = await requestJson(server, 'POST', '/api/compare', {
+        originalRequest: 'Build a website with login.',
+        updatedRequest: 'Build a website with login and booking calendar.'
+      });
+      expect(compareRes.status).toBe(200);
+      expect(compareRes.body.changeRequestNote).toContain('Added:');
+
       const readinessRes = await requestJson(server, 'POST', '/api/readiness', {
         confirmedCount: 2,
         unclearItems: [],

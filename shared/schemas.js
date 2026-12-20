@@ -15,6 +15,7 @@ export const UnclearItemSchema = z.object({
   quote: z.string().min(1),
   reason: z.string(),
   ruleTag: z.string().optional(),
+  quickOptions: z.array(z.string()).default([]),
   verified: z.boolean().default(true),
   resolvedValue: z.string().optional(),
   userStatus: z.enum(['pending', 'clarified', 'rejected']).default('pending')
@@ -46,6 +47,7 @@ export const ClarificationQuestionSchema = z.object({
   priority: z.enum(['high', 'medium', 'low']),
   impactArea: z.enum(['Scope', 'Quote', 'Deadline']).default('Scope'),
   relatedItemId: z.string().optional(),
+  quickOptions: z.array(z.string()).default([]),
   answer: z.string().default(''),
   answered: z.boolean().default(false)
 });
@@ -94,9 +96,17 @@ export const ReadinessSchema = z.object({
   unresolvedDecisions: z.array(z.string())
 });
 
+export const StructuredBriefFieldSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  value: z.string(),
+  confirmed: z.boolean()
+});
+
 export const BriefDraftSchema = z.object({
   projectTitle: z.string(),
   summary: z.string(),
+  structuredFields: z.array(StructuredBriefFieldSchema).default([]),
   deliverables: z.array(DeliverableItemSchema),
   assumptionsGuard: z.array(z.string())
 });
@@ -105,6 +115,7 @@ export const QuoteGuardAuditSchema = z.object({
   totalQuotesChecked: z.number(),
   verifiedCount: z.number(),
   rejectedCount: z.number(),
+  relabelledCount: z.number().default(0),
   rejectedDetails: z.array(z.string())
 });
 
@@ -121,6 +132,8 @@ export const AnalysisResultSchema = z.object({
   quoteGuard: QuoteGuardAuditSchema,
   engine: z.object({
     mode: z.enum(['rule-engine', 'llm-verified']),
+    projectType: z.string().default('general'),
+    mixedLanguageDetected: z.boolean().default(false),
     aiDisclosed: z.boolean().default(true),
     promptInjectionGuarded: z.boolean().default(true),
     analyzedAt: z.string()
@@ -134,6 +147,9 @@ export const AnalyseRequestSchema = z.object({
     .min(8, 'Please enter at least 8 characters of the client request.')
     .max(12000, 'Request text cannot exceed 12,000 characters.'),
   projectContext: z.string().max(500).optional(),
+  projectType: z.enum(['general', 'ecommerce', 'saas', 'mobile', 'landing']).optional(),
+  customVagueTerms: z.array(z.string().min(2).max(60)).max(30).optional(),
+  suppressedRuleIds: z.array(z.string()).max(40).optional(),
   honeypot: z.string().optional(),
   formRenderedAt: z.number().optional()
 });
@@ -156,6 +172,7 @@ export const ScopeChangeItemSchema = z.object({
 export const ScopeChangeResponseSchema = z.object({
   items: z.array(ScopeChangeItemSchema),
   summary: z.string(),
+  changeRequestNote: z.string().default(''),
   quoteGuard: QuoteGuardAuditSchema
 });
 

@@ -1,11 +1,11 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <!-- Left: Editable Project Brief -->
+    <!-- Left: Editable Project Brief + "To be confirmed." structured fields -->
     <div class="lg:col-span-6 glass-panel rounded-2xl p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div>
           <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
-            Structured & Editable
+            Confirmed Details Only • Unresolved = "To be confirmed."
           </span>
           <h3 class="text-lg font-grotesk font-semibold text-white">Draft Project Brief</h3>
         </div>
@@ -29,14 +29,37 @@
         </label>
         <textarea
           v-model="store.analysis.brief.summary"
-          rows="4"
+          rows="3"
           class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/40 px-4 py-3 text-sm text-[#DCE7FF] leading-relaxed focus:outline-none focus:border-[#D4FF24]"
         ></textarea>
       </div>
 
+      <!-- Structured Brief Fields -->
+      <div v-if="store.analysis.brief.structuredFields?.length" class="space-y-2">
+        <div class="text-xs uppercase tracking-wider text-[#93A0C0]">
+          Structured Brief Fields
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div
+            v-for="field in store.analysis.brief.structuredFields"
+            :key="field.key"
+            class="p-3 rounded-xl bg-[#030407] border"
+            :class="field.confirmed ? 'border-[#D4FF24]/40' : 'border-white/10'"
+          >
+            <div class="text-[10px] font-mono-code uppercase text-[#93A0C0]">{{ field.label }}</div>
+            <div
+              class="text-xs font-medium mt-0.5"
+              :class="field.confirmed ? 'text-[#ECFF9B]' : 'text-[#FF8FA3] italic'"
+            >
+              {{ field.value }}
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div>
         <div class="text-xs uppercase tracking-wider text-[#93A0C0] mb-2">
-          Scope Boundaries & Assumptions Guard
+          Scope Boundaries &amp; Assumptions Guard
         </div>
         <ul class="space-y-2">
           <li
@@ -65,7 +88,7 @@
         </span>
       </div>
 
-      <div class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+      <div class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
         <div
           v-for="del in store.analysis.brief.deliverables"
           :key="del.id"

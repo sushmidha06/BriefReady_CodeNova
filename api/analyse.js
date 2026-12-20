@@ -18,6 +18,11 @@ export default async function handler(req, res) {
   if (!parsed.success) {
     return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid input' });
   }
-  const result = await analyzeClientRequest(parsed.data.requestText, parsed.data.projectContext || '');
+  const result = await analyzeClientRequest(parsed.data.requestText, {
+    projectContext: parsed.data.projectContext || '',
+    projectType: parsed.data.projectType || 'general',
+    customVagueTerms: parsed.data.customVagueTerms || [],
+    suppressedRuleIds: parsed.data.suppressedRuleIds || []
+  });
   return res.status(200).json(result);
 }

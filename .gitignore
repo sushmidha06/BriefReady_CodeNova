@@ -6,3 +6,5 @@ dist/
 Intelligent-Multi-Agent-Productivity-Assistant/
 *.log
 .DS_Store
+
+.vercel
