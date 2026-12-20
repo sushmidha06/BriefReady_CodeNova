@@ -63,15 +63,19 @@ defineProps({
   compact: { type: Boolean, default: false }
 });
 
+const emit = defineEmits(['openModule']);
+
 const ws = useWorkspaceStore();
 
 function scrollTop() {
   const el = document.getElementById('workspace-hub');
   if (el) el.scrollTo({ top: 0, behavior: 'smooth' });
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function go(mod) {
   ws.setModule(mod);
+  emit('openModule', mod);
   scrollTop();
 }
 </script>

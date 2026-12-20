@@ -13,7 +13,8 @@
       @open-module="enterWorkspace"
       @try-demo="runLiveDemo"
     />
-    <ArchitectureFooter />
+    <FeaturesCarousel3D @open-feature="enterWorkspace" />
+    <ArchitectureFooter @open-module="enterWorkspace" />
     <ChatbotWidget v-model:open="chatOpen" />
   </div>
 
@@ -94,6 +95,7 @@ import { useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import SidebarNav from '@/components/SidebarNav.vue';
 import HeroSection from '@/components/HeroSection.vue';
+import FeaturesCarousel3D from '@/components/FeaturesCarousel3D.vue';
 import Navbar from '@/components/Navbar.vue';
 import HomeDashboardView from '@/components/HomeDashboardView.vue';
 import RequestWorkspace from '@/components/RequestWorkspace.vue';
