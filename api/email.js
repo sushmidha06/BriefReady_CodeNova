@@ -5,9 +5,17 @@ import {
   summarizeConversation
 } from '../shared/emailAgent.js';
 import {
+  extractReplyUpdates,
+  generateClarificationMessageWithAI
+} from '../shared/clarificationMessaging.js';
+import {
   fetchGitHubSummary,
   fetchNotionPages,
   INTEGRATION_CATALOG,
+  listDiscordChannels,
+  listSlackConversations,
+  sendDiscordMessage,
+  sendSlackMessage,
   verifyIntegrationToken
 } from '../shared/integrationsRegistry.js';
 import {
@@ -156,6 +164,87 @@ export default async function handler(req, res) {
       } catch (e) {
         return res.status(502).json({ error: e.message });
       }
+    }
+
+    if (intAction === 'channels' || intAction === 'integrations-channels') {
+      const appId = query.appId || req.body?.appId;
+      const tok = savedApps[appId]?.token;
+      if (!tok) return res.status(400).json({ error: `${appId || 'App'} is not connected yet. Connect it in Integrations first.` });
+      try {
+        if (appId === 'slack') {
+          const channels = await listSlackConversations(tok);
+          return res.status(200).json({ ok: true, appId, channels });
+        }
+        if (appId === 'discord') {
+          const channels = await listDiscordChannels(tok);
+          return res.status(200).json({ ok: true, appId, channels });
+        }
+        return res.status(400).json({ error: `Channel listing is supported for Slack and Discord.` });
+      } catch (e) {
+        return res.status(502).json({ error: e.message });
+      }
+    }
+
+    if (req.method === 'POST' && (intAction === 'send-message' || intAction === 'integrations-send-message')) {
+      const { appId, approved, target, subject, message } = req.body || {};
+      if (approved !== true) {
+        return res.status(400).json({ error: 'Explicit freelancer confirmation is required before sending.' });
+      }
+      if (!appId || !target || !message?.trim()) {
+        return res.status(400).json({ error: 'Channel, target recipient/channel, and message text are required.' });
+      }
+
+      try {
+        if (appId === 'gmail') {
+          const tok = savedApps.gmail?.token || tokens.google?.access_token;
+          if (!tok) return res.status(400).json({ error: 'Gmail is not connected. Connect Gmail in Integrations first.' });
+          const sent = await sendGmailMessage(tok, {
+            to: target,
+            subject: subject || 'Project Clarification Request',
+            body: message
+          });
+          return res.status(200).json({ ok: true, appId, result: sent, sentAt: new Date().toISOString() });
+        }
+
+        if (appId === 'outlook') {
+          const tok = savedApps.outlook?.token || tokens.microsoft?.access_token;
+          if (!tok) return res.status(400).json({ error: 'Outlook is not connected. Connect Outlook in Integrations first.' });
+          const sent = await sendOutlookMessage(tok, {
+            to: target,
+            subject: subject || 'Project Clarification Request',
+            body: message
+          });
+          return res.status(200).json({ ok: true, appId, result: sent, sentAt: new Date().toISOString() });
+        }
+
+        if (appId === 'slack') {
+          const tok = savedApps.slack?.token;
+          if (!tok) return res.status(400).json({ error: 'Slack is not connected. Connect Slack in Integrations first.' });
+          const sent = await sendSlackMessage(tok, target, message);
+          return res.status(200).json({ ok: true, appId, result: sent, sentAt: new Date().toISOString() });
+        }
+
+        if (appId === 'discord') {
+          const tok = savedApps.discord?.token;
+          if (!tok) return res.status(400).json({ error: 'Discord is not connected. Connect Discord in Integrations first.' });
+          const sent = await sendDiscordMessage(tok, target, message);
+          return res.status(200).json({ ok: true, appId, result: sent, sentAt: new Date().toISOString() });
+        }
+
+        return res.status(400).json({ error: `Sending is not supported for "${appId}".` });
+      } catch (e) {
+        return res.status(502).json({ error: e.message });
+      }
+    }
+
+    if (req.method === 'POST' && (intAction === 'clarification-draft' || intAction === 'integrations-clarification-draft')) {
+      const result = await generateClarificationMessageWithAI(req.body || {});
+      return res.status(200).json(result);
+    }
+
+    if (req.method === 'POST' && (intAction === 'clarification-reply' || intAction === 'integrations-clarification-reply')) {
+      const result = extractReplyUpdates(req.body || {});
+      return res.status(200).json(result);
     }
   }
 

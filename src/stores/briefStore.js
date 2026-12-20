@@ -376,6 +376,59 @@ export const useBriefStore = defineStore('brief', {
       this.recalculateReadiness();
     },
 
+    applyClientReplyUpdates({ matchedAnswers = [], newDeliverables = [] } = {}) {
+      if (!this.analysis) return null;
+      const previousScore = this.readinessScore;
+      let appliedCount = 0;
+      let addedDeliverablesCount = 0;
+
+      for (const match of matchedAnswers) {
+        if (match.questionId && String(match.extractedAnswer || '').trim()) {
+          this.answerQuestion(match.questionId, String(match.extractedAnswer).trim());
+          appliedCount += 1;
+        }
+      }
+
+      for (const del of newDeliverables) {
+        if (!del.title || !del.quote) continue;
+        const already = this.analysis.brief.deliverables.some(
+          (d) => d.title.toLowerCase() === del.title.toLowerCase()
+        );
+        if (!already) {
+          this.analysis.brief.deliverables.push({
+            id: del.id || `del-reply-${Date.now()}-${addedDeliverablesCount}`,
+            title: del.title,
+            done: false,
+            task: del.task || `Implement ${del.title}`,
+            quote: del.quote,
+            acceptanceCheck: del.acceptanceCheck || `Verified in client reply: "${del.quote}"`
+          });
+          addedDeliverablesCount += 1;
+        }
+        const inConfirmed = this.analysis.confirmed.some(
+          (c) => c.point.toLowerCase() === del.title.toLowerCase()
+        );
+        if (!inConfirmed) {
+          this.analysis.confirmed.push({
+            id: `conf-reply-${Date.now()}-${addedDeliverablesCount}`,
+            point: del.title,
+            category: 'Scope (Client Reply)',
+            quote: del.quote,
+            verified: true,
+            userStatus: 'accepted'
+          });
+        }
+      }
+
+      this.recalculateReadiness();
+      return {
+        previousScore,
+        newScore: this.readinessScore,
+        appliedCount,
+        addedDeliverablesCount
+      };
+    },
+
     toggleConflictResolved(conflictId) {
       if (!this.analysis) return;
       const item = this.analysis.conflicts.find((c) => c.id === conflictId);

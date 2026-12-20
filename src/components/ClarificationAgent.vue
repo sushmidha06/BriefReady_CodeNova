@@ -1,5 +1,37 @@
 <template>
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="space-y-6">
+    <!-- Unified Clarification Mode Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-grotesk font-bold text-white">Client Clarification &amp; Messaging</h2>
+        <p class="text-xs text-[#93A0C0] mt-0.5">
+          Draft grouped clarification messages for clients, send over connected apps or copy for WhatsApp, and apply replies directly to your brief.
+        </p>
+      </div>
+
+      <div class="inline-flex rounded-full bg-[#080C18] border border-white/10 p-1">
+        <button
+          type="button"
+          @click="subView = 'comms'"
+          class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors"
+          :class="subView === 'comms' ? 'bg-[#D4FF24] text-[#030407] font-bold' : 'text-[#B8C7E8] hover:text-white'"
+        >
+          Client Message &amp; Reply Hub
+        </button>
+        <button
+          type="button"
+          @click="subView = 'guided'"
+          class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors"
+          :class="subView === 'guided' ? 'bg-[#D4FF24] text-[#030407] font-bold' : 'text-[#B8C7E8] hover:text-white'"
+        >
+          Question Matrix ({{ store.pendingQuestions.length }} Open)
+        </button>
+      </div>
+    </div>
+
+    <ClarificationCommsHub v-if="subView === 'comms'" />
+
+    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     <!-- Left: Interactive Clarification Agent (1 high-impact question at a time) -->
     <div class="lg:col-span-5">
       <TiltCard3D accent="lime" :max-tilt="3">
@@ -148,6 +180,7 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 </template>
 
@@ -156,8 +189,10 @@ import { computed, ref } from 'vue';
 import { Bot, CheckCircle2 } from 'lucide-vue-next';
 import { useBriefStore } from '@/stores/briefStore';
 import TiltCard3D from './TiltCard3D.vue';
+import ClarificationCommsHub from './ClarificationCommsHub.vue';
 
 const store = useBriefStore();
+const subView = ref('comms');
 const agentAnswer = ref('');
 const skipOffset = ref(0);
 

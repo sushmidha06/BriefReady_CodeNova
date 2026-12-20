@@ -430,3 +430,69 @@ export async function fetchNotionPages(token) {
     lastEdited: item.last_edited_time
   }));
 }
+
+export async function listSlackConversations(token) {
+  const r = await fetch(
+    'https://slack.com/api/conversations.list?types=public_channel,private_channel,im,mpim&exclude_archived=true&limit=40',
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  const d = await r.json();
+  if (!d.ok) throw new Error(`Slack conversations failed: ${d.error || r.status}`);
+  return (d.channels || []).map((ch) => ({
+    id: ch.id,
+    label: ch.is_im ? `DM (${ch.user || ch.id})` : `#${ch.name || ch.id}`,
+    isPrivate: Boolean(ch.is_private || ch.is_im)
+  }));
+}
+
+export async function sendSlackMessage(token, channel, text) {
+  const r = await fetch('https://slack.com/api/chat.postMessage', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json; charset=utf-8'
+    },
+    body: JSON.stringify({ channel, text })
+  });
+  const d = await r.json();
+  if (!d.ok) throw new Error(`Slack send failed: ${d.error || r.status}`);
+  return { channel: d.channel, ts: d.ts };
+}
+
+export async function listDiscordChannels(token) {
+  const auth = token.startsWith('Bot ') ? token : `Bot ${token}`;
+  const guildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
+    headers: { Authorization: auth }
+  });
+  if (!guildsRes.ok) throw new Error(`Discord guilds fetch failed (${guildsRes.status})`);
+  const guilds = await guildsRes.json();
+  const out = [];
+  for (const g of (guilds || []).slice(0, 5)) {
+    const chRes = await fetch(`https://discord.com/api/v10/guilds/${g.id}/channels`, {
+      headers: { Authorization: auth }
+    });
+    if (!chRes.ok) continue;
+    const channels = await chRes.json();
+    for (const ch of channels || []) {
+      if (ch.type === 0 || ch.type === 5) {
+        out.push({ id: ch.id, label: `${g.name} / #${ch.name}` });
+      }
+    }
+  }
+  return out;
+}
+
+export async function sendDiscordMessage(token, channelId, content) {
+  const auth = token.startsWith('Bot ') ? token : `Bot ${token}`;
+  const r = await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`, {
+    method: 'POST',
+    headers: {
+      Authorization: auth,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ content })
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || `Discord send failed (${r.status})`);
+  return { id: d.id, channelId: d.channel_id };
+}
