@@ -21,14 +21,12 @@
     <SidebarNav
       :mobile-open="mobileSidebarOpen"
       @close-mobile="mobileSidebarOpen = false"
-      @open-copilot="chatOpen = true"
     />
 
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
       <Navbar
         :has-analysis="store.hasAnalysis"
         @open-export="exportOpen = true"
-        @open-chat="chatOpen = true"
         @open-landing="showLanding = true"
         @toggle-mobile="mobileSidebarOpen = !mobileSidebarOpen"
       />
@@ -81,7 +79,7 @@
           :mode="ws.activeModule"
         />
 
-        <ArchitectureFooter />
+        <ArchitectureFooter :compact="true" />
       </main>
     </div>
 

@@ -158,7 +158,7 @@
     >
       <MessageSquareCode class="w-4 h-4" />
       <span class="text-xs font-bold uppercase tracking-[0.16em]">
-        {{ open ? 'Close Chat' : 'BriefReady AI' }}
+        {{ open ? 'Close Copilot' : 'AI Copilot' }}
       </span>
     </button>
   </div>

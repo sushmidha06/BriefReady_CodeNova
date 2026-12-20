@@ -34,10 +34,10 @@
 
         <button
           type="button"
-          @click="$emit('startAnalyse')"
+          @click="$emit('openModule', 'home')"
           class="lime-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-[0.16em]"
         >
-          Start Brief
+          Open Workspace
           <ArrowRight class="w-3.5 h-3.5" />
         </button>
       </div>

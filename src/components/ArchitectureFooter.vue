@@ -1,6 +1,13 @@
 <template>
-  <footer class="no-print border-t border-white/10 py-10 bg-[#030407]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+  <footer class="no-print border-t border-white/10 bg-[#030407]" :class="compact ? 'py-4' : 'py-10'">
+    <div v-if="compact" class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#93A0C0]">
+      <span>© 2026 BriefReady • Evidence-Checked Freelancer Workspace</span>
+      <button type="button" @click="scrollTop" class="font-mono-code hover:text-white transition-colors">
+        Back to top ↑
+      </button>
+    </div>
+
+    <div v-else class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
         <div class="md:col-span-5 space-y-3">
           <div class="flex items-center gap-3">
@@ -51,6 +58,10 @@
 
 <script setup>
 import { useWorkspaceStore } from '@/stores/workspaceStore';
+
+defineProps({
+  compact: { type: Boolean, default: false }
+});
 
 const ws = useWorkspaceStore();
 

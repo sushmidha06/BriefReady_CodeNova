@@ -110,43 +110,49 @@
 
     <!-- Bottom Compact Connect Apps / Integrations Section -->
     <div class="p-2.5 border-t border-white/10 bg-[#03050C] space-y-2">
-      <div v-if="!ws.sidebarCollapsed || mobileOpen" class="space-y-2">
-        <div class="flex items-center justify-between px-1">
+      <div v-if="!ws.sidebarCollapsed || mobileOpen" class="space-y-1.5">
+        <button
+          type="button"
+          @click="appsDrawerOpen = !appsDrawerOpen"
+          class="w-full flex items-center justify-between px-1.5 py-1 rounded-lg hover:bg-white/[0.04] transition-colors"
+        >
           <span class="text-[10px] font-mono-code uppercase tracking-[0.16em] text-[#93A0C0]">
             Connect Apps
           </span>
           <span class="text-[10px] font-mono-code text-[#D4FF24]">
-            {{ ws.connectedAppsCount }}/{{ ws.integrationsCatalog.length }}
+            {{ ws.connectedAppsCount }}/{{ ws.integrationsCatalog.length }} {{ appsDrawerOpen ? '▾' : '▸' }}
           </span>
-        </div>
+        </button>
 
-        <input
-          v-model="appSearch"
-          type="text"
-          placeholder="Search apps..."
-          class="w-full rounded-lg bg-[#080C18] border border-white/10 px-2.5 py-1.5 text-[11px] text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
-        />
+        <template v-if="appsDrawerOpen">
+          <input
+            v-model="appSearch"
+            type="text"
+            placeholder="Search apps..."
+            class="w-full rounded-lg bg-[#080C18] border border-white/10 px-2.5 py-1 text-[11px] text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+          />
 
-        <div class="space-y-1 max-h-28 overflow-y-auto pr-0.5">
-          <button
-            v-for="app in compactApps"
-            :key="app.id"
-            type="button"
-            @click="selectModule('integrations')"
-            class="w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] text-[#B8C7E8] hover:bg-white/[0.05] hover:text-white"
-          >
-            <span class="flex items-center gap-2 truncate">
-              <span
-                class="w-1.5 h-1.5 rounded-full shrink-0"
-                :class="app.connected ? 'bg-[#D4FF24]' : 'bg-white/25'"
-              ></span>
-              <span class="truncate">{{ app.name }}</span>
-            </span>
-            <span class="text-[9px] font-mono-code uppercase" :class="app.connected ? 'text-[#D4FF24]' : 'text-[#6F7EA6]'">
-              {{ app.connected ? 'On' : 'Connect' }}
-            </span>
-          </button>
-        </div>
+          <div class="space-y-0.5 max-h-24 overflow-y-auto pr-0.5">
+            <button
+              v-for="app in compactApps"
+              :key="app.id"
+              type="button"
+              @click="selectModule('integrations')"
+              class="w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] text-[#B8C7E8] hover:bg-white/[0.05] hover:text-white"
+            >
+              <span class="flex items-center gap-2 truncate">
+                <span
+                  class="w-1.5 h-1.5 rounded-full shrink-0"
+                  :class="app.connected ? 'bg-[#D4FF24]' : 'bg-white/25'"
+                ></span>
+                <span class="truncate">{{ app.name }}</span>
+              </span>
+              <span class="text-[9px] font-mono-code uppercase" :class="app.connected ? 'text-[#D4FF24]' : 'text-[#6F7EA6]'">
+                {{ app.connected ? 'On' : 'Connect' }}
+              </span>
+            </button>
+          </div>
+        </template>
 
         <button
           type="button"
@@ -183,7 +189,6 @@ import {
   Bot,
   Calendar,
   CheckSquare,
-  FileCheck2,
   FileText,
   FolderKanban,
   GitBranch,
@@ -207,11 +212,12 @@ defineProps({
   mobileOpen: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(['closeMobile', 'openCopilot']);
+const emit = defineEmits(['closeMobile']);
 
 const ws = useWorkspaceStore();
 const briefStore = useBriefStore();
 const appSearch = ref('');
+const appsDrawerOpen = ref(false);
 
 const navGroups = computed(() => [
   {
@@ -248,7 +254,6 @@ const navGroups = computed(() => [
   {
     title: 'PRODUCTIVITY',
     items: [
-      { id: 'copilot', label: 'AI Copilot', icon: FileCheck2, badge: 0 },
       { id: 'automations', label: 'Automation Center', icon: Workflow, badge: 0 },
       { id: 'activity', label: 'Activity History', icon: Activity, badge: 0 },
       { id: 'reports', label: 'Reports', icon: BarChart3, badge: 0 }
@@ -265,11 +270,6 @@ const compactApps = computed(() => {
 });
 
 function selectModule(id) {
-  if (id === 'copilot') {
-    emit('openCopilot');
-    emit('closeMobile');
-    return;
-  }
   ws.setModule(id);
   emit('closeMobile');
 }

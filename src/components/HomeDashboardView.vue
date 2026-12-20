@@ -1,53 +1,23 @@
 <template>
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
     <!-- Simple Welcome Header -->
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-grotesk font-bold text-white">
-          Welcome back to BriefReady
-        </h1>
-        <p class="text-sm text-[#93A0C0] mt-1">
-          Start with a client request, review open clarifications, or manage active deliverables.
-        </p>
-      </div>
-
-      <button
-        type="button"
-        @click="ws.setModule('clarify')"
-        class="lime-btn px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2"
-      >
-        <Plus class="w-4 h-4" />
-        New Client Request
-      </button>
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-grotesk font-bold text-white">
+        Welcome back to BriefReady
+      </h1>
+      <p class="text-sm text-[#93A0C0] mt-1">
+        Start with a client request, review open clarifications, or manage active deliverables.
+      </p>
     </div>
 
     <!-- AI Daily Summary -->
-    <div class="rounded-2xl bg-[#070B16] border border-[#1558C9]/40 p-5 flex flex-wrap items-center justify-between gap-4">
-      <div class="space-y-1 max-w-2xl">
-        <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
-          Daily Summary
-        </div>
-        <p class="text-sm text-[#DCE7FF] leading-relaxed">
-          {{ dailySummaryText }}
-        </p>
+    <div class="rounded-2xl bg-[#070B16] border border-[#1558C9]/40 p-5 space-y-1">
+      <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+        Daily Summary
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-if="briefStore.hasAnalysis"
-          type="button"
-          @click="ws.setModule('clarification-agent')"
-          class="px-4 py-2 rounded-full text-xs border border-[#D4FF24]/50 text-[#D4FF24] hover:bg-[#D4FF24]/10"
-        >
-          Answer Clarifications ({{ briefStore.pendingQuestions.length }})
-        </button>
-        <button
-          type="button"
-          @click="ws.setModule('tasks')"
-          class="px-4 py-2 rounded-full text-xs border border-white/15 text-[#DCE7FF] hover:border-[#1558C9]"
-        >
-          View Tasks ({{ openTasks.length }})
-        </button>
-      </div>
+      <p class="text-sm text-[#DCE7FF] leading-relaxed">
+        {{ dailySummaryText }}
+      </p>
     </div>
 
     <!-- Clean 4-Metric Row (Calm, Non-Animated) -->
@@ -132,59 +102,34 @@
           </div>
         </div>
 
-        <!-- Upcoming Deadlines & Project Risk Alerts -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-2xl bg-[#080C18] border border-white/10 p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-grotesk font-bold text-white">Upcoming Deadlines</h2>
-              <button type="button" @click="ws.setModule('calendar')" class="text-xs text-[#93B8FF]">Calendar</button>
-            </div>
-            <div v-if="!upcomingTasks.length" class="text-xs text-[#93A0C0]">
-              No upcoming task deadlines.
-            </div>
-            <div v-for="t in upcomingTasks" :key="t.id" class="p-2.5 rounded-xl bg-[#030407] border border-white/10 text-xs flex justify-between gap-2">
-              <span class="text-white truncate">{{ t.title }}</span>
-              <span class="text-[#D4FF24] font-mono-code shrink-0">{{ t.dueDate }}</span>
-            </div>
+        <!-- Upcoming Deadlines -->
+        <div class="rounded-2xl bg-[#080C18] border border-white/10 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-grotesk font-bold text-white">Upcoming Deadlines</h2>
+            <button type="button" @click="ws.setModule('calendar')" class="text-xs text-[#93B8FF]">Calendar</button>
           </div>
-
-          <div class="rounded-2xl bg-[#080C18] border border-white/10 p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-grotesk font-bold text-white">Project Risk Alerts</h2>
-              <button type="button" @click="ws.setModule('readiness')" class="text-xs text-[#93B8FF]">Details</button>
-            </div>
-            <div v-if="!riskAlerts.length" class="text-xs text-[#93A0C0]">
-              No active risk alerts.
-            </div>
-            <div v-for="(alert, idx) in riskAlerts" :key="idx" class="p-2.5 rounded-xl bg-[#FF4D6D]/10 border border-[#FF4D6D]/35 text-xs text-[#FFB3C0]">
-              {{ alert }}
-            </div>
+          <div v-if="!upcomingTasks.length" class="text-xs text-[#93A0C0]">
+            No upcoming task deadlines.
+          </div>
+          <div v-for="t in upcomingTasks" :key="t.id" class="p-2.5 rounded-xl bg-[#030407] border border-white/10 text-xs flex justify-between gap-2">
+            <span class="text-white truncate">{{ t.title }}</span>
+            <span class="text-[#D4FF24] font-mono-code shrink-0">{{ t.dueDate }}</span>
           </div>
         </div>
       </div>
 
-      <!-- Right Column: Connected Apps Overview + Recent Activity -->
+      <!-- Right Column: Project Risk Alerts + Recent Activity -->
       <div class="lg:col-span-5 space-y-6">
-        <div class="rounded-2xl bg-[#080C18] border border-white/10 p-5 space-y-4">
+        <div class="rounded-2xl bg-[#080C18] border border-white/10 p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-grotesk font-bold text-white">Connected Apps</h2>
-            <button type="button" @click="ws.setModule('integrations')" class="text-xs text-[#D4FF24] hover:underline">
-              Manage ({{ ws.connectedAppsCount }})
-            </button>
+            <h2 class="text-sm font-grotesk font-bold text-white">Project Risk Alerts</h2>
+            <button type="button" @click="ws.setModule('readiness')" class="text-xs text-[#93B8FF]">Details</button>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              v-for="app in ws.integrationsCatalog.slice(0, 6)"
-              :key="app.id"
-              type="button"
-              @click="ws.setModule('integrations')"
-              class="p-2.5 rounded-xl bg-[#030407] border border-white/10 hover:border-[#1558C9] flex items-center justify-between text-xs"
-            >
-              <span class="text-white truncate">{{ app.name }}</span>
-              <span class="text-[10px] font-mono-code" :class="app.connected ? 'text-[#D4FF24]' : 'text-[#6F7EA6]'">
-                {{ app.connected ? 'Connected' : 'Setup' }}
-              </span>
-            </button>
+          <div v-if="!riskAlerts.length" class="text-xs text-[#93A0C0]">
+            No active risk alerts.
+          </div>
+          <div v-for="(alert, idx) in riskAlerts" :key="idx" class="p-2.5 rounded-xl bg-[#FF4D6D]/10 border border-[#FF4D6D]/35 text-xs text-[#FFB3C0]">
+            {{ alert }}
           </div>
         </div>
 
@@ -208,7 +153,6 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Plus } from 'lucide-vue-next';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { useBriefStore } from '@/stores/briefStore';
 
