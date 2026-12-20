@@ -1,397 +1,342 @@
 <template>
   <div class="min-h-screen bg-[#030407] text-[#F5F7FF] relative overflow-hidden flex flex-col justify-between">
-    <!-- BriefReady Ambient Cobalt & Light Lime Glows (matching HeroSection) -->
+    <!-- Atmospheric Deep Cobalt & Midnight Radial Gradient Backdrop (matching reference glow) -->
     <div
-      class="pointer-events-none absolute -top-32 right-[8%] w-[620px] h-[620px] rounded-full bg-[#1558C9]/22 blur-[140px]"
+      class="pointer-events-none absolute inset-0"
+      style="background: radial-gradient(circle at 52% 48%, rgba(21, 88, 201, 0.28) 0%, rgba(12, 24, 64, 0.35) 38%, #030407 78%);"
     ></div>
     <div
-      class="pointer-events-none absolute bottom-0 left-[-10%] w-[480px] h-[480px] rounded-full bg-[#BFE268]/10 blur-[130px]"
+      class="pointer-events-none absolute -bottom-24 left-[-8%] w-[520px] h-[520px] rounded-full bg-[#1558C9]/30 blur-[150px]"
+    ></div>
+    <div
+      class="pointer-events-none absolute top-[12%] right-[14%] w-[360px] h-[360px] rounded-full bg-[#BFE268]/10 blur-[140px]"
     ></div>
 
-    <!-- Header matching Main Page Top Bar -->
-    <header class="relative z-20 border-b border-white/10 bg-[#030407]/85 backdrop-blur-xl">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <button
-          type="button"
-          @click="$emit('close')"
-          class="flex items-center gap-3 text-left focus:outline-none"
-        >
-          <div class="w-9 h-9 rounded-xl bg-[#0B1120] border border-[#1558C9]/60 flex items-center justify-center">
-            <span class="w-2.5 h-2.5 rounded-sm bg-[#BFE268] rotate-45 block shadow-[0_0_10px_#BFE268]"></span>
-          </div>
-          <div class="leading-tight">
-            <div class="font-grotesk font-bold tracking-[0.14em] text-sm uppercase text-white">BRIEFREADY</div>
-            <div class="text-[10px] font-mono-code tracking-[0.18em] text-[#7D8FB8] uppercase">Team CodeNova</div>
-          </div>
+    <!-- Ultra-Minimal Top Navigation Bar -->
+    <header class="relative z-20 w-full max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <button
+        type="button"
+        @click="$emit('close')"
+        class="flex items-center gap-2.5 text-sm font-grotesk font-semibold tracking-tight text-white hover:text-[#BFE268] transition-colors"
+      >
+        <span class="w-2 h-2 rounded-sm bg-[#BFE268] rotate-45 block"></span>
+        BriefReady
+      </button>
+
+      <nav class="flex items-center gap-6 sm:gap-8 text-xs text-[#B8C7E8]">
+        <button type="button" @click="$emit('close')" class="hover:text-white transition-colors">
+          Home
         </button>
-
-        <div class="flex items-center gap-2.5">
-          <button
-            type="button"
-            @click="$emit('close')"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-white/[0.03] text-xs font-medium text-[#DCE7FF] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
-          >
-            <ArrowLeft class="w-3.5 h-3.5" />
-            Main Page
-          </button>
-
-          <button
-            type="button"
-            @click="$emit('guest')"
-            class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/15 text-xs font-medium text-[#CFE0FF] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
-          >
-            Guest Workspace
-            <ArrowRight class="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
+        <button type="button" @click="$emit('guest')" class="hover:text-white transition-colors">
+          Analyze
+        </button>
+        <button type="button" @click="flipMode('login')" class="hover:text-[#BFE268] transition-colors">
+          Log in
+        </button>
+        <button type="button" @click="flipMode('signup')" class="hover:text-[#BFE268] transition-colors">
+          Sign up
+        </button>
+      </nav>
     </header>
 
-    <!-- Editorial 2-Column Stage + Interactive 3D BriefReady Core -->
-    <main class="relative z-10 flex-1 flex items-center py-8 lg:py-12">
-      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <!-- Left Column: BriefReady Typography + Live 3D Orbital Sculpture -->
-          <div class="lg:col-span-6 space-y-6">
-            <div class="flex items-center gap-3">
-              <span class="h-[1px] w-8 bg-[#BFE268]"></span>
-              <span class="text-[10px] font-mono-code uppercase tracking-[0.26em] text-[#93A0C0]">
-                Scrypt Auth • Optional Workspace Access
-              </span>
-            </div>
-
-            <!-- Animated Editorial Display Headline (matching HeroSection serif + sans style) -->
-            <transition
-              mode="out-in"
-              enter-active-class="transition duration-300 ease-out"
-              enter-from-class="opacity-0 -translate-y-2"
-              enter-to-class="opacity-100 translate-y-0"
-              leave-active-class="transition duration-200 ease-in"
-              leave-from-class="opacity-100 translate-y-0"
-              leave-to-class="opacity-0 translate-y-2"
-            >
-              <h1 v-if="!isSignUp" key="h-login" class="leading-[0.95] tracking-tight">
-                <span class="font-serif-display italic font-semibold text-5xl sm:text-6xl xl:text-7xl text-[#BFE268] block">
-                  Welcome
-                </span>
-                <span class="font-grotesk font-medium text-4xl sm:text-5xl xl:text-6xl text-white block mt-1">
-                  Back to
-                </span>
-                <span class="font-grotesk font-semibold text-4xl sm:text-5xl xl:text-6xl text-[#4B8BFF] block">
-                  BriefReady
-                </span>
-              </h1>
-
-              <h1 v-else key="h-signup" class="leading-[0.95] tracking-tight">
-                <span class="font-serif-display italic font-semibold text-5xl sm:text-6xl xl:text-7xl text-[#BFE268] block">
-                  Create
-                </span>
-                <span class="font-grotesk font-medium text-4xl sm:text-5xl xl:text-6xl text-white block mt-1">
-                  Your New
-                </span>
-                <span class="font-grotesk font-semibold text-4xl sm:text-5xl xl:text-6xl text-[#4B8BFF] block">
-                  Workspace
-                </span>
-              </h1>
-            </transition>
-
-            <p class="max-w-md text-sm text-[#A8B4D4] leading-relaxed">
-              Sign in to keep your client workspace organized across sessions—or jump straight into BriefReady as a guest anytime.
-            </p>
-
-            <!-- Live 3D Orbital Core matching the Main Page -->
-            <div class="hidden lg:block relative h-[270px] rounded-3xl border border-white/10 bg-[#050812]/50 overflow-hidden">
-              <HeroCanvas3D ref="orbRef" />
-            </div>
-          </div>
-
-          <!-- Right Column: Animated BriefReady Glass Form Surface -->
-          <div class="lg:col-span-6 flex justify-center lg:justify-end">
-            <div class="w-full max-w-[460px] glass-panel-lime rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden">
-              <!-- Animated Gliding Pill Switcher -->
-              <div class="relative grid grid-cols-2 p-1 rounded-full bg-[#030407] border border-white/10">
-                <div
-                  class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#BFE268] transition-transform duration-300 ease-out"
-                  :style="{ transform: isSignUp ? 'translateX(100%)' : 'translateX(0%)' }"
-                ></div>
-                <button
-                  type="button"
-                  @click="switchMode('login')"
-                  class="relative z-10 py-2 text-xs font-bold uppercase tracking-wider rounded-full transition-colors"
-                  :class="!isSignUp ? 'text-[#030407]' : 'text-[#93A0C0] hover:text-white'"
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  @click="switchMode('signup')"
-                  class="relative z-10 py-2 text-xs font-bold uppercase tracking-wider rounded-full transition-colors"
-                  :class="isSignUp ? 'text-[#030407]' : 'text-[#93A0C0] hover:text-white'"
-                >
-                  Create Account
-                </button>
+    <!-- Main 3-Part Hero Composition: Left Minimal Form | Center 3D Liquid Sculpture | Bottom-Right Blurb -->
+    <main class="relative z-10 flex-1 flex items-center w-full max-w-7xl mx-auto px-6 py-6 lg:py-8">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- LEFT: Borderless Atmospheric Form -->
+        <div class="lg:col-span-4 max-w-sm w-full mx-auto lg:mx-0">
+          <transition
+            mode="out-in"
+            enter-active-class="transition duration-300 ease-out"
+            enter-from-class="opacity-0 translate-y-2"
+            enter-to-class="opacity-100 translate-y-0"
+            leave-active-class="transition duration-200 ease-in"
+            leave-from-class="opacity-100 translate-y-0"
+            leave-to-class="opacity-0 -translate-y-2"
+          >
+            <!-- FORGOT PASSWORD -->
+            <div v-if="forgotMode" key="reset" class="space-y-5">
+              <div class="text-center space-y-1">
+                <h1 class="text-2xl sm:text-3xl font-grotesk font-semibold text-white">
+                  Reset password
+                </h1>
+                <p class="text-xs text-[#93A0C0]">
+                  Enter your email to set a new password
+                </p>
               </div>
 
-              <!-- Animated Alerts -->
-              <div v-if="errorMsg" role="alert" class="p-3 rounded-xl bg-[#FF4D6D]/15 border border-[#FF4D6D]/45 text-xs text-[#FFB3C0]">
+              <div v-if="errorMsg" role="alert" class="p-2.5 rounded-lg bg-[#FF4D6D]/15 border border-[#FF4D6D]/45 text-xs text-[#FFB3C0]">
                 {{ errorMsg }}
               </div>
-              <div v-if="infoMsg" class="p-3 rounded-xl bg-[#BFE268]/12 border border-[#BFE268]/45 text-xs text-[#DFEEB3]">
-                {{ infoMsg }}
+
+              <form @submit.prevent="submitReset" class="space-y-3">
+                <input
+                  id="reset-email"
+                  v-model="resetForm.email"
+                  type="email"
+                  required
+                  placeholder="email"
+                  class="w-full rounded-lg bg-white/[0.04] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder-[#8B9BBF] focus:outline-none focus:border-[#BFE268] transition-colors"
+                />
+                <input
+                  id="reset-password"
+                  v-model="resetForm.newPassword"
+                  type="password"
+                  minlength="6"
+                  required
+                  placeholder="new password"
+                  class="w-full rounded-lg bg-white/[0.04] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder-[#8B9BBF] focus:outline-none focus:border-[#BFE268] transition-colors"
+                />
+                <button
+                  type="submit"
+                  :disabled="submitting"
+                  class="w-full py-2.5 rounded-lg bg-[#BFE268] hover:bg-[#CEE985] text-[#030407] text-xs font-bold transition-colors disabled:opacity-50"
+                >
+                  {{ submitting ? 'Updating...' : 'Update password' }}
+                </button>
+              </form>
+
+              <div class="text-center">
+                <button
+                  type="button"
+                  @click="forgotMode = false; clearAlerts()"
+                  class="px-3 py-1 rounded border border-white/25 text-xs text-[#DCE7FF] hover:border-[#BFE268]"
+                >
+                  Back to Log in
+                </button>
+              </div>
+            </div>
+
+            <!-- SIGN UP ACCOUNT -->
+            <div v-else-if="isSignUp" key="signup" class="space-y-5">
+              <div class="text-center space-y-1">
+                <h1 class="text-2xl sm:text-3xl font-grotesk font-semibold text-white">
+                  Sign up account
+                </h1>
+                <p class="text-xs text-[#93A0C0]">
+                  Enter your personal data to create your account
+                </p>
               </div>
 
-              <!-- Smooth Animatic Form Stage -->
-              <transition
-                mode="out-in"
-                enter-active-class="transition duration-300 ease-out"
-                enter-from-class="opacity-0 translate-x-4 scale-[0.98]"
-                enter-to-class="opacity-100 translate-x-0 scale-100"
-                leave-active-class="transition duration-200 ease-in"
-                leave-from-class="opacity-100 translate-x-0 scale-100"
-                leave-to-class="opacity-0 -translate-x-4 scale-[0.98]"
-              >
-                <!-- RESET PASSWORD FORM -->
-                <form v-if="forgotMode" key="form-reset" @submit.prevent="submitReset" class="space-y-4">
-                  <div class="space-y-1">
-                    <h2 class="text-lg font-grotesk font-bold text-white">Reset Password</h2>
-                    <p class="text-xs text-[#93A0C0]">Enter your registered email and choose a new password.</p>
-                  </div>
-
-                  <div>
-                    <label for="reset-email" class="block text-[11px] font-mono-code uppercase tracking-wider text-[#93A0C0] mb-1.5">
-                      Email Address
-                    </label>
-                    <input
-                      id="reset-email"
-                      v-model="resetForm.email"
-                      type="email"
-                      required
-                      placeholder="name@domain.com"
-                      class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
-                    />
-                  </div>
-
-                  <div>
-                    <label for="reset-password" class="block text-[11px] font-mono-code uppercase tracking-wider text-[#93A0C0] mb-1.5">
-                      New Password
-                    </label>
-                    <input
-                      id="reset-password"
-                      v-model="resetForm.newPassword"
-                      type="password"
-                      minlength="6"
-                      required
-                      placeholder="At least 6 characters"
-                      class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
-                    />
-                  </div>
-
-                  <div class="flex gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      @click="forgotMode = false; clearAlerts()"
-                      class="flex-1 py-2.5 rounded-full border border-white/15 text-xs text-[#B8C7E8] hover:text-white"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="submit"
-                      :disabled="submitting"
-                      class="flex-1 lime-btn py-2.5 rounded-full text-xs font-bold uppercase tracking-wider"
-                    >
-                      {{ submitting ? 'Updating...' : 'Save Password' }}
-                    </button>
-                  </div>
-                </form>
-
-                <!-- SIGN IN FORM -->
-                <form v-else-if="!isSignUp" key="form-login" @submit.prevent="submitLogin" class="space-y-4">
-                  <div>
-                    <label for="login-email" class="block text-[11px] font-mono-code uppercase tracking-wider text-[#93A0C0] mb-1.5">
-                      Email Address
-                    </label>
-                    <div class="relative">
-                      <Mail class="w-4 h-4 text-[#7D8FB8] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="login-email"
-                        name="email"
-                        v-model="loginForm.email"
-                        @focus="pulseOrb()"
-                        type="email"
-                        required
-                        autocomplete="email"
-                        placeholder="name@domain.com"
-                        class="w-full rounded-xl bg-[#030407] border border-white/15 pl-10 pr-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268] transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label for="login-password" class="block text-[11px] font-mono-code uppercase tracking-wider text-[#93A0C0] mb-1.5">
-                      Password
-                    </label>
-                    <div class="relative">
-                      <Lock class="w-4 h-4 text-[#7D8FB8] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="login-password"
-                        name="password"
-                        v-model="loginForm.password"
-                        @focus="pulseOrb()"
-                        :type="showPassword ? 'text' : 'password'"
-                        required
-                        autocomplete="current-password"
-                        placeholder="••••••••"
-                        class="w-full rounded-xl bg-[#030407] border border-white/15 pl-10 pr-10 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268] transition-all"
-                      />
-                      <button
-                        type="button"
-                        @click="showPassword = !showPassword"
-                        class="p-1 text-[#7D8FB8] hover:text-white absolute right-3 top-1/2 -translate-y-1/2"
-                        :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                      >
-                        <EyeOff v-if="showPassword" class="w-4 h-4" />
-                        <Eye v-else class="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center justify-between text-xs">
-                    <label class="inline-flex items-center gap-2 text-[#B8C7E8] cursor-pointer">
-                      <input id="login-remember" v-model="loginForm.rememberMe" type="checkbox" class="accent-[#BFE268]" />
-                      Remember me
-                    </label>
-                    <button
-                      type="button"
-                      @click="forgotMode = true; clearAlerts(); pulseOrb()"
-                      class="text-[#93B8FF] hover:text-[#BFE268] transition-colors"
-                    >
-                      Forgot password?
-                    </button>
-                  </div>
-
-                  <button
-                    type="submit"
-                    :disabled="submitting"
-                    class="lime-btn w-full py-3 rounded-full text-xs font-bold uppercase tracking-[0.18em] flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {{ submitting ? 'Signing In...' : 'Sign In' }}
-                    <ArrowRight class="w-4 h-4" />
-                  </button>
-                </form>
-
-                <!-- CREATE ACCOUNT FORM -->
-                <form v-else key="form-signup" @submit.prevent="submitSignup" class="space-y-3.5">
-                  <div>
-                    <label for="signup-name" class="block text-[11px] font-mono-code uppercase tracking-wider text-[#93A0C0] mb-1">
-                      Full Name
-                    </label>
-                    <div class="relative">
-                      <User class="w-4 h-4 text-[#7D8FB8] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="signup-name"
-                        name="fullName"
-                        v-model="signupForm.fullName"
-                        @focus="pulseOrb()"
-                        type="text"
-                        required
-                        autocomplete="name"
-                        placeholder="Alex Mercer"
-                        class="w-full rounded-xl bg-[#030407] border border-white/15 pl-10 pr-4 py-2 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268] transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label for="signup-email" class="block text-[11px] font-mono-code uppercase tracking-wider text-[#93A0C0] mb-1">
-                      Email Address
-                    </label>
-                    <div class="relative">
-                      <Mail class="w-4 h-4 text-[#7D8FB8] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="signup-email"
-                        name="email"
-                        v-model="signupForm.email"
-                        @focus="pulseOrb()"
-                        type="email"
-                        required
-                        autocomplete="email"
-                        placeholder="name@domain.com"
-                        class="w-full rounded-xl bg-[#030407] border border-white/15 pl-10 pr-4 py-2 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268] transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label for="signup-password" class="block text-[11px] font-mono-code uppercase tracking-wider text-[#93A0C0] mb-1">
-                        Password
-                      </label>
-                      <input
-                        id="signup-password"
-                        name="password"
-                        v-model="signupForm.password"
-                        @focus="pulseOrb()"
-                        :type="showPassword ? 'text' : 'password'"
-                        minlength="6"
-                        required
-                        autocomplete="new-password"
-                        placeholder="Min 6 chars"
-                        class="w-full rounded-xl bg-[#030407] border border-white/15 px-3.5 py-2 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
-                      />
-                    </div>
-
-                    <div>
-                      <label for="signup-confirm" class="block text-[11px] font-mono-code uppercase tracking-wider text-[#93A0C0] mb-1">
-                        Confirm
-                      </label>
-                      <input
-                        id="signup-confirm"
-                        name="confirmPassword"
-                        v-model="signupForm.confirmPassword"
-                        @focus="pulseOrb()"
-                        :type="showPassword ? 'text' : 'password'"
-                        minlength="6"
-                        required
-                        autocomplete="new-password"
-                        placeholder="Repeat password"
-                        class="w-full rounded-xl bg-[#030407] border border-white/15 px-3.5 py-2 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
-                      />
-                    </div>
-                  </div>
-
-                  <label class="inline-flex items-center gap-2 text-xs text-[#B8C7E8] cursor-pointer">
-                    <input id="signup-terms" v-model="signupForm.agreedTerms" type="checkbox" class="accent-[#BFE268]" />
-                    I agree to the Terms &amp; Privacy Policy
-                  </label>
-
-                  <button
-                    type="submit"
-                    :disabled="submitting"
-                    class="lime-btn w-full py-3 rounded-full text-xs font-bold uppercase tracking-[0.18em] flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {{ submitting ? 'Creating Account...' : 'Create Account' }}
-                    <ArrowRight class="w-4 h-4" />
-                  </button>
-                </form>
-              </transition>
-
-              <!-- Google OAuth Option -->
-              <div class="space-y-3 pt-1 border-t border-white/10">
-                <div class="text-center text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#6F7EA6]">
-                  Or continue with
-                </div>
-
+              <!-- Social Icon Row -->
+              <div class="flex items-center justify-center gap-3">
                 <button
                   type="button"
                   @click="continueWithGoogle"
-                  class="w-full py-2.5 rounded-full border border-[#1558C9]/55 bg-[#1558C9]/12 hover:border-[#BFE268] text-xs font-medium text-white flex items-center justify-center gap-2 transition-colors"
+                  title="Continue with Google"
+                  class="w-10 h-10 rounded-lg border border-white/25 bg-white/[0.04] hover:border-[#BFE268] flex items-center justify-center text-sm font-bold text-white transition-colors"
                 >
-                  <span class="w-4 h-4 rounded-full bg-white text-[#030407] font-bold text-[10px] flex items-center justify-center">G</span>
-                  Continue with Google
+                  G
+                </button>
+                <button
+                  type="button"
+                  @click="$emit('guest')"
+                  title="Continue as Guest without account"
+                  class="w-10 h-10 rounded-lg border border-white/25 bg-white/[0.04] hover:border-[#4B8BFF] flex items-center justify-center text-[#DCE7FF] transition-colors"
+                >
+                  <Sparkles class="w-4 h-4 text-[#BFE268]" />
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 text-[11px] text-[#7D8FB8]">
+                <span class="h-[1px] flex-1 bg-white/15"></span>
+                <span>or</span>
+                <span class="h-[1px] flex-1 bg-white/15"></span>
+              </div>
+
+              <div v-if="errorMsg" role="alert" class="p-2.5 rounded-lg bg-[#FF4D6D]/15 border border-[#FF4D6D]/45 text-xs text-[#FFB3C0]">
+                {{ errorMsg }}
+              </div>
+
+              <form @submit.prevent="submitSignup" class="space-y-3">
+                <input
+                  id="signup-email"
+                  name="email"
+                  v-model="signupForm.email"
+                  @focus="pulseSculpture()"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="email"
+                  class="w-full rounded-lg bg-white/[0.04] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder-[#8B9BBF] focus:outline-none focus:border-[#BFE268] transition-colors"
+                />
+                <input
+                  id="signup-name"
+                  name="fullName"
+                  v-model="signupForm.fullName"
+                  @focus="pulseSculpture()"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="name"
+                  class="w-full rounded-lg bg-white/[0.04] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder-[#8B9BBF] focus:outline-none focus:border-[#BFE268] transition-colors"
+                />
+                <div class="relative">
+                  <input
+                    id="signup-password"
+                    name="password"
+                    v-model="signupForm.password"
+                    @focus="pulseSculpture()"
+                    :type="showPassword ? 'text' : 'password'"
+                    minlength="6"
+                    required
+                    autocomplete="new-password"
+                    placeholder="password"
+                    class="w-full rounded-lg bg-white/[0.04] border border-white/25 px-3.5 py-2.5 pr-10 text-sm text-white placeholder-[#8B9BBF] focus:outline-none focus:border-[#BFE268] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    class="p-1 text-[#7D8FB8] hover:text-white absolute right-2.5 top-1/2 -translate-y-1/2"
+                    :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                  >
+                    <EyeOff v-if="showPassword" class="w-4 h-4" />
+                    <Eye v-else class="w-4 h-4" />
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  :disabled="submitting"
+                  class="w-full mt-1 py-2.5 rounded-lg bg-[#BFE268] hover:bg-[#CEE985] text-[#030407] text-xs font-bold transition-all disabled:opacity-50"
+                >
+                  {{ submitting ? 'Creating...' : 'Sign up' }}
+                </button>
+              </form>
+
+              <div class="flex items-center justify-center gap-2 pt-1 text-xs text-[#93A0C0]">
+                <span>Already have an account?</span>
+                <button
+                  type="button"
+                  @click="flipMode('login')"
+                  class="px-3 py-1 rounded border border-white/30 text-white hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
+                >
+                  Log in
                 </button>
               </div>
             </div>
-          </div>
+
+            <!-- LOG IN ACCOUNT -->
+            <div v-else key="login" class="space-y-5">
+              <div class="text-center space-y-1">
+                <h1 class="text-2xl sm:text-3xl font-grotesk font-semibold text-white">
+                  Log in account
+                </h1>
+                <p class="text-xs text-[#93A0C0]">
+                  Enter your credentials to access your workspace
+                </p>
+              </div>
+
+              <!-- Social Icon Row -->
+              <div class="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  @click="continueWithGoogle"
+                  title="Continue with Google"
+                  class="w-10 h-10 rounded-lg border border-white/25 bg-white/[0.04] hover:border-[#BFE268] flex items-center justify-center text-sm font-bold text-white transition-colors"
+                >
+                  G
+                </button>
+                <button
+                  type="button"
+                  @click="$emit('guest')"
+                  title="Continue as Guest without account"
+                  class="w-10 h-10 rounded-lg border border-white/25 bg-white/[0.04] hover:border-[#4B8BFF] flex items-center justify-center text-[#DCE7FF] transition-colors"
+                >
+                  <Sparkles class="w-4 h-4 text-[#BFE268]" />
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 text-[11px] text-[#7D8FB8]">
+                <span class="h-[1px] flex-1 bg-white/15"></span>
+                <span>or</span>
+                <span class="h-[1px] flex-1 bg-white/15"></span>
+              </div>
+
+              <div v-if="errorMsg" role="alert" class="p-2.5 rounded-lg bg-[#FF4D6D]/15 border border-[#FF4D6D]/45 text-xs text-[#FFB3C0]">
+                {{ errorMsg }}
+              </div>
+              <div v-if="infoMsg" class="p-2.5 rounded-lg bg-[#BFE268]/12 border border-[#BFE268]/45 text-xs text-[#DFEEB3]">
+                {{ infoMsg }}
+              </div>
+
+              <form @submit.prevent="submitLogin" class="space-y-3">
+                <input
+                  id="login-email"
+                  name="email"
+                  v-model="loginForm.email"
+                  @focus="pulseSculpture()"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="email"
+                  class="w-full rounded-lg bg-white/[0.04] border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder-[#8B9BBF] focus:outline-none focus:border-[#BFE268] transition-colors"
+                />
+                <div class="relative">
+                  <input
+                    id="login-password"
+                    name="password"
+                    v-model="loginForm.password"
+                    @focus="pulseSculpture()"
+                    :type="showPassword ? 'text' : 'password'"
+                    required
+                    autocomplete="current-password"
+                    placeholder="password"
+                    class="w-full rounded-lg bg-white/[0.04] border border-white/25 px-3.5 py-2.5 pr-10 text-sm text-white placeholder-[#8B9BBF] focus:outline-none focus:border-[#BFE268] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    class="p-1 text-[#7D8FB8] hover:text-white absolute right-2.5 top-1/2 -translate-y-1/2"
+                    :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                  >
+                    <EyeOff v-if="showPassword" class="w-4 h-4" />
+                    <Eye v-else class="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-[#93A0C0] pt-0.5">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="login-remember" v-model="loginForm.rememberMe" type="checkbox" class="accent-[#BFE268]" />
+                    Remember me
+                  </label>
+                  <button type="button" @click="forgotMode = true; clearAlerts()" class="hover:text-[#BFE268]">
+                    Forgot password?
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  :disabled="submitting"
+                  class="w-full py-2.5 rounded-lg bg-[#BFE268] hover:bg-[#CEE985] text-[#030407] text-xs font-bold transition-all disabled:opacity-50"
+                >
+                  {{ submitting ? 'Logging in...' : 'Log in' }}
+                </button>
+              </form>
+
+              <div class="flex items-center justify-center gap-2 pt-1 text-xs text-[#93A0C0]">
+                <span>Don't have an account?</span>
+                <button
+                  type="button"
+                  @click="flipMode('signup')"
+                  class="px-3 py-1 rounded border border-white/30 text-white hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
+                >
+                  Sign up
+                </button>
+              </div>
+            </div>
+          </transition>
+        </div>
+
+        <!-- CENTER: Glossy Animated Liquid-Metal 3D Sculpture -->
+        <div class="lg:col-span-5 h-[360px] sm:h-[460px] lg:h-[520px] flex items-center justify-center">
+          <AuthSculpture3D ref="sculptureRef" />
+        </div>
+
+        <!-- BOTTOM RIGHT: Minimal Editorial Description -->
+        <div class="lg:col-span-3 lg:self-end lg:pb-10 text-left space-y-2">
+          <p class="text-[11px] sm:text-xs text-[#A8B4D4] leading-relaxed">
+            BriefReady is your workspace to turn messy client messages into clear, evidence-checked project briefs. Separate confirmed quotes from unclear wording and missing decisions—clarify faster, quote accurately, and build with confidence.
+          </p>
         </div>
       </div>
     </main>
@@ -400,9 +345,9 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-vue-next';
+import { Eye, EyeOff, Sparkles } from 'lucide-vue-next';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
-import HeroCanvas3D from './HeroCanvas3D.vue';
+import AuthSculpture3D from './AuthSculpture3D.vue';
 
 const props = defineProps({
   initialMode: { type: String, default: 'login' }
@@ -411,7 +356,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'guest', 'authenticated']);
 
 const ws = useWorkspaceStore();
-const orbRef = ref(null);
+const sculptureRef = ref(null);
 
 const isSignUp = ref(props.initialMode === 'signup');
 const forgotMode = ref(false);
@@ -429,9 +374,7 @@ const loginForm = reactive({
 const signupForm = reactive({
   fullName: '',
   email: '',
-  password: '',
-  confirmPassword: '',
-  agreedTerms: true
+  password: ''
 });
 
 const resetForm = reactive({
@@ -448,8 +391,8 @@ watch(
   }
 );
 
-function pulseOrb() {
-  orbRef.value?.triggerPulse?.();
+function pulseSculpture() {
+  sculptureRef.value?.triggerRipple?.();
 }
 
 function clearAlerts() {
@@ -457,17 +400,17 @@ function clearAlerts() {
   infoMsg.value = '';
 }
 
-function switchMode(mode) {
+function flipMode(mode) {
   isSignUp.value = mode === 'signup';
   forgotMode.value = false;
   clearAlerts();
-  pulseOrb();
+  pulseSculpture();
 }
 
 async function submitLogin() {
   clearAlerts();
   submitting.value = true;
-  pulseOrb();
+  pulseSculpture();
   try {
     const user = await ws.signIn(loginForm);
     emit('authenticated', user);
@@ -481,9 +424,15 @@ async function submitLogin() {
 async function submitSignup() {
   clearAlerts();
   submitting.value = true;
-  pulseOrb();
+  pulseSculpture();
   try {
-    const user = await ws.signUp(signupForm);
+    const user = await ws.signUp({
+      fullName: signupForm.fullName,
+      email: signupForm.email,
+      password: signupForm.password,
+      confirmPassword: signupForm.password,
+      agreedTerms: true
+    });
     emit('authenticated', user);
   } catch (e) {
     errorMsg.value = e.message;
@@ -495,11 +444,11 @@ async function submitSignup() {
 async function submitReset() {
   clearAlerts();
   submitting.value = true;
-  pulseOrb();
+  pulseSculpture();
   try {
     const data = await ws.resetPassword(resetForm);
     forgotMode.value = false;
-    infoMsg.value = data.message || 'Password updated. Sign in now.';
+    infoMsg.value = data.message || 'Password updated. Log in now.';
   } catch (e) {
     errorMsg.value = e.message;
   } finally {
@@ -509,7 +458,7 @@ async function submitReset() {
 
 async function continueWithGoogle() {
   clearAlerts();
-  pulseOrb();
+  pulseSculpture();
   try {
     const res = await fetch('/api/oauth/google/url');
     const data = await res.json();
