@@ -1,0 +1,327 @@
+import crypto from 'crypto';
+
+/**
+ * Official OAuth 2.0 & API Connectors for:
+ * - Google (Gmail API + Google Calendar API)
+ * - Microsoft (Outlook Mail + Outlook Calendar via Microsoft Graph API)
+ *
+ * Uses AES-256-GCM encrypted HTTP-only cookies so tokens stay server-side
+ * on both local Express and Vercel serverless without storing user secrets in plaintext.
+ */
+
+const GOOGLE_SCOPES = [
+  'https://www.googleapis.com/auth/gmail.readonly',
+  'https://www.googleapis.com/auth/gmail.send',
+  'https://www.googleapis.com/auth/calendar.readonly',
+  'https://www.googleapis.com/auth/calendar.events',
+  'https://www.googleapis.com/auth/userinfo.email'
+].join(' ');
+
+const MICROSOFT_SCOPES = [
+  'offline_access',
+  'User.Read',
+  'Mail.Read',
+  'Mail.Send',
+  'Calendars.ReadWrite'
+].join(' ');
+
+function getKey() {
+  const secret = process.env.TOKEN_ENCRYPTION_KEY || process.env.OAUTH_STATE_SECRET || 'briefready-local-dev-key-32bytes!';
+  return crypto.createHash('sha256').update(secret).digest();
+}
+
+export function encryptTokenPayload(obj) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getKey(), iv);
+  const json = JSON.stringify(obj);
+  const enc = Buffer.concat([cipher.update(json, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([iv, tag, enc]).toString('base64url');
+}
+
+export function decryptTokenPayload(tokenStr) {
+  if (!tokenStr) return null;
+  try {
+    const raw = Buffer.from(tokenStr, 'base64url');
+    const iv = raw.subarray(0, 12);
+    const tag = raw.subarray(12, 28);
+    const enc = raw.subarray(28);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', getKey(), iv);
+    decipher.setAuthTag(tag);
+    const dec = Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');
+    return JSON.parse(dec);
+  } catch {
+    return null;
+  }
+}
+
+export function parseCookies(cookieHeader = '') {
+  const out = {};
+  for (const part of String(cookieHeader).split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+export function getOAuthTokensFromReq(req) {
+  const cookies = parseCookies(req.headers?.cookie || '');
+  const payload = decryptTokenPayload(cookies.br_oauth);
+  return payload || {};
+}
+
+export function setOAuthCookie(res, tokens) {
+  const val = encryptTokenPayload(tokens);
+  const secure = process.env.VERCEL ? '; Secure' : '';
+  res.setHeader(
+    'Set-Cookie',
+    `br_oauth=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 3600}${secure}`
+  );
+}
+
+export function getProviderConfigStatus() {
+  return {
+    googleOAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    microsoftOAuthConfigured: Boolean(process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET)
+  };
+}
+
+export function getGoogleAuthUrl(origin) {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) return null;
+  const redirectUri = `${origin}/api/oauth/google/callback`;
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: GOOGLE_SCOPES,
+    access_type: 'offline',
+    prompt: 'consent'
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+}
+
+export async function exchangeGoogleCode(code, origin) {
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      client_id: process.env.GOOGLE_CLIENT_ID || '',
+      client_secret: process.env.GOOGLE_CLIENT_SECRET || '',
+      redirect_uri: `${origin}/api/oauth/google/callback`,
+      grant_type: 'authorization_code'
+    })
+  });
+  if (!res.ok) throw new Error('Google OAuth token exchange failed');
+  return res.json();
+}
+
+export function getMicrosoftAuthUrl(origin) {
+  const clientId = process.env.MICROSOFT_CLIENT_ID;
+  if (!clientId) return null;
+  const redirectUri = `${origin}/api/oauth/microsoft/callback`;
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: MICROSOFT_SCOPES,
+    response_mode: 'query'
+  });
+  return `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${params.toString()}`;
+}
+
+export async function exchangeMicrosoftCode(code, origin) {
+  const res = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      client_id: process.env.MICROSOFT_CLIENT_ID || '',
+      client_secret: process.env.MICROSOFT_CLIENT_SECRET || '',
+      redirect_uri: `${origin}/api/oauth/microsoft/callback`,
+      grant_type: 'authorization_code'
+    })
+  });
+  if (!res.ok) throw new Error('Microsoft OAuth token exchange failed');
+  return res.json();
+}
+
+// --- Gmail API ---
+export async function fetchGmailMessages(accessToken, maxResults = 12) {
+  const listRes = await fetch(
+    `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=${maxResults}`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (!listRes.ok) throw new Error(`Gmail API error (${listRes.status})`);
+  const listData = await listRes.json();
+  const ids = (listData.messages || []).slice(0, maxResults);
+
+  const messages = await Promise.all(
+    ids.map(async ({ id }) => {
+      const msgRes = await fetch(
+        `https://gmail.googleapis.com/gmail/v1/users/me/messages/${id}?format=full`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      if (!msgRes.ok) return null;
+      const d = await msgRes.json();
+      const headers = Object.fromEntries((d.payload?.headers || []).map((h) => [h.name.toLowerCase(), h.value]));
+      const bodyData =
+        d.payload?.body?.data ||
+        d.payload?.parts?.find((p) => p.mimeType === 'text/plain')?.body?.data ||
+        '';
+      const decodedBody = bodyData
+        ? Buffer.from(bodyData.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf-8')
+        : d.snippet || '';
+
+      return {
+        id: `gmail-${d.id}`,
+        provider: 'gmail',
+        folder: (d.labelIds || []).includes('SENT') ? 'sent' : 'inbox',
+        important: (d.labelIds || []).includes('IMPORTANT') || (d.labelIds || []).includes('STARRED'),
+        from: headers.from || 'Unknown Sender',
+        to: headers.to || '',
+        subject: headers.subject || '(No Subject)',
+        date: headers.date || new Date().toISOString(),
+        body: decodedBody.slice(0, 4000),
+        snippet: d.snippet || ''
+      };
+    })
+  );
+
+  return messages.filter(Boolean);
+}
+
+export async function sendGmailMessage(accessToken, { to, subject, body }) {
+  const rawMime = [`To: ${to}`, `Subject: ${subject}`, 'Content-Type: text/plain; charset=utf-8', '', body].join('\r\n');
+  const raw = Buffer.from(rawMime, 'utf-8').toString('base64url');
+  const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ raw })
+  });
+  if (!res.ok) throw new Error(`Gmail send failed (${res.status})`);
+  return res.json();
+}
+
+// --- Microsoft Outlook Mail API ---
+export async function fetchOutlookMessages(accessToken, top = 12) {
+  const res = await fetch(
+    `https://graph.microsoft.com/v1.0/me/messages?$top=${top}&$select=id,subject,from,toRecipients,receivedDateTime,bodyPreview,body,importance,isDraft`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (!res.ok) throw new Error(`Microsoft Graph Mail error (${res.status})`);
+  const data = await res.json();
+  return (data.value || []).map((m) => ({
+    id: `outlook-${m.id}`,
+    provider: 'outlook',
+    folder: 'inbox',
+    important: m.importance === 'high',
+    from: m.from?.emailAddress?.address || m.from?.emailAddress?.name || 'Unknown',
+    to: (m.toRecipients || []).map((r) => r.emailAddress?.address).join(', '),
+    subject: m.subject || '(No Subject)',
+    date: m.receivedDateTime || new Date().toISOString(),
+    body: (m.body?.content || m.bodyPreview || '').replace(/<[^>]+>/g, ' ').slice(0, 4000),
+    snippet: m.bodyPreview || ''
+  }));
+}
+
+export async function sendOutlookMessage(accessToken, { to, subject, body }) {
+  const res = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      message: {
+        subject,
+        body: { contentType: 'Text', content: body },
+        toRecipients: [{ emailAddress: { address: to } }]
+      }
+    })
+  });
+  if (!res.ok) throw new Error(`Outlook send failed (${res.status})`);
+  return { sent: true };
+}
+
+// --- Google Calendar API ---
+export async function fetchGoogleCalendarEvents(accessToken) {
+  const timeMin = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const res = await fetch(
+    `https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=25&timeMin=${encodeURIComponent(timeMin)}`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (!res.ok) throw new Error(`Google Calendar error (${res.status})`);
+  const data = await res.json();
+  return (data.items || []).map((ev) => ({
+    id: `gcal-${ev.id}`,
+    provider: 'google_calendar',
+    title: ev.summary || '(Untitled Event)',
+    start: ev.start?.dateTime || ev.start?.date,
+    end: ev.end?.dateTime || ev.end?.date,
+    description: ev.description || '',
+    htmlLink: ev.htmlLink || ''
+  }));
+}
+
+export async function createGoogleCalendarEvent(accessToken, { title, start, end, description = '' }) {
+  const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      summary: title,
+      description,
+      start: { dateTime: new Date(start).toISOString() },
+      end: { dateTime: new Date(end).toISOString() }
+    })
+  });
+  if (!res.ok) throw new Error(`Google Calendar create failed (${res.status})`);
+  return res.json();
+}
+
+// --- Outlook Calendar API ---
+export async function fetchOutlookCalendarEvents(accessToken) {
+  const res = await fetch(
+    'https://graph.microsoft.com/v1.0/me/events?$top=25&$select=id,subject,start,end,bodyPreview,webLink',
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  if (!res.ok) throw new Error(`Outlook Calendar error (${res.status})`);
+  const data = await res.json();
+  return (data.value || []).map((ev) => ({
+    id: `ocal-${ev.id}`,
+    provider: 'outlook_calendar',
+    title: ev.subject || '(Untitled Event)',
+    start: ev.start?.dateTime ? `${ev.start.dateTime}Z` : ev.start,
+    end: ev.end?.dateTime ? `${ev.end.dateTime}Z` : ev.end,
+    description: ev.bodyPreview || '',
+    htmlLink: ev.webLink || ''
+  }));
+}
+
+export async function createOutlookCalendarEvent(accessToken, { title, start, end, description = '' }) {
+  const res = await fetch('https://graph.microsoft.com/v1.0/me/events', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      subject: title,
+      body: { contentType: 'Text', content: description },
+      start: { dateTime: new Date(start).toISOString().slice(0, 19), timeZone: 'UTC' },
+      end: { dateTime: new Date(end).toISOString().slice(0, 19), timeZone: 'UTC' }
+    })
+  });
+  if (!res.ok) throw new Error(`Outlook Calendar create failed (${res.status})`);
+  return res.json();
+}

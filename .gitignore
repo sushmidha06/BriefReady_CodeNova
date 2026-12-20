@@ -4,6 +4,7 @@ dist/
 .env.*
 .vercel/
 Intelligent-Multi-Agent-Productivity-Assistant/
+server/data/
 *.log
 .DS_Store
 

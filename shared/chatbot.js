@@ -1,23 +1,66 @@
 import { analyzeClientRequest } from './analyzer.js';
+import { analyzeProjectHealth } from './projectAgent.js';
+import { detectConflictsAndOverload, suggestMeetingSlots } from './calendarAgent.js';
+import { searchKnowledgeRAG } from './ragEngine.js';
 
 /**
- * BriefReady Conversational Copilot
- * - Treats pasted client text strictly as untrusted data.
- * - Answers questions grounded in verified quotes, Readiness deductions,
- *   missing planning decisions, conflicts, and client dependencies.
- * - Can analyse a new client message directly from chat and return structured
- *   analysis so the UI can sync it into the workspace.
- * - Drafts ready-to-send client clarification emails.
- * - Uses OPENAI_API_KEY if configured, with deterministic rule-grounded fallback.
+ * BriefReady Multi-Agent Orchestrator Copilot
+ * Routes requests across BriefReady clarification, Projects/Tasks, Calendar,
+ * Email Agent, Meeting Assistant, and RAG Knowledge search.
  */
 export async function generateChatReply({
   message,
   history = [],
   currentRequestText = '',
-  currentAnalysis = null
+  currentAnalysis = null,
+  workspaceContext = null
 }) {
   const msg = String(message || '').trim();
   const lower = msg.toLowerCase();
+
+  // Route multi-agent workspace commands when workspaceContext is present
+  if (workspaceContext) {
+    if (/\b(project|tasks?|progress|blocked|delayed|next\s*action)\b/i.test(lower) && !/\b(analyse|analyze|clarify)\b/i.test(lower)) {
+      const proj = workspaceContext.selectedProject;
+      const tasks = workspaceContext.tasks || [];
+      if (proj) {
+        const h = analyzeProjectHealth(proj, tasks);
+        return {
+          reply: [
+            `**Project Agent — ${proj.name}** (${h.completionPct}% complete)`,
+            `• **Tasks:** ${h.completedCount} done, ${h.inProgressCount} in progress, ${h.blockedCount} blocked, ${h.delayedTasks.length} delayed.`,
+            h.nextActions.length ? `\n**Next Actions:**\n${h.nextActions.map((a) => `• ${a}`).join('\n')}` : ''
+          ].filter(Boolean).join('\n'),
+          intent: 'project_agent',
+          suggestedModule: 'projects'
+        };
+      }
+    }
+
+    if (/\b(calendar|schedule|slot|meeting\s*time|conflict|free\s*time)\b/i.test(lower) && !/\b(analyse|analyze)\b/i.test(lower)) {
+      const events = workspaceContext.calendarEvents || [];
+      const check = detectConflictsAndOverload(events);
+      const slots = suggestMeetingSlots(events, { durationMinutes: 30, daysAhead: 5 });
+      return {
+        reply: [
+          `**Calendar Agent:** ${events.length} event(s) tracked • ${check.conflicts.length} conflict(s) • ${check.overloadedDays.length} overloaded day(s).`,
+          slots.length ? `\n**Next Available Slots:**\n${slots.slice(0, 3).map((s) => `• ${s.label}`).join('\n')}` : ''
+        ].filter(Boolean).join('\n'),
+        intent: 'calendar_agent',
+        suggestedModule: 'calendar'
+      };
+    }
+
+    if (/\b(search\s*docs?|rag|document|knowledge|uploaded\s*file|find\s*in\s*docs?)\b/i.test(lower)) {
+      const chunks = workspaceContext.ragChunks || [];
+      const rag = await searchKnowledgeRAG(chunks, msg);
+      return {
+        reply: `**Knowledge Agent (RAG):**\n${rag.answer}`,
+        intent: 'knowledge_agent',
+        suggestedModule: 'documents'
+      };
+    }
+  }
 
   // 1. Check if user wants to analyse a pasted client request directly in chat
   const analyseMatch = msg.match(/^(?:analyse|analyze|clarify|check|scan)\s*(?:this|request|brief)?\s*[:\-]\s*(.+)$/is);

@@ -16,13 +16,18 @@ import {
 } from '../shared/analyzer.js';
 import { generateChatReply } from '../shared/chatbot.js';
 import { checkRateLimit, validateSubmissionGuard } from './rateLimit.js';
+import emailHandler from '../api/email.js';
+import projectsHandler from '../api/projects.js';
+import calendarHandler from '../api/calendar.js';
+import meetingsHandler from '../api/meetings.js';
+import documentsHandler from '../api/documents.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export function createApp() {
   const app = express();
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '6mb' }));
 
   // Security headers
   app.use((req, res, next) => {
@@ -142,6 +147,21 @@ export function createApp() {
       });
     }
   });
+
+  // Multi-agent platform endpoints (Email, OAuth, Projects, Calendar, Meetings, Documents/RAG)
+  app.all('/api/email', (req, res) => emailHandler(req, res));
+  app.all('/api/oauth/:oauthProvider/:oauthAction', (req, res) => {
+    req.query = {
+      ...req.query,
+      oauthProvider: req.params.oauthProvider,
+      oauthAction: req.params.oauthAction
+    };
+    return emailHandler(req, res);
+  });
+  app.all('/api/projects', (req, res) => projectsHandler(req, res));
+  app.all('/api/calendar', (req, res) => calendarHandler(req, res));
+  app.all('/api/meetings', (req, res) => meetingsHandler(req, res));
+  app.all('/api/documents', (req, res) => documentsHandler(req, res));
 
   // Serve built frontend in production
   const distDir = path.resolve(__dirname, '../dist');

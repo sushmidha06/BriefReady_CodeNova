@@ -3,6 +3,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    {
+      "source": "/api/oauth/:oauthProvider/:oauthAction",
+      "destination": "/api/email?oauthProvider=:oauthProvider&oauthAction=:oauthAction"
+    },
     { "source": "/((?!api/.*).*)", "destination": "/index.html" }
   ]
 }

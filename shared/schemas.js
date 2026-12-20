@@ -208,5 +208,6 @@ export const ChatRequestSchema = z.object({
   message: z.string().trim().min(1, 'Message cannot be empty.').max(6000),
   history: z.array(ChatMessageSchema).max(20).optional(),
   currentRequestText: z.string().max(12000).optional(),
-  currentAnalysis: AnalysisResultSchema.nullable().optional()
+  currentAnalysis: AnalysisResultSchema.nullable().optional(),
+  workspaceContext: z.any().optional()
 });

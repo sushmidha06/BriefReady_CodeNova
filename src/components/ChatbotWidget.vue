@@ -168,6 +168,7 @@
 import { nextTick, ref, watch } from 'vue';
 import { Bot, Loader2, MessageSquareCode, Send, Trash2, X } from 'lucide-vue-next';
 import { useBriefStore } from '@/stores/briefStore';
+import { useWorkspaceStore } from '@/stores/workspaceStore';
 
 const props = defineProps({
   open: { type: Boolean, default: false }
@@ -176,6 +177,7 @@ const props = defineProps({
 const emit = defineEmits(['update:open']);
 
 const store = useBriefStore();
+const ws = useWorkspaceStore();
 const scrollRef = ref(null);
 const draftInput = ref('');
 const sending = ref(false);
@@ -183,9 +185,9 @@ const copiedIdx = ref(-1);
 
 const quickPrompts = [
   "What's missing?",
-  'Check conflicts & readiness',
-  'Draft client reply email',
-  'Analyse: Build an e-commerce app ASAP with Stripe'
+  'Check project tasks & next actions',
+  'Suggest free calendar slots',
+  'Draft client reply email'
 ];
 
 const initialGreeting = () => ({
@@ -276,7 +278,13 @@ async function sendMessage(presetText) {
         message: text,
         history,
         currentRequestText: store.requestText || '',
-        currentAnalysis: store.analysis || null
+        currentAnalysis: store.analysis || null,
+        workspaceContext: {
+          selectedProject: ws.selectedProject,
+          tasks: ws.tasks,
+          calendarEvents: ws.calendarEvents,
+          ragChunks: ws.ragChunks
+        }
       })
     });
     const data = await res.json();
@@ -286,6 +294,9 @@ async function sendMessage(presetText) {
         content: data.error || 'Sorry, something went wrong.'
       });
     } else {
+      if (data.suggestedModule) {
+        ws.setModule(data.suggestedModule);
+      }
       messages.value.push({
         role: 'assistant',
         content: data.reply,

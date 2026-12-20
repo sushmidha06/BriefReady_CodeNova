@@ -9,11 +9,21 @@
 
   <div v-else class="min-h-screen flex flex-col bg-[#030407] text-[#F5F7FF]">
     <Navbar :has-analysis="store.hasAnalysis" @open-export="exportOpen = true" @open-chat="chatOpen = true" />
+    <LifecyclePipeline />
 
-    <main class="flex-1">
-      <HeroSection @try-demo="runPdfDemo" />
-      <RequestWorkspace />
-      <AnalysisDashboard @open-export="exportOpen = true" @preview-client="openClientPreview" />
+    <main id="workspace-hub" class="flex-1">
+      <template v-if="ws.activeModule === 'clarify'">
+        <HeroSection @try-demo="runPdfDemo" />
+        <RequestWorkspace />
+        <AnalysisDashboard @open-export="exportOpen = true" @preview-client="openClientPreview" />
+      </template>
+
+      <ProjectWorkspace v-else-if="ws.activeModule === 'projects'" />
+      <EmailAgentView v-else-if="ws.activeModule === 'email'" />
+      <CalendarAgentView v-else-if="ws.activeModule === 'calendar'" />
+      <MeetingAssistantView v-else-if="ws.activeModule === 'meetings'" />
+      <KnowledgeHubView v-else-if="ws.activeModule === 'documents'" />
+
       <ArchitectureFooter />
     </main>
 
@@ -25,16 +35,24 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { PRESET_REQUESTS, useBriefStore } from '@/stores/briefStore';
+import { useWorkspaceStore } from '@/stores/workspaceStore';
 import Navbar from '@/components/Navbar.vue';
+import LifecyclePipeline from '@/components/LifecyclePipeline.vue';
 import HeroSection from '@/components/HeroSection.vue';
 import RequestWorkspace from '@/components/RequestWorkspace.vue';
 import AnalysisDashboard from '@/components/AnalysisDashboard.vue';
+import ProjectWorkspace from '@/components/ProjectWorkspace.vue';
+import EmailAgentView from '@/components/EmailAgentView.vue';
+import CalendarAgentView from '@/components/CalendarAgentView.vue';
+import MeetingAssistantView from '@/components/MeetingAssistantView.vue';
+import KnowledgeHubView from '@/components/KnowledgeHubView.vue';
 import ArchitectureFooter from '@/components/ArchitectureFooter.vue';
 import ExportModal from '@/components/ExportModal.vue';
 import ChatbotWidget from '@/components/ChatbotWidget.vue';
 import ClientAnswerPage from '@/components/ClientAnswerPage.vue';
 
 const store = useBriefStore();
+const ws = useWorkspaceStore();
 const exportOpen = ref(false);
 const chatOpen = ref(false);
 const clientPayload = ref(null);
@@ -46,6 +64,9 @@ onMounted(() => {
       const b64 = params.get('brief').replace(/-/g, '+').replace(/_/g, '/');
       const json = decodeURIComponent(escape(atob(b64)));
       clientPayload.value = JSON.parse(json);
+    } else if (params.get('oauth')) {
+      ws.setModule('email');
+      ws.refreshOAuthStatus();
     }
   } catch {
     clientPayload.value = null;
@@ -79,6 +100,7 @@ function applyClientAnswers(answeredQuestions) {
 }
 
 async function runPdfDemo() {
+  ws.setModule('clarify');
   store.loadPreset(PRESET_REQUESTS[0]);
   await store.runAnalysis();
   const el = document.getElementById('workspace');
