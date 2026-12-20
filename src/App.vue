@@ -11,6 +11,7 @@
     v-else-if="authMode"
     :initial-mode="authMode"
     @close="authMode = null"
+    @guest="onAuthenticated"
     @authenticated="onAuthenticated"
   />
 

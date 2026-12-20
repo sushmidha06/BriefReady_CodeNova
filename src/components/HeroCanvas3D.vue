@@ -62,6 +62,8 @@ function triggerPulse() {
   pulseIntensity = 1;
 }
 
+defineExpose({ triggerPulse });
+
 function createPetalMesh(angle, scaleY, tilt) {
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
