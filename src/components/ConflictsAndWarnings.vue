@@ -18,7 +18,7 @@
 
         <div
           v-if="store.analysis.conflicts.length === 0"
-          class="p-4 rounded-xl bg-[#030407] border border-[#D4FF24]/30 text-xs text-[#D4FF24] flex items-center gap-2"
+          class="p-4 rounded-xl bg-[#030407] border border-[#BFE268]/30 text-xs text-[#BFE268] flex items-center gap-2"
         >
           <CheckCircle2 class="w-4 h-4" />
           No contradictory statements detected in the current client message.
@@ -28,7 +28,7 @@
           v-for="conflict in store.analysis.conflicts"
           :key="conflict.id"
           class="p-4 rounded-xl bg-[#030407] border space-y-3"
-          :class="conflict.resolved ? 'border-[#D4FF24]/45 opacity-75' : 'border-[#FF4D6D]/45'"
+          :class="conflict.resolved ? 'border-[#BFE268]/45 opacity-75' : 'border-[#FF4D6D]/45'"
         >
           <div class="flex items-start justify-between gap-3">
             <div>
@@ -43,8 +43,8 @@
               class="px-3 py-1 rounded-full text-[11px] font-mono-code border transition-colors"
               :class="
                 conflict.resolved
-                  ? 'border-[#D4FF24] text-[#D4FF24] bg-[#D4FF24]/15'
-                  : 'border-white/20 text-[#DCE7FF] hover:border-[#D4FF24]'
+                  ? 'border-[#BFE268] text-[#BFE268] bg-[#BFE268]/15'
+                  : 'border-white/20 text-[#DCE7FF] hover:border-[#BFE268]'
               "
             >
               {{ conflict.resolved ? 'Aligned' : 'Mark Resolved' }}
@@ -76,14 +76,14 @@
       <div class="glass-panel rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
-            <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
+            <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#BFE268]">
               Risk Signal Detection
             </span>
             <h3 class="text-lg font-grotesk font-semibold text-white">
               Scope Creep Early Warning ({{ store.analysis.scopeWarnings.length }})
             </h3>
           </div>
-          <Flame class="w-5 h-5 text-[#D4FF24]" />
+          <Flame class="w-5 h-5 text-[#BFE268]" />
         </div>
 
         <div
@@ -98,15 +98,15 @@
           :key="warn.id"
           @mouseenter="store.highlightQuote(warn.quote)"
           @mouseleave="store.clearHighlight()"
-          class="p-4 rounded-xl bg-[#030407] border border-[#D4FF24]/30 space-y-2"
+          class="p-4 rounded-xl bg-[#030407] border border-[#BFE268]/30 space-y-2"
         >
           <div class="flex items-center justify-between">
             <span class="text-sm font-semibold text-white">{{ warn.signal }}</span>
-            <span class="text-[10px] font-mono-code uppercase text-[#D4FF24]">
+            <span class="text-[10px] font-mono-code uppercase text-[#BFE268]">
               {{ warn.severity }} risk
             </span>
           </div>
-          <div class="px-2.5 py-1.5 rounded bg-[#D4FF24]/10 text-xs font-mono-code text-[#ECFF9B]">
+          <div class="px-2.5 py-1.5 rounded bg-[#BFE268]/10 text-xs font-mono-code text-[#DFEEB3]">
             Trigger Quote: "{{ warn.quote }}"
           </div>
           <p class="text-xs text-[#93A0C0]">{{ warn.explanation }}</p>
@@ -132,7 +132,7 @@
             {{ store.analysis.readiness.status }}
           </div>
         </div>
-        <div class="text-3xl font-grotesk font-bold text-[#D4FF24]">
+        <div class="text-3xl font-grotesk font-bold text-[#BFE268]">
           {{ store.analysis.readiness.score }}%
         </div>
       </div>
@@ -140,7 +140,7 @@
       <div class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
         <div
           v-if="store.analysis.readiness.risks.length === 0"
-          class="p-4 rounded-xl bg-[#D4FF24]/10 border border-[#D4FF24]/35 text-xs text-[#D4FF24]"
+          class="p-4 rounded-xl bg-[#BFE268]/10 border border-[#BFE268]/35 text-xs text-[#BFE268]"
         >
           Zero active risk deductions! This brief is clear and ready for formal estimation.
         </div>

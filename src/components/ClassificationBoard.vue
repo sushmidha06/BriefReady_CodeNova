@@ -1,14 +1,14 @@
 <template>
   <div class="space-y-6">
     <!-- 1. CONFIRMED (Explicitly stated + verbatim quote) -->
-    <section class="glass-panel rounded-2xl p-5 flex flex-col gap-4 border-[#D4FF24]/30">
+    <section class="glass-panel rounded-2xl p-5 flex flex-col gap-4 border-[#BFE268]/30">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
         <div class="flex items-center gap-2">
-          <CheckCircle2 class="w-4 h-4 text-[#D4FF24]" />
+          <CheckCircle2 class="w-4 h-4 text-[#BFE268]" />
           <h3 class="font-grotesk font-semibold text-white text-sm uppercase tracking-wider">
             1. Confirmed
           </h3>
-          <span class="px-2 py-0.5 rounded-full text-xs font-mono-code bg-[#D4FF24]/15 text-[#D4FF24]">
+          <span class="px-2 py-0.5 rounded-full text-xs font-mono-code bg-[#BFE268]/15 text-[#BFE268]">
             {{ store.analysis.confirmed.length }}
           </span>
         </div>
@@ -32,12 +32,12 @@
           :class="
             item.userStatus === 'rejected'
               ? 'border-white/10 opacity-50'
-              : 'border-[#D4FF24]/30 hover:border-[#D4FF24]'
+              : 'border-[#BFE268]/30 hover:border-[#BFE268]'
           "
         >
           <div class="flex items-start justify-between gap-2">
             <div class="flex-1">
-              <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+              <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#BFE268]">
                 {{ item.category }} • {{ item.userStatus }}
               </span>
               <input
@@ -45,7 +45,7 @@
                 v-model="editDraft"
                 @keyup.enter="saveEdit(item.id)"
                 @blur="saveEdit(item.id)"
-                class="mt-1 w-full bg-[#080B14] border border-[#D4FF24] rounded-lg px-2.5 py-1 text-sm text-white"
+                class="mt-1 w-full bg-[#080B14] border border-[#BFE268] rounded-lg px-2.5 py-1 text-sm text-white"
               />
               <div v-else class="text-sm font-semibold text-white mt-0.5">
                 {{ item.point }}
@@ -56,7 +56,7 @@
               <button
                 type="button"
                 @click="startEdit(item)"
-                class="p-1.5 rounded-lg text-[#93A0C0] hover:text-[#D4FF24] hover:bg-white/5"
+                class="p-1.5 rounded-lg text-[#93A0C0] hover:text-[#BFE268] hover:bg-white/5"
                 title="Edit requirement label"
               >
                 <Pencil class="w-3.5 h-3.5" />
@@ -78,7 +78,7 @@
           </div>
 
           <div
-            class="px-3 py-2 rounded-lg bg-[#D4FF24]/10 border border-[#D4FF24]/25 text-xs font-mono-code text-[#ECFF9B]"
+            class="px-3 py-2 rounded-lg bg-[#BFE268]/10 border border-[#BFE268]/25 text-xs font-mono-code text-[#DFEEB3]"
           >
             Evidence: "{{ item.quote }}"
           </div>
@@ -117,7 +117,7 @@
           class="p-4 rounded-xl bg-[#030407]/90 border transition-all flex flex-col justify-between gap-2.5"
           :class="
             item.userStatus === 'clarified'
-              ? 'border-[#D4FF24]/45'
+              ? 'border-[#BFE268]/45'
               : item.userStatus === 'rejected'
                 ? 'border-white/10 opacity-50'
                 : 'border-[#1558C9]/45 hover:border-[#4B8BFF]'
@@ -172,8 +172,8 @@
                 class="px-2.5 py-1 rounded-full text-[10px] border transition-colors"
                 :class="
                   item.resolvedValue === opt
-                    ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
-                    : 'border-white/15 bg-[#080B14] text-[#B8C7E8] hover:border-[#D4FF24]'
+                    ? 'border-[#BFE268] bg-[#BFE268]/15 text-[#BFE268]'
+                    : 'border-white/15 bg-[#080B14] text-[#B8C7E8] hover:border-[#BFE268]'
                 "
               >
                 {{ opt }}
@@ -185,7 +185,7 @@
               :value="item.resolvedValue || ''"
               @change="(e) => store.promoteUnclearToClarified(item.id, e.target.value)"
               placeholder="Or define custom measurable spec..."
-              class="w-full rounded-lg bg-[#080B14] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+              class="w-full rounded-lg bg-[#080B14] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
             />
           </div>
         </div>
@@ -207,7 +207,7 @@
         <span class="text-[11px] text-[#7D8FB8]">Never assumed • Fill when confirmed</span>
       </div>
 
-      <div v-if="store.analysis.missing.length === 0" class="text-xs text-[#D4FF24] py-3">
+      <div v-if="store.analysis.missing.length === 0" class="text-xs text-[#BFE268] py-3">
         All core planning decisions were addressed in the request.
       </div>
 
@@ -220,7 +220,7 @@
           :key="item.id"
           class="p-4 rounded-xl bg-[#030407]/90 border flex flex-col justify-between gap-2.5"
           :class="
-            item.userStatus !== 'missing' ? 'border-[#D4FF24]/45' : 'border-[#FF4D6D]/35'
+            item.userStatus !== 'missing' ? 'border-[#BFE268]/45' : 'border-[#FF4D6D]/35'
           "
         >
           <div class="space-y-2">
@@ -254,8 +254,8 @@
                 class="px-2.5 py-1 rounded-full text-[10px] border transition-colors"
                 :class="
                   item.resolvedValue === opt
-                    ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
-                    : 'border-white/15 bg-[#080B14] text-[#B8C7E8] hover:border-[#D4FF24]'
+                    ? 'border-[#BFE268] bg-[#BFE268]/15 text-[#BFE268]'
+                    : 'border-white/15 bg-[#080B14] text-[#B8C7E8] hover:border-[#BFE268]'
                 "
               >
                 {{ opt }}
@@ -268,7 +268,7 @@
                 :value="item.resolvedValue || ''"
                 @change="(e) => store.resolveMissingDecision(item.id, e.target.value, 'answered')"
                 placeholder="Record client answer..."
-                class="flex-1 rounded-lg bg-[#080B14] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+                class="flex-1 rounded-lg bg-[#080B14] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
               />
               <button
                 type="button"

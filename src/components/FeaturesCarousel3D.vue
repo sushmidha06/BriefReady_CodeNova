@@ -9,14 +9,14 @@
       class="pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-[#1558C9]/18 blur-[140px]"
     ></div>
     <div
-      class="pointer-events-none absolute right-[-8%] top-12 w-[360px] h-[360px] rounded-full bg-[#D4FF24]/7 blur-[130px]"
+      class="pointer-events-none absolute right-[-8%] top-12 w-[360px] h-[360px] rounded-full bg-[#BFE268]/7 blur-[130px]"
     ></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 space-y-8">
       <!-- Top Minimal Header Bar (matching reference layout) -->
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div class="flex items-center gap-3">
-          <span class="h-[1px] w-7 bg-[#D4FF24]"></span>
+          <span class="h-[1px] w-7 bg-[#BFE268]"></span>
           <span class="text-[11px] font-mono-code uppercase tracking-[0.24em] text-[#93A0C0]">
             01 • Platform Capabilities
           </span>
@@ -30,7 +30,7 @@
             <button
               type="button"
               @click="stepCarousel(-1)"
-              class="p-2 rounded-full border border-white/15 bg-[#070B16] text-[#B8C7E8] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+              class="p-2 rounded-full border border-white/15 bg-[#070B16] text-[#B8C7E8] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
               aria-label="Previous feature panel"
             >
               <ChevronLeft class="w-4 h-4" />
@@ -38,7 +38,7 @@
             <button
               type="button"
               @click="stepCarousel(1)"
-              class="p-2 rounded-full border border-white/15 bg-[#070B16] text-[#B8C7E8] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+              class="p-2 rounded-full border border-white/15 bg-[#070B16] text-[#B8C7E8] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
               aria-label="Next feature panel"
             >
               <ChevronRight class="w-4 h-4" />
@@ -57,7 +57,7 @@
 
           <h2 class="text-3xl sm:text-4xl font-grotesk font-bold uppercase leading-[1.02] tracking-tight text-white">
             {{ activeFeature.titleTop }}
-            <span class="block text-[#D4FF24]">{{ activeFeature.titleBottom }}</span>
+            <span class="block text-[#BFE268]">{{ activeFeature.titleBottom }}</span>
           </h2>
 
           <div class="text-[11px] font-mono-code uppercase tracking-[0.18em] text-[#7D8FB8]">
@@ -72,10 +72,10 @@
             <button
               type="button"
               @click="$emit('openFeature', activeFeature.module)"
-              class="group inline-flex items-center gap-2 text-xs font-mono-code uppercase tracking-[0.2em] text-white border-b border-[#D4FF24] pb-1 hover:text-[#D4FF24] transition-colors"
+              class="group inline-flex items-center gap-2 text-xs font-mono-code uppercase tracking-[0.2em] text-white border-b border-[#BFE268] pb-1 hover:text-[#BFE268] transition-colors"
             >
               {{ activeFeature.ctaLabel }}
-              <ArrowUpRight class="w-4 h-4 text-[#D4FF24] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight class="w-4 h-4 text-[#BFE268] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </div>
 
@@ -87,7 +87,7 @@
               type="button"
               @click="spinToIndex(idx)"
               class="h-1.5 rounded-full transition-all"
-              :class="idx === activeIndex ? 'w-7 bg-[#D4FF24]' : 'w-2 bg-white/20 hover:bg-white/40'"
+              :class="idx === activeIndex ? 'w-7 bg-[#BFE268]' : 'w-2 bg-white/20 hover:bg-white/40'"
               :aria-label="`Show ${f.titleTop} ${f.titleBottom}`"
             ></button>
           </div>
@@ -155,7 +155,7 @@
                       feat.theme === 'lime'
                         ? 'border-[#030407]/40 text-[#030407] bg-[#030407]/5'
                         : feat.theme === 'cobalt'
-                          ? 'border-[#D4FF24]/60 text-[#D4FF24] bg-[#030407]/30'
+                          ? 'border-[#BFE268]/60 text-[#BFE268] bg-[#030407]/30'
                           : 'border-[#1558C9]/70 text-[#93B8FF] bg-[#1558C9]/15'
                     "
                   >
@@ -182,7 +182,7 @@
             <button
               type="button"
               @click="$emit('openFeature', activeFeature.module)"
-              class="hidden sm:flex absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-30 w-20 h-20 rounded-full border border-[#D4FF24] bg-[#080C18]/90 text-[#D4FF24] hover:bg-[#D4FF24] hover:text-[#030407] text-[11px] font-mono-code font-bold uppercase tracking-[0.2em] items-center justify-center shadow-[0_0_32px_rgba(212,255,36,0.22)] transition-all hover:scale-105"
+              class="hidden sm:flex absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-30 w-20 h-20 rounded-full border border-[#BFE268] bg-[#080C18]/90 text-[#BFE268] hover:bg-[#BFE268] hover:text-[#030407] text-[11px] font-mono-code font-bold uppercase tracking-[0.2em] items-center justify-center shadow-[0_0_32px_rgba(191, 226, 104,0.22)] transition-all hover:scale-105"
               title="Open selected feature"
             >
               OPEN
@@ -394,14 +394,14 @@ onBeforeUnmount(() => {
 function panelSurfaceStyle(theme) {
   if (theme === 'lime') {
     return {
-      backgroundColor: '#D4FF24',
+      backgroundColor: '#BFE268',
       borderColor: '#030407'
     };
   }
   if (theme === 'cobalt') {
     return {
       background: 'linear-gradient(155deg, #1558C9 0%, #0D357D 100%)',
-      borderColor: 'rgba(212, 255, 36, 0.45)'
+      borderColor: 'rgba(191, 226, 104, 0.45)'
     };
   }
   return {
@@ -426,7 +426,7 @@ function outlineTitleStyle(theme) {
     theme === 'lime'
       ? '#030407'
       : theme === 'cobalt'
-        ? '#D4FF24'
+        ? '#BFE268'
         : '#4B8BFF';
   return {
     color: 'transparent',

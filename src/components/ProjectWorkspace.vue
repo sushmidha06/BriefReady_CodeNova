@@ -3,7 +3,7 @@
     <!-- Top Header & Create Project from BriefReady -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
           AI Project &amp; Task Management Agent
         </div>
         <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
@@ -25,7 +25,7 @@
         <button
           type="button"
           @click="showNewTask = !showNewTask"
-          class="px-4 py-2.5 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]"
+          class="px-4 py-2.5 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]"
         >
           + Add Task
         </button>
@@ -61,7 +61,7 @@
             </h3>
           </div>
           <div class="text-right">
-            <div class="text-2xl font-grotesk font-bold text-[#D4FF24]">{{ health.completionPct }}%</div>
+            <div class="text-2xl font-grotesk font-bold text-[#BFE268]">{{ health.completionPct }}%</div>
             <div class="text-[11px] text-[#93A0C0]">
               {{ health.completedCount }}/{{ health.totalTasks }} Tasks Done
             </div>
@@ -71,7 +71,7 @@
         <!-- Progress Bar -->
         <div class="h-2 rounded-full bg-white/10 overflow-hidden">
           <div
-            class="h-full bg-gradient-to-r from-[#1558C9] to-[#D4FF24] transition-all duration-300"
+            class="h-full bg-gradient-to-r from-[#1558C9] to-[#BFE268] transition-all duration-300"
             :style="{ width: `${health.completionPct}%` }"
           ></div>
         </div>
@@ -103,12 +103,12 @@
 
         <!-- Suggested Next Actions -->
         <div class="space-y-2">
-          <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+          <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#BFE268]">
             AI Suggested Next Actions
           </div>
           <ul class="space-y-1.5 text-xs text-[#DCE7FF]">
             <li v-for="(act, idx) in health.nextActions" :key="idx" class="flex items-start gap-2">
-              <span class="text-[#D4FF24]">→</span>
+              <span class="text-[#BFE268]">→</span>
               <span>{{ act }}</span>
             </li>
           </ul>
@@ -124,7 +124,7 @@
           <button
             type="button"
             @click="copyProgressReport"
-            class="text-xs text-[#D4FF24] hover:underline"
+            class="text-xs text-[#BFE268] hover:underline"
           >
             {{ copiedReport ? 'Copied!' : 'Copy Report' }}
           </button>
@@ -147,7 +147,7 @@
           <button
             type="button"
             @click="ws.setModule('clarify'); briefStore.activeTab = 'scopeChange'"
-            class="w-full py-2 rounded-full text-xs border border-white/15 text-[#DCE7FF] hover:border-[#D4FF24]"
+            class="w-full py-2 rounded-full text-xs border border-white/15 text-[#DCE7FF] hover:border-[#BFE268]"
           >
             Check Scope Changes in BriefReady
           </button>
@@ -209,7 +209,7 @@
                 class="h-2 rounded-full transition-all"
                 :class="
                   t.status === 'Completed'
-                    ? 'bg-[#D4FF24] w-full'
+                    ? 'bg-[#BFE268] w-full'
                     : t.status === 'Blocked'
                       ? 'bg-[#FF4D6D] w-1/2'
                       : t.status === 'In Progress'
@@ -231,7 +231,7 @@
         >
           <div class="flex items-center justify-between border-b border-white/10 pb-2">
             <span class="text-xs font-grotesk font-bold uppercase tracking-wider text-white">{{ col }}</span>
-            <span class="text-xs font-mono-code text-[#D4FF24]">
+            <span class="text-xs font-mono-code text-[#BFE268]">
               {{ displayedTasks.filter((t) => t.status === col).length }}
             </span>
           </div>
@@ -253,7 +253,7 @@
               </button>
             </div>
 
-            <div v-if="task.evidenceQuote" class="text-[10px] font-mono-code text-[#D4FF24] bg-[#D4FF24]/10 px-2 py-1 rounded">
+            <div v-if="task.evidenceQuote" class="text-[10px] font-mono-code text-[#BFE268] bg-[#BFE268]/10 px-2 py-1 rounded">
               Quote: "{{ task.evidenceQuote }}"
             </div>
 
@@ -273,7 +273,7 @@
                   type="checkbox"
                   :checked="sub.done"
                   @change="ws.toggleSubtask(task.id, sub.id)"
-                  class="accent-[#D4FF24]"
+                  class="accent-[#BFE268]"
                 />
                 <span :class="sub.done ? 'line-through text-[#6F7EA6]' : ''">{{ sub.title }}</span>
               </label>
@@ -293,7 +293,7 @@
 
     <!-- Invoices & Completion List -->
     <div v-if="ws.invoices.length" class="glass-panel rounded-2xl p-5 space-y-3">
-      <div class="text-xs font-mono-code uppercase tracking-wider text-[#D4FF24]">
+      <div class="text-xs font-mono-code uppercase tracking-wider text-[#BFE268]">
         Project Invoices &amp; Completion
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -311,11 +311,11 @@
             v-if="inv.status !== 'Paid'"
             type="button"
             @click="ws.markInvoicePaid(inv.id)"
-            class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#D4FF24] text-[#030407]"
+            class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#BFE268] text-[#030407]"
           >
             Mark Paid
           </button>
-          <span v-else class="px-3 py-1 rounded-full text-[11px] font-mono-code bg-[#D4FF24]/15 text-[#D4FF24]">
+          <span v-else class="px-3 py-1 rounded-full text-[11px] font-mono-code bg-[#BFE268]/15 text-[#BFE268]">
             Paid ✓
           </span>
         </div>

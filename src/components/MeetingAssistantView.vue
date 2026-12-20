@@ -2,7 +2,7 @@
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
           AI Meeting Assistant
         </div>
         <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
@@ -13,7 +13,7 @@
       <button
         type="button"
         @click="generateAgenda"
-        class="px-5 py-2.5 rounded-full text-xs font-semibold border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]"
+        class="px-5 py-2.5 rounded-full text-xs font-semibold border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]"
       >
         Generate Meeting Agenda
       </button>
@@ -21,7 +21,7 @@
 
     <div v-if="agendaResult" class="glass-panel rounded-2xl p-5 space-y-2.5">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-mono-code uppercase text-[#D4FF24]">{{ agendaResult.title }}</span>
+        <span class="text-xs font-mono-code uppercase text-[#BFE268]">{{ agendaResult.title }}</span>
         <button type="button" @click="agendaResult = null" class="text-xs text-[#93A0C0]">Close</button>
       </div>
       <pre class="text-xs text-[#DCE7FF] whitespace-pre-wrap font-sans leading-relaxed">{{ agendaResult.markdown }}</pre>
@@ -81,7 +81,7 @@
               <button
                 type="button"
                 @click="sendFollowUpToEmailAgent"
-                class="px-4 py-1.5 rounded-full text-[11px] border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]"
+                class="px-4 py-1.5 rounded-full text-[11px] border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]"
               >
                 Open Follow-Up Email
               </button>
@@ -92,7 +92,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-3.5 rounded-xl bg-[#030407] border border-white/10 space-y-1.5">
-              <div class="text-[10px] font-mono-code uppercase text-[#D4FF24]">Decisions</div>
+              <div class="text-[10px] font-mono-code uppercase text-[#BFE268]">Decisions</div>
               <div v-for="(d, i) in latestSummary.decisions" :key="i" class="text-xs text-white">• {{ d }}</div>
             </div>
             <div class="p-3.5 rounded-xl bg-[#030407] border border-white/10 space-y-1.5">
@@ -104,11 +104,11 @@
           <div class="p-3.5 rounded-xl bg-[#030407] border border-[#1558C9]/35 space-y-1.5">
             <div class="text-[10px] font-mono-code uppercase text-[#93B8FF]">Extracted Action Items</div>
             <div v-for="(a, i) in latestSummary.actionItems" :key="i" class="text-xs text-[#DCE7FF]">
-              • {{ a.title }} <span v-if="a.dueDate" class="text-[#D4FF24]">({{ a.dueDate }})</span>
+              • {{ a.title }} <span v-if="a.dueDate" class="text-[#BFE268]">({{ a.dueDate }})</span>
             </div>
           </div>
 
-          <div v-if="actionStatus" class="text-xs text-[#D4FF24]">{{ actionStatus }}</div>
+          <div v-if="actionStatus" class="text-xs text-[#BFE268]">{{ actionStatus }}</div>
         </template>
       </div>
     </div>

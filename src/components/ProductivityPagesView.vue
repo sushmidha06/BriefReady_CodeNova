@@ -53,7 +53,7 @@
             type="button"
             @click="ws.toggleAutomation(auto.id)"
             class="px-4 py-1.5 rounded-full text-xs font-bold uppercase"
-            :class="auto.enabled ? 'bg-[#D4FF24] text-[#030407]' : 'bg-white/10 text-[#93A0C0]'"
+            :class="auto.enabled ? 'bg-[#BFE268] text-[#030407]' : 'bg-white/10 text-[#93A0C0]'"
           >
             {{ auto.enabled ? 'Enabled' : 'Paused' }}
           </button>
@@ -90,7 +90,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="rounded-2xl bg-[#080C18] border border-white/10 p-5">
           <div class="text-xs text-[#93A0C0]">Total Tasks Completed</div>
-          <div class="text-3xl font-grotesk font-bold text-[#D4FF24] mt-1">
+          <div class="text-3xl font-grotesk font-bold text-[#BFE268] mt-1">
             {{ ws.tasks.filter((t) => t.status === 'Completed').length }} / {{ ws.tasks.length }}
           </div>
         </div>

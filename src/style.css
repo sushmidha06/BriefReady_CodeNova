@@ -7,7 +7,7 @@
     --bg-glass: rgba(10, 14, 26, 0.72);
     --cobalt: #1558C9;
     --cobalt-bright: #3B82F6;
-    --acid-lime: #D4FF24;
+    --acid-lime: #BFE268;
     --text-primary: #F5F7FF;
     --text-muted: #93A0C0;
   }
@@ -22,7 +22,7 @@
   body {
     background:
       radial-gradient(circle at 75% 18%, rgba(21, 88, 201, 0.22) 0%, transparent 45%),
-      radial-gradient(circle at 18% 72%, rgba(212, 255, 36, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 18% 72%, rgba(191, 226, 104, 0.06) 0%, transparent 40%),
       #030407;
     min-height: 100vh;
     overflow-x: hidden;
@@ -53,10 +53,10 @@
 
 .glass-panel-lime {
   background: linear-gradient(145deg, rgba(14, 19, 28, 0.9), rgba(3, 4, 7, 0.96));
-  border: 1px solid rgba(212, 255, 36, 0.35);
+  border: 1px solid rgba(191, 226, 104, 0.35);
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.7),
-    0 0 36px rgba(212, 255, 36, 0.08);
+    0 0 36px rgba(191, 226, 104, 0.08);
   backdrop-filter: blur(18px);
 }
 
@@ -66,19 +66,19 @@
 }
 
 .lime-glow {
-  box-shadow: 0 0 28px rgba(212, 255, 36, 0.35);
+  box-shadow: 0 0 24px rgba(191, 226, 104, 0.22);
 }
 
 .lime-btn {
-  background-color: #D4FF24;
+  background-color: #BFE268;
   color: #030407;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease;
 }
 
 .lime-btn:hover {
-  background-color: #e2ff61;
+  background-color: #CEE985;
   transform: translateY(-2px);
-  box-shadow: 0 10px 32px rgba(212, 255, 36, 0.38);
+  box-shadow: 0 8px 24px rgba(191, 226, 104, 0.22);
 }
 
 .lime-btn:active {
@@ -107,7 +107,7 @@
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #D4FF24;
+  background: #BFE268;
 }
 
 /* Print export styling */

@@ -1,7 +1,7 @@
 <template>
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
     <div>
-      <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+      <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
         AI Document &amp; Knowledge Management Agent
       </div>
       <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
@@ -19,10 +19,10 @@
           type="file"
           accept=".pdf,.docx,.txt,.md,.csv,.json"
           @change="handleFileUpload"
-          class="block w-full text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#D4FF24] file:text-[#030407] file:font-bold file:cursor-pointer"
+          class="block w-full text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#BFE268] file:text-[#030407] file:font-bold file:cursor-pointer"
         />
 
-        <div v-if="uploadStatus" class="text-xs text-[#D4FF24]">{{ uploadStatus }}</div>
+        <div v-if="uploadStatus" class="text-xs text-[#BFE268]">{{ uploadStatus }}</div>
         <div v-if="uploadError" class="text-xs text-[#FF8FA3]">{{ uploadError }}</div>
 
         <div class="space-y-2.5 pt-2">
@@ -54,7 +54,7 @@
 
       <!-- RAG Semantic Search -->
       <div class="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
-        <div class="text-xs font-mono-code uppercase text-[#D4FF24]">
+        <div class="text-xs font-mono-code uppercase text-[#BFE268]">
           Search Across Uploaded Documents, Briefs &amp; Meeting Notes
         </div>
         <form @submit.prevent="runRagSearch" class="flex gap-2">
@@ -62,7 +62,7 @@
             v-model="ragQuery"
             type="text"
             placeholder="Ask a question (e.g., What payment gateway or deadline was agreed?)"
-            class="flex-1 rounded-full bg-[#030407] border border-[#1558C9]/50 px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#D4FF24]"
+            class="flex-1 rounded-full bg-[#030407] border border-[#1558C9]/50 px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#BFE268]"
           />
           <button
             type="submit"
@@ -74,7 +74,7 @@
         </form>
 
         <div v-if="ragResult" class="space-y-3">
-          <div class="p-4 rounded-xl bg-[#030407] border border-[#D4FF24]/40 text-xs text-[#DCE7FF] whitespace-pre-wrap leading-relaxed">
+          <div class="p-4 rounded-xl bg-[#030407] border border-[#BFE268]/40 text-xs text-[#DCE7FF] whitespace-pre-wrap leading-relaxed">
             {{ ragResult.answer }}
           </div>
 
@@ -85,7 +85,7 @@
           >
             <div class="flex items-center justify-between text-[10px] font-mono-code text-[#93B8FF]">
               <span>Source: {{ hit.title }} ({{ hit.sourceType }})</span>
-              <span class="text-[#D4FF24]">Score: {{ hit.score }}</span>
+              <span class="text-[#BFE268]">Score: {{ hit.score }}</span>
             </div>
             <p class="text-xs text-[#DCE7FF]">{{ hit.text }}</p>
           </div>

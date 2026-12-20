@@ -5,7 +5,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-[#0B1120] border border-[#1558C9]/60 flex items-center justify-center">
-            <span class="w-2.5 h-2.5 rounded-sm bg-[#D4FF24] rotate-45 block shadow-[0_0_10px_#D4FF24]"></span>
+            <span class="w-2.5 h-2.5 rounded-sm bg-[#BFE268] rotate-45 block shadow-[0_0_10px_#BFE268]"></span>
           </div>
           <div class="leading-tight">
             <div class="font-grotesk font-bold tracking-[0.14em] text-sm uppercase text-white">
@@ -18,16 +18,16 @@
         </div>
 
         <nav class="hidden md:flex items-center gap-7 text-xs font-mono-code uppercase tracking-[0.16em] text-[#B8C7E8]">
-          <button type="button" @click="$emit('startAnalyse')" class="text-[#D4FF24] transition-colors">
+          <button type="button" @click="$emit('startAnalyse')" class="text-[#BFE268] transition-colors">
             Analyze Request
           </button>
-          <button type="button" @click="$emit('openModule', 'clarification-agent')" class="hover:text-[#D4FF24] transition-colors">
+          <button type="button" @click="$emit('openModule', 'clarification-agent')" class="hover:text-[#BFE268] transition-colors">
             Clarifications
           </button>
-          <button type="button" @click="$emit('openModule', 'scope-change')" class="hover:text-[#D4FF24] transition-colors">
+          <button type="button" @click="$emit('openModule', 'scope-change')" class="hover:text-[#BFE268] transition-colors">
             Scope &amp; Risk
           </button>
-          <button type="button" @click="$emit('openModule', 'integrations')" class="hover:text-[#D4FF24] transition-colors">
+          <button type="button" @click="$emit('openModule', 'integrations')" class="hover:text-[#BFE268] transition-colors">
             Integrations
           </button>
         </nav>
@@ -48,7 +48,7 @@
       class="pointer-events-none absolute -top-32 right-[10%] w-[640px] h-[640px] rounded-full bg-[#1558C9]/20 blur-[140px]"
     ></div>
     <div
-      class="pointer-events-none absolute bottom-0 left-[-10%] w-[460px] h-[460px] rounded-full bg-[#D4FF24]/8 blur-[130px]"
+      class="pointer-events-none absolute bottom-0 left-[-10%] w-[460px] h-[460px] rounded-full bg-[#BFE268]/8 blur-[130px]"
     ></div>
 
     <div class="flex-1 flex items-center">
@@ -57,7 +57,7 @@
           <!-- Editorial Left Column -->
           <div class="lg:col-span-6 relative z-10">
             <div class="flex items-center gap-3 mb-6">
-              <span class="h-[1px] w-8 bg-[#D4FF24]"></span>
+              <span class="h-[1px] w-8 bg-[#BFE268]"></span>
               <span class="text-[10px] font-mono-code uppercase tracking-[0.24em] text-[#93A0C0]">
                 Adaption Tanglish LLM • Evidence Quote Guard
               </span>
@@ -66,7 +66,7 @@
             <!-- Editorial Serif Italic + Clean Sans Display Typography -->
             <h1 class="leading-[0.95] tracking-tight">
               <span
-                class="font-serif-display italic font-semibold text-6xl sm:text-7xl xl:text-[5.5rem] text-[#D4FF24] block drop-shadow-[0_0_28px_rgba(212,255,36,0.22)]"
+                class="font-serif-display italic font-semibold text-6xl sm:text-7xl xl:text-[5.5rem] text-[#BFE268] block drop-shadow-[0_0_28px_rgba(191, 226, 104,0.22)]"
               >
                 Clarify
               </span>
@@ -98,7 +98,7 @@
                 @click="$emit('tryDemo')"
                 class="inline-flex items-center gap-3 px-5 py-3.5 rounded-full border border-white/15 bg-white/[0.03] hover:border-[#1558C9] hover:bg-[#1558C9]/15 text-xs uppercase tracking-[0.18em] text-[#DCE7FF] transition-all"
               >
-                <span class="w-6 h-6 rounded-full border border-[#D4FF24]/60 flex items-center justify-center text-[#D4FF24]">
+                <span class="w-6 h-6 rounded-full border border-[#BFE268]/60 flex items-center justify-center text-[#BFE268]">
                   <Play class="w-3 h-3 fill-current" />
                 </span>
                 Run Live PDF Demo
@@ -114,7 +114,7 @@
                 </div>
               </div>
               <div class="border-l border-white/10 pl-4">
-                <div class="font-grotesk text-2xl font-bold text-[#D4FF24]">3-State</div>
+                <div class="font-grotesk text-2xl font-bold text-[#BFE268]">3-State</div>
                 <div class="text-[10px] uppercase tracking-[0.16em] text-[#93A0C0] mt-1">
                   Evidence Labels
                 </div>

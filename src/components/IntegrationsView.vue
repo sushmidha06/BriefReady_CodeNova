@@ -14,11 +14,11 @@
           v-model="search"
           type="text"
           placeholder="Search 17 integrations..."
-          class="rounded-full bg-[#080C18] border border-white/15 px-4 py-2 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+          class="rounded-full bg-[#080C18] border border-white/15 px-4 py-2 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
         />
         <select
           v-model="categoryFilter"
-          class="rounded-full bg-[#080C18] border border-white/15 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4FF24]"
+          class="rounded-full bg-[#080C18] border border-white/15 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#BFE268]"
         >
           <option value="All">All Categories</option>
           <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
@@ -36,7 +36,7 @@
         v-for="app in filteredApps"
         :key="app.id"
         class="rounded-2xl bg-[#080C18] border p-5 flex flex-col justify-between gap-4"
-        :class="app.connected ? 'border-[#D4FF24]/50' : 'border-white/10'"
+        :class="app.connected ? 'border-[#BFE268]/50' : 'border-white/10'"
       >
         <div class="space-y-3">
           <div class="flex items-start justify-between gap-3">
@@ -47,14 +47,14 @@
                   {{ app.category }}
                 </span>
               </div>
-              <div v-if="app.accountLabel" class="text-xs text-[#D4FF24] mt-0.5">
+              <div v-if="app.accountLabel" class="text-xs text-[#BFE268] mt-0.5">
                 Account: {{ app.accountLabel }}
               </div>
             </div>
 
             <span
               class="px-2.5 py-1 rounded-full text-[10px] font-mono-code uppercase shrink-0"
-              :class="app.connected ? 'bg-[#D4FF24]/15 text-[#D4FF24]' : 'bg-white/10 text-[#93A0C0]'"
+              :class="app.connected ? 'bg-[#BFE268]/15 text-[#BFE268]' : 'bg-white/10 text-[#93A0C0]'"
             >
               {{ app.connected ? 'Connected' : 'Not Connected' }}
             </span>
@@ -120,8 +120,8 @@
     </div>
 
     <!-- Synced Data Preview -->
-    <div v-if="syncPreview.length" class="rounded-2xl bg-[#080C18] border border-[#D4FF24]/40 p-5 space-y-3">
-      <div class="text-xs font-mono-code uppercase text-[#D4FF24]">Synced Items from {{ syncAppId }}</div>
+    <div v-if="syncPreview.length" class="rounded-2xl bg-[#080C18] border border-[#BFE268]/40 p-5 space-y-3">
+      <div class="text-xs font-mono-code uppercase text-[#BFE268]">Synced Items from {{ syncAppId }}</div>
       <pre class="max-h-56 overflow-y-auto text-xs font-mono-code text-[#DCE7FF] bg-[#030407] p-3.5 rounded-xl border border-white/10">{{ JSON.stringify(syncPreview, null, 2) }}</pre>
     </div>
   </section>

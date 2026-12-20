@@ -35,7 +35,7 @@
 
         <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-[#93A0C0]">
           <span>{{ clientProjectCount(c.name) }} project(s)</span>
-          <button type="button" @click="ws.setModule('clarify')" class="text-[#D4FF24] hover:underline">New Brief →</button>
+          <button type="button" @click="ws.setModule('clarify')" class="text-[#BFE268] hover:underline">New Brief →</button>
         </div>
       </div>
     </div>

@@ -5,10 +5,10 @@
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-[#0B1120] border border-[#1558C9]/60 flex items-center justify-center">
-            <span class="w-3 h-3 rounded-sm bg-[#D4FF24] rotate-45 block shadow-[0_0_12px_#D4FF24]"></span>
+            <span class="w-3 h-3 rounded-sm bg-[#BFE268] rotate-45 block shadow-[0_0_12px_#BFE268]"></span>
           </div>
           <div>
-            <div class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+            <div class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
               Client Quick Clarification • No Sign-Up Required
             </div>
             <h1 class="text-xl font-grotesk font-bold text-white">{{ payload.title }}</h1>
@@ -19,7 +19,7 @@
           v-if="canReturnToBuilder"
           type="button"
           @click="$emit('exitClientMode')"
-          class="px-4 py-2 rounded-full text-xs border border-white/15 text-[#DCE7FF] hover:border-[#D4FF24]"
+          class="px-4 py-2 rounded-full text-xs border border-white/15 text-[#DCE7FF] hover:border-[#BFE268]"
         >
           Back to Builder View
         </button>
@@ -27,14 +27,14 @@
 
       <!-- Confirmed Summary -->
       <div class="glass-panel rounded-2xl p-5 space-y-3">
-        <div class="text-xs font-mono-code uppercase tracking-wider text-[#D4FF24]">
+        <div class="text-xs font-mono-code uppercase tracking-wider text-[#BFE268]">
           What We Understood From Your Message
         </div>
         <div class="flex flex-wrap gap-2">
           <span
             v-for="(c, idx) in payload.confirmed"
             :key="idx"
-            class="px-3 py-1.5 rounded-full text-xs bg-[#D4FF24]/15 border border-[#D4FF24]/40 text-[#ECFF9B]"
+            class="px-3 py-1.5 rounded-full text-xs bg-[#BFE268]/15 border border-[#BFE268]/40 text-[#DFEEB3]"
           >
             ✓ {{ c.point }} ("{{ c.quote }}")
           </span>
@@ -51,13 +51,13 @@
           v-for="(q, idx) in localQuestions"
           :key="q.id || idx"
           class="glass-panel rounded-2xl p-5 space-y-3"
-          :class="q.answer ? 'border-[#D4FF24]/50' : ''"
+          :class="q.answer ? 'border-[#BFE268]/50' : ''"
         >
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-mono-code uppercase text-[#93B8FF]">
               Question {{ idx + 1 }} • {{ q.impactArea }}
             </span>
-            <span v-if="q.answer" class="text-[10px] font-mono-code text-[#D4FF24]">✓ Answered</span>
+            <span v-if="q.answer" class="text-[10px] font-mono-code text-[#BFE268]">✓ Answered</span>
           </div>
 
           <div class="text-base font-medium text-white">{{ q.question }}</div>
@@ -71,8 +71,8 @@
               class="px-3.5 py-1.5 rounded-full text-xs border transition-colors"
               :class="
                 q.answer === opt
-                  ? 'border-[#D4FF24] bg-[#D4FF24] text-[#030407] font-bold'
-                  : 'border-[#1558C9]/50 bg-[#080B14] text-[#DCE7FF] hover:border-[#D4FF24]'
+                  ? 'border-[#BFE268] bg-[#BFE268] text-[#030407] font-bold'
+                  : 'border-[#1558C9]/50 bg-[#080B14] text-[#DCE7FF] hover:border-[#BFE268]'
               "
             >
               {{ opt }}
@@ -83,7 +83,7 @@
             v-model="q.answer"
             type="text"
             placeholder="Type your answer..."
-            class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+            class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
           />
         </div>
       </div>
@@ -109,7 +109,7 @@
               v-if="canReturnToBuilder"
               type="button"
               @click="$emit('applyAnswers', localQuestions)"
-              class="px-5 py-2.5 rounded-full text-xs font-semibold border border-[#D4FF24] text-[#D4FF24] hover:bg-[#D4FF24]/15"
+              class="px-5 py-2.5 rounded-full text-xs font-semibold border border-[#BFE268] text-[#BFE268] hover:bg-[#BFE268]/15"
             >
               Apply to BriefReady
             </button>

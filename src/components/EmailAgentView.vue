@@ -3,7 +3,7 @@
     <!-- Header & OAuth Connections -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
           AI Email Management Agent
         </div>
         <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
@@ -18,8 +18,8 @@
           class="px-4 py-2 rounded-full text-xs font-medium border transition-colors"
           :class="
             ws.oauthStatus.connected.google
-              ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
-              : 'border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]'
+              ? 'border-[#BFE268] bg-[#BFE268]/15 text-[#BFE268]'
+              : 'border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]'
           "
         >
           {{ ws.oauthStatus.connected.google ? 'Gmail Connected ✓' : 'Connect Gmail OAuth' }}
@@ -31,8 +31,8 @@
           class="px-4 py-2 rounded-full text-xs font-medium border transition-colors"
           :class="
             ws.oauthStatus.connected.microsoft
-              ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
-              : 'border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]'
+              ? 'border-[#BFE268] bg-[#BFE268]/15 text-[#BFE268]'
+              : 'border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]'
           "
         >
           {{ ws.oauthStatus.connected.microsoft ? 'Outlook Connected ✓' : 'Connect Outlook OAuth' }}
@@ -64,7 +64,7 @@
     <!-- Direct Token / Manual Email Ingest Drawer -->
     <div v-if="showTokenModal" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <form @submit.prevent="connectDirectToken" class="glass-panel rounded-2xl p-5 space-y-3">
-        <div class="text-xs font-mono-code uppercase text-[#D4FF24]">Direct API Access Token Connect</div>
+        <div class="text-xs font-mono-code uppercase text-[#BFE268]">Direct API Access Token Connect</div>
         <div class="flex gap-2">
           <select v-model="tokenForm.provider" class="rounded-xl bg-[#030407] border border-white/15 px-3 py-2 text-xs text-white">
             <option value="google">Gmail API Token</option>
@@ -100,7 +100,7 @@
           type="button"
           @click="folderFilter = f"
           class="px-3.5 py-1.5 rounded-full text-xs uppercase font-mono-code border"
-          :class="folderFilter === f ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]' : 'border-white/15 text-[#93A0C0]'"
+          :class="folderFilter === f ? 'border-[#BFE268] bg-[#BFE268]/15 text-[#BFE268]' : 'border-white/15 text-[#93A0C0]'"
         >
           {{ f }}
         </button>
@@ -111,7 +111,7 @@
           v-model="nlQuery"
           type="text"
           placeholder="Natural language search (e.g., urgent payment friday)..."
-          class="flex-1 rounded-full bg-[#030407] border border-[#1558C9]/45 px-4 py-2 text-xs text-white focus:outline-none focus:border-[#D4FF24]"
+          class="flex-1 rounded-full bg-[#030407] border border-[#1558C9]/45 px-4 py-2 text-xs text-white focus:outline-none focus:border-[#BFE268]"
         />
         <button type="submit" class="px-4 py-2 rounded-full text-xs font-semibold bg-[#1558C9] text-white">
           Search
@@ -127,7 +127,7 @@
           :key="em.id"
           @click="selectEmail(em)"
           class="p-4 rounded-2xl glass-panel cursor-pointer transition-all space-y-2"
-          :class="selectedEmail?.id === em.id ? 'border-[#D4FF24]' : 'hover:border-[#1558C9]'"
+          :class="selectedEmail?.id === em.id ? 'border-[#BFE268]' : 'hover:border-[#1558C9]'"
         >
           <div class="flex items-center justify-between gap-2 text-[11px]">
             <span class="font-semibold text-white truncate">{{ em.from }}</span>
@@ -171,8 +171,8 @@
               <div class="text-[10px] font-mono-code uppercase text-[#93B8FF]">Conversation Summary</div>
               <p class="text-xs text-white">{{ emailIntel.summary }}</p>
               <div v-if="emailIntel.unansweredQuestions?.length" class="pt-2">
-                <div class="text-[10px] font-mono-code uppercase text-[#D4FF24]">Unanswered Questions</div>
-                <ul class="text-xs text-[#ECFF9B] list-disc pl-4 mt-1">
+                <div class="text-[10px] font-mono-code uppercase text-[#BFE268]">Unanswered Questions</div>
+                <ul class="text-xs text-[#DFEEB3] list-disc pl-4 mt-1">
                   <li v-for="(q, i) in emailIntel.unansweredQuestions" :key="i">{{ q }}</li>
                 </ul>
               </div>
@@ -188,15 +188,15 @@
             </div>
 
             <!-- Suggested Tasks -> Convert -->
-            <div v-if="emailIntel.suggestedTasks?.length" class="p-4 rounded-xl bg-[#030407] border border-[#D4FF24]/35 space-y-2.5">
+            <div v-if="emailIntel.suggestedTasks?.length" class="p-4 rounded-xl bg-[#030407] border border-[#BFE268]/35 space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-mono-code uppercase text-[#D4FF24]">
+                <span class="text-[10px] font-mono-code uppercase text-[#BFE268]">
                   Suggested Tasks ({{ emailIntel.suggestedTasks.length }})
                 </span>
                 <button
                   type="button"
                   @click="createTasksFromEmail"
-                  class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#D4FF24] text-[#030407]"
+                  class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#BFE268] text-[#030407]"
                 >
                   Add Tasks to Project
                 </button>
@@ -209,7 +209,7 @@
             <!-- Edit & Approve Reply Before Sending -->
             <div class="p-4 rounded-xl bg-[#030407] border border-white/15 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-mono-code uppercase text-[#D4FF24]">
+                <span class="text-[10px] font-mono-code uppercase text-[#BFE268]">
                   Draft Client Reply (Edit &amp; Approve Before Sending)
                 </span>
                 <span class="text-[10px] text-[#93A0C0]">{{ emailIntel.followUpReminder }}</span>
@@ -217,10 +217,10 @@
               <textarea
                 v-model="draftReplyText"
                 rows="6"
-                class="w-full rounded-xl bg-[#080B14] border border-[#1558C9]/45 p-3 text-xs text-white focus:outline-none focus:border-[#D4FF24]"
+                class="w-full rounded-xl bg-[#080B14] border border-[#1558C9]/45 p-3 text-xs text-white focus:outline-none focus:border-[#BFE268]"
               ></textarea>
               <div class="flex items-center justify-between gap-3">
-                <span v-if="sendResult" class="text-xs text-[#D4FF24]">{{ sendResult }}</span>
+                <span v-if="sendResult" class="text-xs text-[#BFE268]">{{ sendResult }}</span>
                 <button
                   type="button"
                   @click="approveAndSendReply"

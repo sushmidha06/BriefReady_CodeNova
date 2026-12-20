@@ -8,8 +8,8 @@
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div class="space-y-2 max-w-3xl">
           <div class="flex items-center gap-2.5">
-            <span class="h-[1px] w-7 bg-[#D4FF24]"></span>
-            <span class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+            <span class="h-[1px] w-7 bg-[#BFE268]"></span>
+            <span class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
               BriefReady Architecture • Adaption (Tanglish Model)
             </span>
           </div>
@@ -17,7 +17,7 @@
             Adaption LoRA Pipeline + Evidence-Guarded Live Flow
           </h2>
           <p class="text-xs sm:text-sm text-[#93A0C0]">
-            Offline training lane via <strong class="text-white">Adaption (Adaptive Data → Together AI LoRA)</strong> feeds the live request flow through <code class="text-[#D4FF24]">shared/llm.js</code> with Anthropic/OpenAI fallback, Zod validation, and verbatim Quote Guard.
+            Offline training lane via <strong class="text-white">Adaption (Adaptive Data → Together AI LoRA)</strong> feeds the live request flow through <code class="text-[#BFE268]">shared/llm.js</code> with Anthropic/OpenAI fallback, Zod validation, and verbatim Quote Guard.
           </p>
         </div>
 
@@ -26,7 +26,7 @@
             class="px-3.5 py-1.5 rounded-full text-[11px] font-mono-code border"
             :class="
               health.adaptionConfigured
-                ? 'bg-[#D4FF24]/15 border-[#D4FF24]/60 text-[#D4FF24]'
+                ? 'bg-[#BFE268]/15 border-[#BFE268]/60 text-[#BFE268]'
                 : 'bg-[#1558C9]/15 border-[#1558C9]/50 text-[#93B8FF]'
             "
           >
@@ -49,9 +49,9 @@
       </div>
 
       <!-- LANE 1: OFFLINE TANGLISH MODEL TRAINING (ADAPTION) -->
-      <div class="rounded-3xl bg-[#070C14] border border-[#D4FF24]/35 p-5 sm:p-6 space-y-4">
+      <div class="rounded-3xl bg-[#070C14] border border-[#BFE268]/35 p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
+          <span class="text-[11px] font-mono-code uppercase tracking-[0.2em] text-[#BFE268]">
             Offline: Tanglish Model Training (Adaption, credits)
           </span>
           <span class="text-[11px] font-mono-code text-[#7D8FB8]">
@@ -66,7 +66,7 @@
             class="p-4 rounded-2xl border space-y-1.5"
             :class="
               stage.highlight
-                ? 'bg-[#D4FF24]/10 border-[#D4FF24]/60'
+                ? 'bg-[#BFE268]/10 border-[#BFE268]/60'
                 : 'bg-[#030407] border-white/15'
             "
           >
@@ -99,13 +99,13 @@
             class="p-4 rounded-2xl border space-y-1.5"
             :class="
               node.accent === 'lime'
-                ? 'bg-[#D4FF24]/12 border-[#D4FF24]'
+                ? 'bg-[#BFE268]/12 border-[#BFE268]'
                 : 'bg-[#030407] border-[#1558C9]/40'
             "
           >
             <div
               class="text-xs font-grotesk font-bold"
-              :class="node.accent === 'lime' ? 'text-[#D4FF24]' : 'text-white'"
+              :class="node.accent === 'lime' ? 'text-[#BFE268]' : 'text-white'"
             >
               {{ node.title }}
             </div>

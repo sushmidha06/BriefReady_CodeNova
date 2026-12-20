@@ -7,7 +7,7 @@
     <div class="glass-panel-lime w-full max-w-3xl rounded-3xl p-6 sm:p-7 space-y-5 relative">
       <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
         <div>
-          <span class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+          <span class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
             Export to Tools &amp; Share Without Account
           </span>
           <h3 class="text-xl font-grotesk font-bold text-white mt-0.5">
@@ -33,7 +33,7 @@
           class="px-3.5 py-1.5 rounded-full text-xs font-mono-code uppercase border transition-colors"
           :class="
             previewMode === mode.id
-              ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
+              ? 'border-[#BFE268] bg-[#BFE268]/15 text-[#BFE268]'
               : 'border-white/15 text-[#93A0C0] hover:text-white'
           "
         >
@@ -64,7 +64,7 @@
           <button
             type="button"
             @click="openClientPreview"
-            class="px-3.5 py-1.5 rounded-full text-xs border border-[#D4FF24]/50 text-[#D4FF24] hover:bg-[#D4FF24]/15"
+            class="px-3.5 py-1.5 rounded-full text-xs border border-[#BFE268]/50 text-[#BFE268] hover:bg-[#BFE268]/15"
           >
             Preview Client View
           </button>
@@ -86,7 +86,7 @@
           <button
             type="button"
             @click="downloadFile('md')"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-[#DCE7FF] hover:border-[#D4FF24]"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-[#DCE7FF] hover:border-[#BFE268]"
           >
             <Download class="w-3.5 h-3.5" />
             Download .md
@@ -95,7 +95,7 @@
           <button
             type="button"
             @click="downloadFile('json')"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium border border-white/15 text-[#DCE7FF] hover:border-[#D4FF24]"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium border border-white/15 text-[#DCE7FF] hover:border-[#BFE268]"
           >
             <FileJson class="w-3.5 h-3.5" />
             Download .json

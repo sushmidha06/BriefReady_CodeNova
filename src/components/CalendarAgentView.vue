@@ -2,7 +2,7 @@
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
           AI Calendar &amp; Scheduling Agent
         </div>
         <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
@@ -14,7 +14,7 @@
         <button
           type="button"
           @click="syncCalendars"
-          class="px-4 py-2 rounded-full text-xs border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]"
+          class="px-4 py-2 rounded-full text-xs border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]"
         >
           Sync Connected Calendars
         </button>
@@ -44,7 +44,7 @@
       <!-- Left: Create Event + Suggested Slots -->
       <div class="lg:col-span-5 space-y-6">
         <form @submit.prevent="stageNewEvent" class="glass-panel rounded-2xl p-5 space-y-3">
-          <div class="text-xs font-mono-code uppercase text-[#D4FF24]">Propose Meeting / Event</div>
+          <div class="text-xs font-mono-code uppercase text-[#BFE268]">Propose Meeting / Event</div>
           <input
             v-model="eventForm.title"
             type="text"
@@ -84,7 +84,7 @@
               :key="slot.start"
               type="button"
               @click="pickSlot(slot)"
-              class="px-3 py-1.5 rounded-full text-[11px] bg-[#030407] border border-[#1558C9]/50 text-[#DCE7FF] hover:border-[#D4FF24]"
+              class="px-3 py-1.5 rounded-full text-[11px] bg-[#030407] border border-[#1558C9]/50 text-[#DCE7FF] hover:border-[#BFE268]"
             >
               {{ slot.label }}
             </button>
@@ -93,7 +93,7 @@
 
         <!-- Upcoming Reminders -->
         <div v-if="reminders.length" class="glass-panel rounded-2xl p-5 space-y-2.5">
-          <div class="text-xs font-mono-code uppercase text-[#D4FF24]">Deadline Reminders</div>
+          <div class="text-xs font-mono-code uppercase text-[#BFE268]">Deadline Reminders</div>
           <div v-for="(r, i) in reminders" :key="i" class="text-xs text-[#DCE7FF]">
             • <strong>[{{ r.kind }}]</strong> {{ r.title }} ({{ r.dueAt.slice(0, 10) }})
           </div>
@@ -104,7 +104,7 @@
       <div class="lg:col-span-7 space-y-6">
         <!-- Pending Confirmation Proposals -->
         <div v-if="ws.stagedCalendarProposals.length" class="glass-panel-lime rounded-2xl p-5 space-y-3">
-          <div class="text-xs font-mono-code uppercase text-[#D4FF24]">
+          <div class="text-xs font-mono-code uppercase text-[#BFE268]">
             Confirm Before Creating ({{ ws.stagedCalendarProposals.length }})
           </div>
           <div
@@ -120,7 +120,7 @@
               <button
                 type="button"
                 @click="confirmEvent(prop)"
-                class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#D4FF24] text-[#030407]"
+                class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#BFE268] text-[#030407]"
               >
                 Confirm &amp; Create
               </button>
@@ -158,7 +158,7 @@
                 :href="ev.prefillUrl"
                 target="_blank"
                 rel="noopener"
-                class="text-[11px] text-[#D4FF24] hover:underline"
+                class="text-[11px] text-[#BFE268] hover:underline"
               >
                 Google Cal ↗
               </a>

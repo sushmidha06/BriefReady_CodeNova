@@ -13,7 +13,7 @@
       <select
         aria-label="Load sample client request"
         @change="(e) => { const p = presets.find((x) => x.id === e.target.value); if (p) selectPreset(p); }"
-        class="rounded-full bg-[#080C18] border border-white/15 px-3.5 py-2 text-xs text-[#DCE7FF] hover:border-[#D4FF24] focus:outline-none"
+        class="rounded-full bg-[#080C18] border border-white/15 px-3.5 py-2 text-xs text-[#DCE7FF] hover:border-[#BFE268] focus:outline-none"
       >
         <option value="">Load sample request...</option>
         <option v-for="preset in presets" :key="preset.id" :value="preset.id">
@@ -33,7 +33,7 @@
           class="px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 border transition-colors"
           :class="
             activeInputMode === mode.id
-              ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24] font-bold'
+              ? 'bg-[#BFE268] text-[#030407] border-[#BFE268] font-bold'
               : 'bg-[#030407] text-[#B8C7E8] border-white/10 hover:border-[#1558C9]'
           "
         >
@@ -59,7 +59,7 @@
             type="checkbox"
             :checked="store.autoSaveEnabled"
             @change="store.toggleAutoSave()"
-            class="accent-[#D4FF24]"
+            class="accent-[#BFE268]"
           />
           <span>Auto-Save</span>
         </label>
@@ -67,7 +67,7 @@
         <button
           type="button"
           @click="saveDraft"
-          class="px-3 py-1.5 rounded-xl text-xs border border-white/15 text-[#CFE0FF] hover:border-[#D4FF24]"
+          class="px-3 py-1.5 rounded-xl text-xs border border-white/15 text-[#CFE0FF] hover:border-[#BFE268]"
         >
           Save Draft
         </button>
@@ -89,7 +89,7 @@
         <div class="text-xs font-semibold text-white truncate">{{ d.title }}</div>
         <div class="text-[11px] text-[#93A0C0] line-clamp-2">{{ d.requestText }}</div>
         <div class="flex justify-between text-xs pt-1">
-          <button type="button" @click="store.loadLocalDraft(d); showDrafts = false" class="text-[#D4FF24]">Restore</button>
+          <button type="button" @click="store.loadLocalDraft(d); showDrafts = false" class="text-[#BFE268]">Restore</button>
           <button type="button" @click="store.deleteLocalDraft(d.id)" class="text-[#FF8FA3]">Delete</button>
         </div>
       </div>
@@ -102,9 +102,9 @@
       @dragleave="dragging = false"
       @drop.prevent="handleImageDrop"
       class="rounded-2xl border-2 border-dashed p-6 text-center space-y-4 transition-colors"
-      :class="dragging ? 'border-[#D4FF24] bg-[#D4FF24]/10' : 'border-[#1558C9]/50 bg-[#080C18]'"
+      :class="dragging ? 'border-[#BFE268] bg-[#BFE268]/10' : 'border-[#1558C9]/50 bg-[#080C18]'"
     >
-      <ImagePlus class="w-8 h-8 text-[#D4FF24] mx-auto" />
+      <ImagePlus class="w-8 h-8 text-[#BFE268] mx-auto" />
       <div>
         <div class="text-sm font-semibold text-white">Drop WhatsApp, Email, Discord, or Slack Screenshots</div>
         <p class="text-xs text-[#93A0C0] mt-1">
@@ -116,7 +116,7 @@
         multiple
         accept=".png,.jpg,.jpeg,.webp,image/*"
         @change="handleImageSelect"
-        class="mx-auto block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#D4FF24] file:text-[#030407] file:font-bold file:cursor-pointer"
+        class="mx-auto block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#BFE268] file:text-[#030407] file:font-bold file:cursor-pointer"
       />
 
       <!-- Image Previews -->
@@ -124,14 +124,14 @@
         <div v-for="(img, idx) in uploadedImages" :key="idx" class="p-2 rounded-xl bg-[#030407] border border-white/10 space-y-1">
           <img :src="img.previewUrl" :alt="img.name" class="w-full h-24 object-cover rounded-lg" />
           <div class="text-[10px] text-white truncate">{{ img.name }}</div>
-          <div class="text-[10px]" :class="img.status === 'Done' ? 'text-[#D4FF24]' : 'text-[#93B8FF]'">{{ img.status }}</div>
+          <div class="text-[10px]" :class="img.status === 'Done' ? 'text-[#BFE268]' : 'text-[#93B8FF]'">{{ img.status }}</div>
         </div>
       </div>
     </div>
 
     <div v-if="activeInputMode === 'document'" class="rounded-2xl border border-[#1558C9]/45 bg-[#080C18] p-6 space-y-3">
       <div class="flex items-center gap-3">
-        <FileUp class="w-6 h-6 text-[#D4FF24]" />
+        <FileUp class="w-6 h-6 text-[#BFE268]" />
         <div>
           <div class="text-sm font-semibold text-white">Upload PDF, Scanned PDF, DOCX, TXT, MD, or EML Email Export</div>
           <p class="text-xs text-[#93A0C0]">Max 4.5 MB. Scanned PDFs automatically fall back to OCR text extraction.</p>
@@ -141,13 +141,13 @@
         type="file"
         accept=".pdf,.docx,.txt,.md,.csv,.json,.eml"
         @change="handleDocUpload"
-        class="block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#D4FF24] file:text-[#030407] file:font-bold file:cursor-pointer"
+        class="block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#BFE268] file:text-[#030407] file:font-bold file:cursor-pointer"
       />
     </div>
 
     <div v-if="activeInputMode === 'audio'" class="rounded-2xl border border-[#1558C9]/45 bg-[#080C18] p-6 space-y-3">
       <div class="flex items-center gap-3">
-        <Mic class="w-6 h-6 text-[#D4FF24]" />
+        <Mic class="w-6 h-6 text-[#BFE268]" />
         <div>
           <div class="text-sm font-semibold text-white">Upload Voice Message or Audio Recording</div>
           <p class="text-xs text-[#93A0C0]">Supports MP3, WAV, WEBM, M4A, OGG (max 4.5 MB). Requires server speech-to-text API key; review transcript before analyzing.</p>
@@ -157,7 +157,7 @@
         type="file"
         accept=".mp3,.wav,.webm,.m4a,.ogg,audio/*"
         @change="handleAudioUpload"
-        class="block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#D4FF24] file:text-[#030407] file:font-bold file:cursor-pointer"
+        class="block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#BFE268] file:text-[#030407] file:font-bold file:cursor-pointer"
       />
     </div>
 
@@ -187,7 +187,7 @@
               type="text"
               maxlength="120"
               placeholder="e.g., Acme Corp — Web Redesign"
-              class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+              class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
             />
           </div>
 
@@ -205,12 +205,12 @@
               v-model="store.requestText"
               rows="6"
               placeholder="Paste the client message here, or extract text from screenshots, PDF/DOCX, or voice recordings above..."
-              class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-3 text-sm text-white leading-relaxed placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24] resize-y"
+              class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-3 text-sm text-white leading-relaxed placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268] resize-y"
             ></textarea>
           </div>
 
           <div class="flex items-center gap-2 text-[11px] text-[#93A0C0]">
-            <ShieldCheck class="w-4 h-4 text-[#D4FF24] shrink-0" />
+            <ShieldCheck class="w-4 h-4 text-[#BFE268] shrink-0" />
             <span>Zero server storage • Evidence Quote Guard verifies every quote verbatim</span>
           </div>
 
@@ -218,7 +218,7 @@
             {{ store.errorMessage }}
           </div>
 
-          <div v-if="draftSavedToast" class="text-xs text-[#D4FF24]">{{ draftSavedToast }}</div>
+          <div v-if="draftSavedToast" class="text-xs text-[#BFE268]">{{ draftSavedToast }}</div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <button

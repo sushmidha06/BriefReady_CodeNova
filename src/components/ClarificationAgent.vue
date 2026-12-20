@@ -14,7 +14,7 @@
           type="button"
           @click="subView = 'comms'"
           class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors"
-          :class="subView === 'comms' ? 'bg-[#D4FF24] text-[#030407] font-bold' : 'text-[#B8C7E8] hover:text-white'"
+          :class="subView === 'comms' ? 'bg-[#BFE268] text-[#030407] font-bold' : 'text-[#B8C7E8] hover:text-white'"
         >
           Client Message &amp; Reply Hub
         </button>
@@ -22,7 +22,7 @@
           type="button"
           @click="subView = 'guided'"
           class="px-4 py-1.5 rounded-full text-xs font-medium transition-colors"
-          :class="subView === 'guided' ? 'bg-[#D4FF24] text-[#030407] font-bold' : 'text-[#B8C7E8] hover:text-white'"
+          :class="subView === 'guided' ? 'bg-[#BFE268] text-[#030407] font-bold' : 'text-[#B8C7E8] hover:text-white'"
         >
           Question Matrix ({{ store.pendingQuestions.length }} Open)
         </button>
@@ -38,19 +38,19 @@
         <div class="p-6 space-y-5">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+              <span class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
                 Interactive Agent • Guided Mode
               </span>
               <h3 class="text-lg font-grotesk font-semibold text-white mt-0.5">
                 Next High-Impact Question
               </h3>
             </div>
-            <Bot class="w-5 h-5 text-[#D4FF24]" />
+            <Bot class="w-5 h-5 text-[#BFE268]" />
           </div>
 
           <div
             v-if="currentQuestion"
-            class="p-5 rounded-2xl bg-[#030407] border border-[#D4FF24]/35 space-y-4"
+            class="p-5 rounded-2xl bg-[#030407] border border-[#BFE268]/35 space-y-4"
           >
             <div class="flex items-center justify-between gap-2">
               <span
@@ -75,7 +75,7 @@
                 :key="opt"
                 type="button"
                 @click="agentAnswer = opt; submitAgentAnswer()"
-                class="px-3 py-1 rounded-full text-[11px] border border-[#1558C9]/50 bg-[#080B14] text-[#DCE7FF] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+                class="px-3 py-1 rounded-full text-[11px] border border-[#1558C9]/50 bg-[#080B14] text-[#DCE7FF] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
               >
                 {{ opt }}
               </button>
@@ -87,7 +87,7 @@
                 type="text"
                 @keyup.enter="submitAgentAnswer"
                 placeholder="Type client response or agreed decision..."
-                class="w-full rounded-xl bg-[#080B14] border border-[#1558C9]/50 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+                class="w-full rounded-xl bg-[#080B14] border border-[#1558C9]/50 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
               />
               <div class="flex items-center justify-between gap-2">
                 <button
@@ -111,9 +111,9 @@
 
           <div
             v-else
-            class="p-6 rounded-2xl bg-[#030407] border border-[#D4FF24]/45 text-center space-y-2"
+            class="p-6 rounded-2xl bg-[#030407] border border-[#BFE268]/45 text-center space-y-2"
           >
-            <CheckCircle2 class="w-8 h-8 text-[#D4FF24] mx-auto" />
+            <CheckCircle2 class="w-8 h-8 text-[#BFE268] mx-auto" />
             <div class="text-base font-grotesk font-semibold text-white">
               All Clarification Questions Resolved
             </div>
@@ -136,7 +136,7 @@
             All Clarification Questions ({{ store.analysis.questions.length }})
           </h3>
         </div>
-        <span class="text-xs font-mono-code text-[#D4FF24]">
+        <span class="text-xs font-mono-code text-[#BFE268]">
           {{ store.answeredQuestions.length }}/{{ store.analysis.questions.length }} Answered
         </span>
       </div>
@@ -146,7 +146,7 @@
           v-for="(q, idx) in store.analysis.questions"
           :key="q.id"
           class="p-4 rounded-xl bg-[#030407] border transition-all space-y-2.5"
-          :class="q.answered ? 'border-[#D4FF24]/45' : 'border-white/10'"
+          :class="q.answered ? 'border-[#BFE268]/45' : 'border-white/10'"
         >
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -160,7 +160,7 @@
             </div>
             <span
               class="text-[10px] font-mono-code uppercase"
-              :class="q.answered ? 'text-[#D4FF24]' : 'text-[#93A0C0]'"
+              :class="q.answered ? 'text-[#BFE268]' : 'text-[#93A0C0]'"
             >
               {{ q.answered ? 'Resolved' : 'Open' }}
             </span>
@@ -174,7 +174,7 @@
               :value="q.answer"
               @change="(e) => store.answerQuestion(q.id, e.target.value)"
               placeholder="Enter answer to auto-update brief & readiness..."
-              class="flex-1 rounded-lg bg-[#080B14] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+              class="flex-1 rounded-lg bg-[#080B14] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
             />
           </div>
         </div>

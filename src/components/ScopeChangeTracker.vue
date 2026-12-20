@@ -19,7 +19,7 @@
           v-model="store.updatedClientText"
           rows="6"
           placeholder="Paste the updated client reply here..."
-          class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/45 px-4 py-3 text-sm text-white leading-relaxed focus:outline-none focus:border-[#D4FF24]"
+          class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/45 px-4 py-3 text-sm text-white leading-relaxed focus:outline-none focus:border-[#BFE268]"
         ></textarea>
       </div>
 
@@ -49,7 +49,7 @@
         </div>
         <span
           v-if="store.scopeChangeResult"
-          class="text-xs font-mono-code text-[#D4FF24]"
+          class="text-xs font-mono-code text-[#BFE268]"
         >
           {{ store.scopeChangeResult.quoteGuard.verifiedCount }} Quotes Verified
         </span>
@@ -82,7 +82,7 @@
               :key="idx"
               :class="
                 part.added
-                  ? 'bg-[#D4FF24]/20 text-[#D4FF24] px-0.5 rounded'
+                  ? 'bg-[#BFE268]/20 text-[#BFE268] px-0.5 rounded'
                   : part.removed
                     ? 'bg-[#FF4D6D]/20 text-[#FF8FA3] line-through px-0.5 rounded'
                     : 'text-[#B8C7E8]'
@@ -115,7 +115,7 @@
             </div>
             <div
               v-if="item.updatedQuote"
-              class="p-2.5 rounded-lg bg-[#D4FF24]/10 border border-[#D4FF24]/30 text-[#ECFF9B]"
+              class="p-2.5 rounded-lg bg-[#BFE268]/10 border border-[#BFE268]/30 text-[#DFEEB3]"
             >
               Updated: "{{ item.updatedQuote }}"
             </div>
@@ -127,16 +127,16 @@
         <!-- Polite Change-Request Note -->
         <div
           v-if="store.scopeChangeResult.changeRequestNote"
-          class="p-4 rounded-xl bg-[#030407] border border-[#D4FF24]/40 space-y-2.5"
+          class="p-4 rounded-xl bg-[#030407] border border-[#BFE268]/40 space-y-2.5"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+            <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#BFE268]">
               Polite Change-Request Note (Ready to Send)
             </span>
             <button
               type="button"
               @click="copyNote"
-              class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#D4FF24]/15 border border-[#D4FF24]/50 text-[#D4FF24] hover:bg-[#D4FF24] hover:text-[#030407] transition-colors"
+              class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#BFE268]/15 border border-[#BFE268]/50 text-[#BFE268] hover:bg-[#BFE268] hover:text-[#030407] transition-colors"
             >
               {{ copiedNote ? 'Copied!' : 'Copy Note' }}
             </button>
@@ -159,7 +159,7 @@ const store = useBriefStore();
 const copiedNote = ref(false);
 
 function badgeClass(type) {
-  if (type === 'Added') return 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/45';
+  if (type === 'Added') return 'bg-[#BFE268]/15 text-[#BFE268] border border-[#BFE268]/45';
   if (type === 'Removed') return 'bg-[#FF4D6D]/20 text-[#FF8FA3] border border-[#FF4D6D]/45';
   return 'bg-[#1558C9]/25 text-[#93B8FF] border border-[#1558C9]/50';
 }

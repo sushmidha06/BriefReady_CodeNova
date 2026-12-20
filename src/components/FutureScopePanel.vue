@@ -5,14 +5,14 @@
       <div class="glass-panel rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
-            <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
+            <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#BFE268]">
               Client Answer Page • Zero Sign-Up
             </span>
             <h3 class="text-lg font-grotesk font-semibold text-white">
               Shareable Client Tap-to-Answer Link
             </h3>
           </div>
-          <ExternalLink class="w-5 h-5 text-[#D4FF24]" />
+          <ExternalLink class="w-5 h-5 text-[#BFE268]" />
         </div>
         <p class="text-xs text-[#93A0C0] leading-relaxed">
           Generate a stateless link containing only your confirmed summary and open questions. Your
@@ -29,7 +29,7 @@
           <button
             type="button"
             @click="$emit('previewClient')"
-            class="px-5 py-2.5 rounded-full text-xs font-semibold border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]"
+            class="px-5 py-2.5 rounded-full text-xs font-semibold border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]"
           >
             Open Client Answer Preview
           </button>
@@ -52,7 +52,7 @@
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="p-3.5 rounded-xl bg-[#030407] border border-white/10">
             <div class="text-[#93A0C0]">Mixed-Language Match</div>
-            <div class="text-base font-grotesk font-bold mt-1" :class="store.analysis.engine.mixedLanguageDetected ? 'text-[#D4FF24]' : 'text-white'">
+            <div class="text-base font-grotesk font-bold mt-1" :class="store.analysis.engine.mixedLanguageDetected ? 'text-[#BFE268]' : 'text-white'">
               {{ store.analysis.engine.mixedLanguageDetected ? 'Detected (Tamil/Hindi)' : 'English Standard' }}
             </div>
           </div>
@@ -71,14 +71,14 @@
       <div class="glass-panel-lime rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
-            <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
+            <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#BFE268]">
               Manifest V3 Ready • Gmail &amp; WhatsApp Web
             </span>
             <h3 class="text-lg font-grotesk font-semibold text-white">
               BriefReady Browser Extension
             </h3>
           </div>
-          <Puzzle class="w-5 h-5 text-[#D4FF24]" />
+          <Puzzle class="w-5 h-5 text-[#BFE268]" />
         </div>
 
         <p class="text-xs text-[#DCE7FF] leading-relaxed">
@@ -104,7 +104,7 @@
           <button
             type="button"
             @click="downloadTeamLibrary"
-            class="px-4 py-2 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-[#DCE7FF] hover:border-[#D4FF24]"
+            class="px-4 py-2 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-[#DCE7FF] hover:border-[#BFE268]"
           >
             Download Team Library (.json)
           </button>

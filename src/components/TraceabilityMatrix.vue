@@ -4,7 +4,7 @@
     <div>
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <span class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+          <span class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
             3D Spatial Traceability Constellation
           </span>
           <h3 class="text-lg font-grotesk font-semibold text-white">
@@ -42,14 +42,14 @@
               <input
                 v-model="del.task"
                 type="text"
-                class="w-full bg-[#030407] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-[#DCE7FF] focus:outline-none focus:border-[#D4FF24]"
+                class="w-full bg-[#030407] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-[#DCE7FF] focus:outline-none focus:border-[#BFE268]"
               />
             </td>
             <td class="py-3.5 align-top">
               <input
                 v-model="del.acceptanceCheck"
                 type="text"
-                class="w-full bg-[#030407] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-[#ECFF9B] focus:outline-none focus:border-[#D4FF24]"
+                class="w-full bg-[#030407] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-[#DFEEB3] focus:outline-none focus:border-[#BFE268]"
               />
             </td>
           </tr>

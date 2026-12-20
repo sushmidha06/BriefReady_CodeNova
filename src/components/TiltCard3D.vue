@@ -46,7 +46,7 @@ const transformStyle = computed(() => ({
 const sheenStyle = computed(() => {
   const color =
     props.accent === 'lime'
-      ? 'rgba(212, 255, 36, 0.14)'
+      ? 'rgba(191, 226, 104, 0.14)'
       : 'rgba(21, 88, 201, 0.22)';
   return {
     opacity: hovering.value ? 1 : 0,

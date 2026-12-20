@@ -44,14 +44,14 @@ const canvasRef = ref(null);
 const wireframeOnly = ref(false);
 
 const activeHex = computed(() => {
-  if (props.status === 'Ready to Quote') return '#D4FF24';
+  if (props.status === 'Ready to Quote') return '#BFE268';
   if (props.status === 'High Scope Risk') return '#FF4D6D';
   return '#1558C9';
 });
 
 const badgeClass = computed(() => {
   if (props.status === 'Ready to Quote') {
-    return 'bg-[#D4FF24]/15 text-[#D4FF24] border-[#D4FF24]/50';
+    return 'bg-[#BFE268]/15 text-[#BFE268] border-[#BFE268]/50';
   }
   if (props.status === 'High Scope Risk') {
     return 'bg-[#FF4D6D]/15 text-[#FF6B86] border-[#FF4D6D]/50';

@@ -3,7 +3,7 @@
     <!-- Top Welcome & Quick Actions -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
+        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
           Lifecycle Command Center
         </div>
         <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
@@ -22,7 +22,7 @@
         <button
           type="button"
           @click="ws.setModule('email')"
-          class="px-4 py-2.5 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]"
+          class="px-4 py-2.5 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]"
         >
           Open Email Agent
         </button>
@@ -33,7 +33,7 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <TiltCard3D accent="lime">
         <div class="p-5 space-y-1">
-          <div class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">Active Projects</div>
+          <div class="text-[10px] font-mono-code uppercase tracking-wider text-[#BFE268]">Active Projects</div>
           <div class="text-3xl font-grotesk font-bold text-white">{{ ws.projects.length }}</div>
           <div class="text-xs text-[#93A0C0]">{{ briefStore.hasAnalysis ? `Readiness: ${briefStore.readinessScore}/100` : 'Ready for brief intake' }}</div>
         </div>
@@ -57,7 +57,7 @@
 
       <TiltCard3D accent="lime">
         <div class="p-5 space-y-1">
-          <div class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">Knowledge Base</div>
+          <div class="text-[10px] font-mono-code uppercase tracking-wider text-[#BFE268]">Knowledge Base</div>
           <div class="text-3xl font-grotesk font-bold text-white">{{ ws.ragChunks.length }}</div>
           <div class="text-xs text-[#93A0C0]">Indexed RAG chunks ({{ ws.documents.length }} docs)</div>
         </div>
@@ -68,7 +68,7 @@
     <div class="glass-panel rounded-2xl p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
+          <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#BFE268]">
             End-to-End Lifecycle
           </span>
           <h3 class="text-base font-grotesk font-semibold text-white">
@@ -89,7 +89,7 @@
           class="p-3 rounded-xl text-left border transition-all"
           :class="
             idx === ws.currentLifecycleStageIndex
-              ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
+              ? 'border-[#BFE268] bg-[#BFE268]/15 text-[#BFE268]'
               : idx < ws.currentLifecycleStageIndex
                 ? 'border-[#1558C9]/50 bg-[#1558C9]/15 text-[#93B8FF]'
                 : 'border-white/10 bg-[#030407] text-[#93A0C0] hover:border-[#1558C9]'
@@ -104,11 +104,11 @@
     <!-- Quick Agent Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
       <div class="glass-panel rounded-2xl p-5 space-y-3">
-        <div class="text-xs font-mono-code uppercase text-[#D4FF24]">BriefReady Clarifier</div>
+        <div class="text-xs font-mono-code uppercase text-[#BFE268]">BriefReady Clarifier</div>
         <p class="text-xs text-[#93A0C0]">
           Analyse vague client messages, verify evidence quotes, track scope changes, and export briefs.
         </p>
-        <button type="button" @click="ws.setModule('clarify')" class="text-xs font-semibold text-[#D4FF24] hover:underline">
+        <button type="button" @click="ws.setModule('clarify')" class="text-xs font-semibold text-[#BFE268] hover:underline">
           Open Clarifier →
         </button>
       </div>
@@ -129,15 +129,15 @@
       </div>
 
       <div class="glass-panel rounded-2xl p-5 space-y-3">
-        <div class="text-xs font-mono-code uppercase text-[#D4FF24]">Meetings &amp; RAG Docs</div>
+        <div class="text-xs font-mono-code uppercase text-[#BFE268]">Meetings &amp; RAG Docs</div>
         <p class="text-xs text-[#93A0C0]">
           Summarize meeting transcripts into tasks, upload PDF/DOCX files, and run semantic RAG queries.
         </p>
         <div class="flex gap-4">
-          <button type="button" @click="ws.setModule('meetings')" class="text-xs font-semibold text-[#D4FF24] hover:underline">
+          <button type="button" @click="ws.setModule('meetings')" class="text-xs font-semibold text-[#BFE268] hover:underline">
             Meetings →
           </button>
-          <button type="button" @click="ws.setModule('documents')" class="text-xs font-semibold text-[#D4FF24] hover:underline">
+          <button type="button" @click="ws.setModule('documents')" class="text-xs font-semibold text-[#BFE268] hover:underline">
             Docs &amp; RAG →
           </button>
         </div>

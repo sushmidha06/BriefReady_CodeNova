@@ -12,7 +12,7 @@
             class="px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 border transition-all"
             :class="
               ws.activeModule === mod.id
-                ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24] font-bold shadow-[0_0_16px_rgba(212,255,36,0.28)]'
+                ? 'bg-[#BFE268] text-[#030407] border-[#BFE268] font-bold shadow-[0_0_16px_rgba(191, 226, 104,0.28)]'
                 : 'bg-[#080C18] text-[#B8C7E8] border-white/10 hover:border-[#1558C9]'
             "
           >
@@ -33,7 +33,7 @@
             v-if="ws.projects.length"
             :value="ws.selectedProject?.id || ''"
             @change="(e) => ws.selectProject(e.target.value)"
-            class="rounded-full bg-[#030407] border border-[#1558C9]/50 px-3.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#D4FF24]"
+            class="rounded-full bg-[#030407] border border-[#1558C9]/50 px-3.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#BFE268]"
           >
             <option v-for="p in ws.projects" :key="p.id" :value="p.id">
               Project: {{ p.name }} ({{ p.stage }})
@@ -61,7 +61,7 @@
           class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-mono-code border transition-colors"
           :class="
             idx === activeIdx
-              ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
+              ? 'border-[#BFE268] bg-[#BFE268]/15 text-[#BFE268]'
               : idx < activeIdx
                 ? 'border-[#1558C9]/50 bg-[#1558C9]/15 text-[#93B8FF]'
                 : 'border-white/10 text-[#6F7EA6] hover:text-white'

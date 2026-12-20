@@ -12,12 +12,12 @@
     <div
       class="pointer-events-none hidden sm:flex items-center gap-2 absolute top-[14%] right-[6%] px-3 py-1.5 rounded-full bg-[#030407]/80 border border-[#1558C9]/50 backdrop-blur-md text-[10px] tracking-[0.2em] uppercase text-[#DCE7FF]"
     >
-      <span class="w-1.5 h-1.5 rounded-full bg-[#D4FF24] animate-pulse"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#BFE268] animate-pulse"></span>
       Evidence Quote Guard
     </div>
 
     <div
-      class="pointer-events-none hidden sm:flex items-center gap-2 absolute bottom-[18%] right-[4%] px-3 py-1.5 rounded-full bg-[#030407]/80 border border-[#D4FF24]/40 backdrop-blur-md text-[10px] tracking-[0.2em] uppercase text-[#D4FF24]"
+      class="pointer-events-none hidden sm:flex items-center gap-2 absolute bottom-[18%] right-[4%] px-3 py-1.5 rounded-full bg-[#030407]/80 border border-[#BFE268]/40 backdrop-blur-md text-[10px] tracking-[0.2em] uppercase text-[#BFE268]"
     >
       <span class="w-1.5 h-1.5 rounded-full bg-[#1558C9]"></span>
       Zero-Guess Brief Core
@@ -140,7 +140,7 @@ onMounted(() => {
   cobaltRim.position.set(-4.5, -2, 3);
   scene.add(cobaltRim);
 
-  const limeCoreLight = new THREE.PointLight('#D4FF24', 12, 12);
+  const limeCoreLight = new THREE.PointLight('#BFE268', 12, 12);
   limeCoreLight.position.set(0, 0.4, 2.2);
   scene.add(limeCoreLight);
 
@@ -173,8 +173,8 @@ onMounted(() => {
   // Acid Lime Glowing Inner Prism + Precision Wireframe Cage
   const prismGeom = new THREE.OctahedronGeometry(0.74, 0);
   const prismMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#D4FF24'),
-    emissive: new THREE.Color('#D4FF24'),
+    color: new THREE.Color('#BFE268'),
+    emissive: new THREE.Color('#BFE268'),
     emissiveIntensity: 1.45,
     roughness: 0.15,
     metalness: 0.2
@@ -184,7 +184,7 @@ onMounted(() => {
 
   const cageGeom = new THREE.IcosahedronGeometry(1.28, 1);
   const cageMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#D4FF24'),
+    color: new THREE.Color('#BFE268'),
     wireframe: true,
     transparent: true,
     opacity: 0.26
@@ -195,7 +195,7 @@ onMounted(() => {
   // Acid Lime Equatorial Ring (echoes the illuminated case LED bar)
   const ringGeom = new THREE.TorusGeometry(1.58, 0.03, 16, 120);
   const ringMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#D4FF24'),
+    color: new THREE.Color('#BFE268'),
     transparent: true,
     opacity: 0.9
   });
@@ -219,7 +219,7 @@ onMounted(() => {
   // Interactive Click Shockwave Pulse Ring
   const pulseGeom = new THREE.RingGeometry(1.2, 1.32, 64);
   const pulseMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#D4FF24'),
+    color: new THREE.Color('#BFE268'),
     side: THREE.DoubleSide,
     transparent: true,
     opacity: 0
@@ -229,7 +229,7 @@ onMounted(() => {
 
   // Orbiting 3-State Requirement Satellites (Confirmed, Unclear, Missing)
   const nodeConfigs = [
-    { color: '#D4FF24', radius: 2.35, speed: 0.65, offset: 0, tilt: 0.45 },
+    { color: '#BFE268', radius: 2.35, speed: 0.65, offset: 0, tilt: 0.45 },
     { color: '#3B82F6', radius: 2.55, speed: -0.5, offset: 2.1, tilt: -0.5 },
     { color: '#F43F5E', radius: 2.15, speed: 0.8, offset: 4.2, tilt: 0.8 }
   ];
@@ -259,7 +259,7 @@ onMounted(() => {
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const cCobalt = new THREE.Color('#1558C9');
-  const cLime = new THREE.Color('#D4FF24');
+  const cLime = new THREE.Color('#BFE268');
   const cSoft = new THREE.Color('#6fa3ff');
 
   for (let i = 0; i < count; i++) {

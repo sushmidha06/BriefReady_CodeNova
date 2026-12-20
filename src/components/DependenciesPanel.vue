@@ -12,7 +12,7 @@
           Lists stated or implied external dependencies, owners, and deadline conditions without fabricating delay predictions.
         </p>
       </div>
-      <Link2 class="w-5 h-5 text-[#D4FF24]" />
+      <Link2 class="w-5 h-5 text-[#BFE268]" />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -21,7 +21,7 @@
         :key="dep.id"
         @mouseenter="dep.quote && store.highlightQuote(dep.quote)"
         @mouseleave="store.clearHighlight()"
-        class="p-4 rounded-xl bg-[#030407] border border-[#1558C9]/35 hover:border-[#D4FF24]/50 transition-colors space-y-2.5"
+        class="p-4 rounded-xl bg-[#030407] border border-[#1558C9]/35 hover:border-[#BFE268]/50 transition-colors space-y-2.5"
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-sm font-semibold text-white">{{ dep.dependency }}</span>
@@ -29,7 +29,7 @@
             class="px-2.5 py-0.5 rounded-full text-[10px] font-mono-code uppercase"
             :class="
               dep.owner === 'Client'
-                ? 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/40'
+                ? 'bg-[#BFE268]/15 text-[#BFE268] border border-[#BFE268]/40'
                 : 'bg-[#1558C9]/20 text-[#93B8FF] border border-[#1558C9]/50'
             "
           >

@@ -18,7 +18,7 @@
         <div v-if="!ws.followUps.length" class="text-xs text-[#93A0C0]">No follow-ups scheduled yet.</div>
         <div v-for="f in ws.followUps" :key="f.id" class="p-3.5 rounded-xl bg-[#030407] border border-white/10 flex items-center justify-between gap-3">
           <label class="flex items-start gap-2.5 cursor-pointer">
-            <input type="checkbox" :checked="f.done" @change="ws.toggleFollowUp(f.id)" class="mt-0.5 accent-[#D4FF24]" />
+            <input type="checkbox" :checked="f.done" @change="ws.toggleFollowUp(f.id)" class="mt-0.5 accent-[#BFE268]" />
             <div>
               <div class="text-xs font-semibold" :class="f.done ? 'line-through text-[#6F7EA6]' : 'text-white'">{{ f.topic }}</div>
               <div class="text-[11px] text-[#93A0C0]">{{ f.client }} • Due {{ f.dueDate }}</div>
@@ -33,7 +33,7 @@
           No pending clarification questions from the active brief.
         </div>
         <div v-for="q in briefStore.pendingQuestions" :key="q.id" class="p-3.5 rounded-xl bg-[#030407] border border-white/10 space-y-1">
-          <span class="text-[10px] font-mono-code uppercase text-[#D4FF24]">{{ q.priority }} • {{ q.impactArea }}</span>
+          <span class="text-[10px] font-mono-code uppercase text-[#BFE268]">{{ q.priority }} • {{ q.impactArea }}</span>
           <div class="text-xs text-white">{{ q.question }}</div>
         </div>
       </div>

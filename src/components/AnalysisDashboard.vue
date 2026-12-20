@@ -10,8 +10,8 @@
       </div>
 
       <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="rounded-2xl bg-[#080C18] border border-[#D4FF24]/30 p-5 flex flex-col justify-between">
-          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+        <div class="rounded-2xl bg-[#080C18] border border-[#BFE268]/30 p-5 flex flex-col justify-between">
+          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#BFE268]">
             Confirmed
           </span>
           <div class="text-3xl font-grotesk font-bold text-white mt-3">
@@ -40,11 +40,11 @@
           <span class="text-[11px] text-[#93A0C0] mt-1">Open decisions</span>
         </div>
 
-        <div class="rounded-2xl bg-[#080C18] border border-[#D4FF24]/30 p-5 flex flex-col justify-between">
-          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+        <div class="rounded-2xl bg-[#080C18] border border-[#BFE268]/30 p-5 flex flex-col justify-between">
+          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#BFE268]">
             Quote Guard
           </span>
-          <div class="text-3xl font-grotesk font-bold text-[#D4FF24] mt-3">
+          <div class="text-3xl font-grotesk font-bold text-[#BFE268] mt-3">
             100%
           </div>
           <span class="text-[11px] text-[#93A0C0] mt-1">
@@ -77,7 +77,7 @@
           class="px-4 py-2 rounded-full text-xs font-medium transition-all flex items-center gap-2 border"
           :class="
             store.activeTab === tab.id
-              ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24] font-bold shadow-[0_0_20px_rgba(212,255,36,0.28)]'
+              ? 'bg-[#BFE268] text-[#030407] border-[#BFE268] font-bold shadow-[0_0_20px_rgba(191, 226, 104,0.28)]'
               : 'bg-[#080B14] text-[#B8C7E8] border-white/10 hover:border-[#1558C9]'
           "
         >
@@ -97,7 +97,7 @@
         <button
           type="button"
           @click="saveCurrentBrief"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-[#080C18] text-xs font-medium text-[#D4FF24] hover:border-[#D4FF24] transition-colors"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-[#080C18] text-xs font-medium text-[#BFE268] hover:border-[#BFE268] transition-colors"
         >
           {{ briefSaved ? 'Saved ✓' : 'Save Brief' }}
         </button>
@@ -105,7 +105,7 @@
         <button
           type="button"
           @click="$emit('openExport')"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/15 text-xs font-medium text-white hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/15 text-xs font-medium text-white hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
         >
           <Download class="w-3.5 h-3.5" />
           Export

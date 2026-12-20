@@ -7,7 +7,7 @@
           Paste or import project chat discussions to summarize decisions, extract requirements, and detect unanswered questions.
         </p>
       </div>
-      <button type="button" @click="ws.setModule('integrations')" class="px-4 py-2 rounded-full text-xs border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#D4FF24]">
+      <button type="button" @click="ws.setModule('integrations')" class="px-4 py-2 rounded-full text-xs border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]">
         Connect Slack / Discord / Teams
       </button>
     </div>
@@ -43,12 +43,12 @@
           </div>
           <p class="text-xs text-[#DCE7FF] bg-[#030407] p-3 rounded-xl border border-white/10 whitespace-pre-wrap">{{ m.text }}</p>
           <div v-if="m.analysis" class="space-y-2 text-xs">
-            <div class="text-[#D4FF24]">Readiness: {{ m.analysis.readiness.score }}/100 • Confirmed: {{ m.analysis.confirmed.length }} • Unclear: {{ m.analysis.unclear.length }}</div>
+            <div class="text-[#BFE268]">Readiness: {{ m.analysis.readiness.score }}/100 • Confirmed: {{ m.analysis.confirmed.length }} • Unclear: {{ m.analysis.unclear.length }}</div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" @click="convertToTasks(m)" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#D4FF24] text-[#030407]">
+              <button type="button" @click="convertToTasks(m)" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#BFE268] text-[#030407]">
                 Convert Deliverables to Tasks
               </button>
-              <button type="button" @click="ws.setModule('clarification-agent')" class="px-3.5 py-1.5 rounded-full text-[11px] border border-[#1558C9]/60 text-[#CFE0FF] hover:border-[#D4FF24]">
+              <button type="button" @click="ws.setModule('clarification-agent')" class="px-3.5 py-1.5 rounded-full text-[11px] border border-[#1558C9]/60 text-[#CFE0FF] hover:border-[#BFE268]">
                 Open Clarification Hub
               </button>
             </div>

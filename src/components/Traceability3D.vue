@@ -20,8 +20,8 @@
         <span class="flex items-center gap-1.5 text-[#E4ECFF]">
           <span class="w-2.5 h-2.5 rounded-full bg-[#60A5FA]"></span> Deliverable Task
         </span>
-        <span class="flex items-center gap-1.5 text-[#D4FF24]">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#D4FF24]"></span> Acceptance Check
+        <span class="flex items-center gap-1.5 text-[#BFE268]">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#BFE268]"></span> Acceptance Check
         </span>
       </div>
 
@@ -34,10 +34,10 @@
       <!-- Selected Node HUD -->
       <div
         v-if="selectedNode"
-        class="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-md p-3.5 rounded-xl bg-[#060913]/95 border border-[#D4FF24]/45 backdrop-blur-md shadow-2xl"
+        class="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-md p-3.5 rounded-xl bg-[#060913]/95 border border-[#BFE268]/45 backdrop-blur-md shadow-2xl"
       >
         <div class="flex items-center justify-between gap-3">
-          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#BFE268]">
             {{ selectedNode.layer }}
           </span>
           <button
@@ -164,7 +164,7 @@ function rebuildGraph() {
       detail: item.done ? 'Checklist status: Completed' : 'Checklist status: Pending'
     });
 
-    addNode(checkPos, item.done ? '#D4FF24' : '#9ED110', 0.22, {
+    addNode(checkPos, item.done ? '#BFE268' : '#9ED110', 0.22, {
       layer: 'Acceptance Check',
       title: 'Verification Gate',
       detail: item.acceptanceCheck || 'Human sign-off required'
@@ -190,7 +190,7 @@ function rebuildGraph() {
       graphGroup.add(
         new THREE.Line(
           bridgeGeom,
-          new THREE.LineBasicMaterial({ color: '#D4FF24', transparent: true, opacity: 0.35 })
+          new THREE.LineBasicMaterial({ color: '#BFE268', transparent: true, opacity: 0.35 })
         )
       );
     }
@@ -220,7 +220,7 @@ onMounted(() => {
   key.position.set(4, 6, 6);
   scene.add(key);
 
-  const limeLight = new THREE.PointLight('#D4FF24', 8, 16);
+  const limeLight = new THREE.PointLight('#BFE268', 8, 16);
   limeLight.position.set(0, -3, 3);
   scene.add(limeLight);
 

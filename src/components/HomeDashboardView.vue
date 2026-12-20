@@ -12,7 +12,7 @@
 
     <!-- AI Daily Summary -->
     <div class="rounded-2xl bg-[#070B16] border border-[#1558C9]/40 p-5 space-y-1">
-      <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+      <div class="text-[11px] font-mono-code uppercase tracking-wider text-[#BFE268]">
         Daily Summary
       </div>
       <p class="text-sm text-[#DCE7FF] leading-relaxed">
@@ -34,10 +34,10 @@
       <button
         type="button"
         @click="ws.setModule('clarification-agent')"
-        class="text-left p-5 rounded-2xl bg-[#080C18] border border-white/10 hover:border-[#D4FF24]/60 transition-colors"
+        class="text-left p-5 rounded-2xl bg-[#080C18] border border-white/10 hover:border-[#BFE268]/60 transition-colors"
       >
         <div class="text-xs text-[#93A0C0]">Pending Clarifications</div>
-        <div class="text-2xl font-grotesk font-bold text-[#D4FF24] mt-1">
+        <div class="text-2xl font-grotesk font-bold text-[#BFE268] mt-1">
           {{ briefStore.pendingQuestions.length }}
         </div>
       </button>
@@ -79,7 +79,7 @@
 
           <div v-if="!ws.projects.length" class="p-6 rounded-xl bg-[#030407] border border-dashed border-white/15 text-center space-y-2">
             <p class="text-xs text-[#93A0C0]">No projects created yet.</p>
-            <button type="button" @click="ws.setModule('clarify')" class="text-xs font-semibold text-[#D4FF24] hover:underline">
+            <button type="button" @click="ws.setModule('clarify')" class="text-xs font-semibold text-[#BFE268] hover:underline">
               Analyze a client request to start your first project →
             </button>
           </div>
@@ -113,7 +113,7 @@
           </div>
           <div v-for="t in upcomingTasks" :key="t.id" class="p-2.5 rounded-xl bg-[#030407] border border-white/10 text-xs flex justify-between gap-2">
             <span class="text-white truncate">{{ t.title }}</span>
-            <span class="text-[#D4FF24] font-mono-code shrink-0">{{ t.dueDate }}</span>
+            <span class="text-[#BFE268] font-mono-code shrink-0">{{ t.dueDate }}</span>
           </div>
         </div>
       </div>

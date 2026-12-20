@@ -19,10 +19,10 @@
       <button
         type="button"
         @click="$emit('openLanding')"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-xs font-medium text-[#B8C7E8] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-xs font-medium text-[#B8C7E8] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
         title="Return to Main Page"
       >
-        <Sparkles class="w-3.5 h-3.5 text-[#D4FF24]" />
+        <Sparkles class="w-3.5 h-3.5 text-[#BFE268]" />
         <span class="hidden md:inline">Main Page</span>
       </button>
 
@@ -30,7 +30,7 @@
         v-if="hasAnalysis"
         type="button"
         @click="$emit('openExport')"
-        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-xs font-medium text-[#DCE7FF] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-xs font-medium text-[#DCE7FF] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
       >
         <Download class="w-3.5 h-3.5" />
         <span class="hidden sm:inline">Export</span>

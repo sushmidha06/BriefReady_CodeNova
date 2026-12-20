@@ -21,14 +21,14 @@
         >
           <div class="flex items-center gap-3">
             <div
-              class="w-9 h-9 rounded-xl bg-[#1558C9]/25 border border-[#D4FF24]/50 flex items-center justify-center shadow-[0_0_16px_rgba(212,255,36,0.22)]"
+              class="w-9 h-9 rounded-xl bg-[#1558C9]/25 border border-[#BFE268]/50 flex items-center justify-center shadow-[0_0_16px_rgba(191, 226, 104,0.22)]"
             >
-              <Bot class="w-4 h-4 text-[#D4FF24]" />
+              <Bot class="w-4 h-4 text-[#BFE268]" />
             </div>
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-grotesk font-bold text-sm text-white">BriefReady Copilot</span>
-                <span class="w-2 h-2 rounded-full bg-[#D4FF24] animate-pulse"></span>
+                <span class="w-2 h-2 rounded-full bg-[#BFE268] animate-pulse"></span>
               </div>
               <div class="text-[10px] font-mono-code uppercase tracking-[0.18em] text-[#93A0C0]">
                 {{ store.hasAnalysis ? `Score: ${store.readinessScore}/100` : 'Evidence-Checked Chat' }}
@@ -80,7 +80,7 @@
                   v-if="m.analysis"
                   type="button"
                   @click="loadIntoWorkspace(m)"
-                  class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#D4FF24] text-[#030407] hover:bg-[#e5ff6e]"
+                  class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#BFE268] text-[#030407] hover:bg-[#e5ff6e]"
                 >
                   Load into Workspace
                 </button>
@@ -88,7 +88,7 @@
                   v-if="m.draftText"
                   type="button"
                   @click="copyText(m.draftText, idx)"
-                  class="px-3 py-1 rounded-full text-[11px] font-medium border border-[#D4FF24]/50 text-[#D4FF24] hover:bg-[#D4FF24]/15"
+                  class="px-3 py-1 rounded-full text-[11px] font-medium border border-[#BFE268]/50 text-[#BFE268] hover:bg-[#BFE268]/15"
                 >
                   {{ copiedIdx === idx ? 'Copied!' : 'Copy Email' }}
                 </button>
@@ -106,7 +106,7 @@
 
           <div v-if="sending" class="flex items-start">
             <div class="px-4 py-2.5 rounded-2xl bg-[#0A0F1D] border border-[#1558C9]/40 text-xs text-[#93B8FF] flex items-center gap-2">
-              <Loader2 class="w-3.5 h-3.5 animate-spin text-[#D4FF24]" />
+              <Loader2 class="w-3.5 h-3.5 animate-spin text-[#BFE268]" />
               Checking evidence...
             </div>
           </div>
@@ -120,7 +120,7 @@
             type="button"
             @click="sendMessage(chip)"
             :disabled="sending"
-            class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium border border-[#1558C9]/45 bg-[#0B1120] text-[#B8C7E8] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+            class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-medium border border-[#1558C9]/45 bg-[#0B1120] text-[#B8C7E8] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
           >
             {{ chip }}
           </button>
@@ -135,7 +135,7 @@
             v-model="draftInput"
             type="text"
             placeholder="Ask about gaps, readiness, or paste a request..."
-            class="flex-1 rounded-xl bg-[#0A0F1D] border border-[#1558C9]/45 px-3.5 py-2.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+            class="flex-1 rounded-xl bg-[#0A0F1D] border border-[#1558C9]/45 px-3.5 py-2.5 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
           />
           <button
             type="submit"
@@ -153,7 +153,7 @@
     <button
       type="button"
       @click="$emit('update:open', !open)"
-      class="group relative flex items-center gap-2.5 px-5 py-3.5 rounded-full lime-btn shadow-[0_14px_40px_rgba(212,255,36,0.32)]"
+      class="group relative flex items-center gap-2.5 px-5 py-3.5 rounded-full lime-btn shadow-[0_14px_40px_rgba(191, 226, 104,0.32)]"
       aria-label="Toggle BriefReady Chatbot"
     >
       <MessageSquareCode class="w-4 h-4" />
@@ -209,7 +209,7 @@ function formatMarkdownLite(text) {
   const escaped = escapeHtml(String(text || ''));
   return escaped
     .replace(/```([\s\S]*?)```/g, '<pre class="mt-2 p-2.5 rounded-xl bg-[#030407] border border-[#1558C9]/40 font-mono-code text-[11px] text-[#DCE7FF] overflow-x-auto whitespace-pre-wrap">$1</pre>')
-    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#1558C9]/25 text-[#D4FF24] font-mono-code text-[11px]">$1</code>')
+    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#1558C9]/25 text-[#BFE268] font-mono-code text-[11px]">$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
 }
 

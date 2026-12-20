@@ -4,7 +4,7 @@
     <div class="lg:col-span-6 glass-panel rounded-2xl p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div>
-          <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
+          <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#BFE268]">
             Confirmed Details Only • Unresolved = "To be confirmed."
           </span>
           <h3 class="text-lg font-grotesk font-semibold text-white">Draft Project Brief</h3>
@@ -19,7 +19,7 @@
         <input
           v-model="store.analysis.brief.projectTitle"
           type="text"
-          class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/40 px-4 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-[#D4FF24]"
+          class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/40 px-4 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-[#BFE268]"
         />
       </div>
 
@@ -30,7 +30,7 @@
         <textarea
           v-model="store.analysis.brief.summary"
           rows="3"
-          class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/40 px-4 py-3 text-sm text-[#DCE7FF] leading-relaxed focus:outline-none focus:border-[#D4FF24]"
+          class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/40 px-4 py-3 text-sm text-[#DCE7FF] leading-relaxed focus:outline-none focus:border-[#BFE268]"
         ></textarea>
       </div>
 
@@ -44,12 +44,12 @@
             v-for="field in store.analysis.brief.structuredFields"
             :key="field.key"
             class="p-3 rounded-xl bg-[#030407] border"
-            :class="field.confirmed ? 'border-[#D4FF24]/40' : 'border-white/10'"
+            :class="field.confirmed ? 'border-[#BFE268]/40' : 'border-white/10'"
           >
             <div class="text-[10px] font-mono-code uppercase text-[#93A0C0]">{{ field.label }}</div>
             <div
               class="text-xs font-medium mt-0.5"
-              :class="field.confirmed ? 'text-[#ECFF9B]' : 'text-[#FF8FA3] italic'"
+              :class="field.confirmed ? 'text-[#DFEEB3]' : 'text-[#FF8FA3] italic'"
             >
               {{ field.value }}
             </div>
@@ -67,7 +67,7 @@
             :key="idx"
             class="flex items-start gap-2 text-xs text-[#B8C7E8] bg-[#030407]/80 border border-white/10 rounded-xl p-3"
           >
-            <ShieldAlert class="w-4 h-4 text-[#D4FF24] shrink-0 mt-0.5" />
+            <ShieldAlert class="w-4 h-4 text-[#BFE268] shrink-0 mt-0.5" />
             <span>{{ guard }}</span>
           </li>
         </ul>
@@ -83,7 +83,7 @@
           </span>
           <h3 class="text-lg font-grotesk font-semibold text-white">Deliverables Checklist</h3>
         </div>
-        <span class="text-xs font-mono-code text-[#D4FF24]">
+        <span class="text-xs font-mono-code text-[#BFE268]">
           {{ completedCount }}/{{ store.analysis.brief.deliverables.length }} Checked
         </span>
       </div>
@@ -93,13 +93,13 @@
           v-for="del in store.analysis.brief.deliverables"
           :key="del.id"
           class="p-3.5 rounded-xl bg-[#030407] border transition-colors flex items-start gap-3"
-          :class="del.done ? 'border-[#D4FF24]/50' : 'border-white/10 hover:border-[#1558C9]/60'"
+          :class="del.done ? 'border-[#BFE268]/50' : 'border-white/10 hover:border-[#1558C9]/60'"
         >
           <input
             type="checkbox"
             :checked="del.done"
             @change="store.toggleDeliverable(del.id)"
-            class="mt-1 w-4 h-4 accent-[#D4FF24] rounded cursor-pointer"
+            class="mt-1 w-4 h-4 accent-[#BFE268] rounded cursor-pointer"
           />
           <div class="flex-1 min-w-0 space-y-1">
             <input
@@ -129,7 +129,7 @@
           v-model="newDeliverable"
           type="text"
           placeholder="Add deliverable item (e.g., Terms & Privacy page)..."
-          class="flex-1 rounded-xl bg-[#030407] border border-[#1558C9]/40 px-3.5 py-2 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+          class="flex-1 rounded-xl bg-[#030407] border border-[#1558C9]/40 px-3.5 py-2 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
         />
         <button
           type="submit"

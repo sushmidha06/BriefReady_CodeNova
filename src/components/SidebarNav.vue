@@ -24,7 +24,7 @@
         <div
           class="w-8 h-8 rounded-lg bg-[#0B1120] border border-[#1558C9]/60 flex items-center justify-center shrink-0"
         >
-          <span class="w-2.5 h-2.5 rounded-sm bg-[#D4FF24] rotate-45 block shadow-[0_0_10px_#D4FF24]"></span>
+          <span class="w-2.5 h-2.5 rounded-sm bg-[#BFE268] rotate-45 block shadow-[0_0_10px_#BFE268]"></span>
         </div>
         <span
           v-if="!ws.sidebarCollapsed || mobileOpen"
@@ -37,7 +37,7 @@
       <button
         type="button"
         @click="ws.toggleSidebar()"
-        class="hidden lg:inline-flex p-1.5 rounded-lg text-[#93A0C0] hover:text-[#D4FF24] hover:bg-white/5 transition-colors"
+        class="hidden lg:inline-flex p-1.5 rounded-lg text-[#93A0C0] hover:text-[#BFE268] hover:bg-white/5 transition-colors"
         :title="ws.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
         aria-label="Toggle sidebar width"
       >
@@ -67,7 +67,7 @@
         :class="[
           ws.sidebarCollapsed && !mobileOpen ? 'justify-center' : 'justify-between',
           ws.activeModule === item.id
-            ? 'bg-[#1558C9]/25 border-[#D4FF24]/50 text-[#D4FF24] font-semibold'
+            ? 'bg-[#1558C9]/25 border-[#BFE268]/50 text-[#BFE268] font-semibold'
             : 'border-transparent text-[#B8C7E8] hover:text-white hover:bg-white/[0.04]'
         ]"
       >
@@ -75,7 +75,7 @@
           <component
             :is="item.icon"
             class="w-4 h-4 shrink-0"
-            :class="ws.activeModule === item.id ? 'text-[#D4FF24]' : 'text-[#7384AA] group-hover:text-white'"
+            :class="ws.activeModule === item.id ? 'text-[#BFE268]' : 'text-[#7384AA] group-hover:text-white'"
           />
           <span v-if="!ws.sidebarCollapsed || mobileOpen" class="truncate">{{ item.label }}</span>
         </span>
@@ -83,7 +83,7 @@
         <span
           v-if="(!ws.sidebarCollapsed || mobileOpen) && item.badge > 0"
           class="px-1.5 py-0.2 rounded-full text-[10px] font-mono-code"
-          :class="ws.activeModule === item.id ? 'bg-[#D4FF24] text-[#030407] font-bold' : 'bg-[#1558C9]/30 text-[#B8D0FF]'"
+          :class="ws.activeModule === item.id ? 'bg-[#BFE268] text-[#030407] font-bold' : 'bg-[#1558C9]/30 text-[#B8D0FF]'"
         >
           {{ item.badge }}
         </span>
@@ -119,7 +119,7 @@
             :class="[
               ws.sidebarCollapsed && !mobileOpen ? 'justify-center' : 'justify-between',
               ws.activeModule === item.id
-                ? 'bg-[#1558C9]/20 border-[#D4FF24]/40 text-[#D4FF24]'
+                ? 'bg-[#1558C9]/20 border-[#BFE268]/40 text-[#BFE268]'
                 : 'border-transparent text-[#8B9CC2] hover:text-white hover:bg-white/[0.04]'
             ]"
           >
@@ -150,7 +150,7 @@
           <span class="text-[10px] font-mono-code uppercase tracking-[0.16em] text-[#93A0C0]">
             Integrations
           </span>
-          <span class="text-[10px] font-mono-code text-[#D4FF24]">
+          <span class="text-[10px] font-mono-code text-[#BFE268]">
             {{ ws.connectedAppsCount }}/{{ ws.integrationsCatalog.length }} {{ appsDrawerOpen ? '▾' : '▸' }}
           </span>
         </button>
@@ -160,7 +160,7 @@
             v-model="appSearch"
             type="text"
             placeholder="Search apps..."
-            class="w-full rounded-lg bg-[#080C18] border border-white/10 px-2.5 py-1 text-[11px] text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+            class="w-full rounded-lg bg-[#080C18] border border-white/10 px-2.5 py-1 text-[11px] text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
           />
           <div class="space-y-0.5 max-h-24 overflow-y-auto pr-0.5">
             <button
@@ -171,10 +171,10 @@
               class="w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] text-[#B8C7E8] hover:bg-white/[0.05]"
             >
               <span class="flex items-center gap-2 truncate">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="app.connected ? 'bg-[#D4FF24]' : 'bg-white/25'"></span>
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="app.connected ? 'bg-[#BFE268]' : 'bg-white/25'"></span>
                 <span class="truncate">{{ app.name }}</span>
               </span>
-              <span class="text-[9px] font-mono-code uppercase" :class="app.connected ? 'text-[#D4FF24]' : 'text-[#6F7EA6]'">
+              <span class="text-[9px] font-mono-code uppercase" :class="app.connected ? 'text-[#BFE268]' : 'text-[#6F7EA6]'">
                 {{ app.connected ? 'On' : 'Connect' }}
               </span>
             </button>
@@ -184,7 +184,7 @@
         <button
           type="button"
           @click="selectModule('integrations')"
-          class="w-full py-1.5 rounded-lg text-[11px] font-semibold border border-[#1558C9]/50 bg-[#1558C9]/15 text-[#CFE0FF] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors flex items-center justify-center gap-1.5"
+          class="w-full py-1.5 rounded-lg text-[11px] font-semibold border border-[#1558C9]/50 bg-[#1558C9]/15 text-[#CFE0FF] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors flex items-center justify-center gap-1.5"
         >
           <Plug class="w-3.5 h-3.5" />
           Connect Apps ({{ ws.integrationsCatalog.length }})
@@ -196,7 +196,7 @@
         type="button"
         @click="selectModule('integrations')"
         title="Integrations"
-        class="w-full py-2 rounded-xl flex items-center justify-center text-[#93B8FF] hover:text-[#D4FF24] hover:bg-white/[0.05]"
+        class="w-full py-2 rounded-xl flex items-center justify-center text-[#93B8FF] hover:text-[#BFE268] hover:bg-white/[0.05]"
       >
         <Plug class="w-4 h-4" />
       </button>

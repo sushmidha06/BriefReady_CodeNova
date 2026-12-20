@@ -3,7 +3,7 @@
     <div class="p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
+          <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#BFE268]">
             Original Source Text • Live Quote Spotlight
           </span>
           <h3 class="text-lg font-grotesk font-semibold text-white mt-0.5">
@@ -13,7 +13,7 @@
 
         <div class="flex items-center gap-2">
           <span
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono-code bg-[#D4FF24]/15 border border-[#D4FF24]/45 text-[#D4FF24]"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono-code bg-[#BFE268]/15 border border-[#BFE268]/45 text-[#BFE268]"
           >
             <CheckCircle2 class="w-3.5 h-3.5" />
             Quote Guard: {{ store.analysis.quoteGuard.verifiedCount }}/{{
@@ -47,7 +47,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#93A0C0]">
         <div class="flex flex-wrap items-center gap-4">
           <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-sm bg-[#D4FF24]/30 border border-[#D4FF24]"></span>
+            <span class="w-2.5 h-2.5 rounded-sm bg-[#BFE268]/30 border border-[#BFE268]"></span>
             Confirmed Quote
           </span>
           <span class="inline-flex items-center gap-1.5">
@@ -59,7 +59,7 @@
             Conflict / Scope Signal
           </span>
         </div>
-        <span v-if="store.activeQuoteHighlight" class="font-mono-code text-[#D4FF24]">
+        <span v-if="store.activeQuoteHighlight" class="font-mono-code text-[#BFE268]">
           Focused: "{{ store.activeQuoteHighlight }}"
         </span>
       </div>
@@ -137,7 +137,7 @@ function segmentClass(segment) {
   const focusRing = isFocused ? 'ring-2 ring-white scale-[1.02] shadow-lg' : '';
 
   if (segment.type === 'confirmed') {
-    return `bg-[#D4FF24]/20 text-[#EEFF9E] border border-[#D4FF24]/50 ${focusRing}`;
+    return `bg-[#BFE268]/20 text-[#EEFF9E] border border-[#BFE268]/50 ${focusRing}`;
   }
   if (segment.type === 'unclear') {
     return `bg-[#1558C9]/30 text-[#BCD6FF] border border-[#4B8BFF]/60 ${focusRing}`;
