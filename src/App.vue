@@ -7,25 +7,36 @@
     @apply-answers="applyClientAnswers"
   />
 
-  <div v-else class="min-h-screen flex flex-col bg-[#030407] text-[#F5F7FF]">
-    <Navbar :has-analysis="store.hasAnalysis" @open-export="exportOpen = true" @open-chat="chatOpen = true" />
-    <LifecyclePipeline />
+  <div v-else class="flex h-screen overflow-hidden bg-[#030407] text-[#F5F7FF]">
+    <SidebarNav :mobile-open="mobileSidebarOpen" @close-mobile="mobileSidebarOpen = false" />
 
-    <main id="workspace-hub" class="flex-1">
-      <template v-if="ws.activeModule === 'clarify'">
-        <HeroSection @try-demo="runPdfDemo" />
-        <RequestWorkspace />
-        <AnalysisDashboard @open-export="exportOpen = true" @preview-client="openClientPreview" />
-      </template>
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <Navbar
+        :has-analysis="store.hasAnalysis"
+        @open-export="exportOpen = true"
+        @open-chat="chatOpen = true"
+        @toggle-mobile="mobileSidebarOpen = !mobileSidebarOpen"
+      />
 
-      <ProjectWorkspace v-else-if="ws.activeModule === 'projects'" />
-      <EmailAgentView v-else-if="ws.activeModule === 'email'" />
-      <CalendarAgentView v-else-if="ws.activeModule === 'calendar'" />
-      <MeetingAssistantView v-else-if="ws.activeModule === 'meetings'" />
-      <KnowledgeHubView v-else-if="ws.activeModule === 'documents'" />
+      <main id="workspace-hub" class="flex-1 overflow-y-auto">
+        <PlatformDashboardView v-if="ws.activeModule === 'dashboard'" />
 
-      <ArchitectureFooter />
-    </main>
+        <template v-else-if="ws.activeModule === 'clarify'">
+          <HeroSection @try-demo="runPdfDemo" />
+          <RequestWorkspace />
+          <AnalysisDashboard @open-export="exportOpen = true" @preview-client="openClientPreview" />
+        </template>
+
+        <ProjectWorkspace v-else-if="ws.activeModule === 'projects'" />
+        <EmailAgentView v-else-if="ws.activeModule === 'email'" />
+        <CalendarAgentView v-else-if="ws.activeModule === 'calendar'" />
+        <MeetingAssistantView v-else-if="ws.activeModule === 'meetings'" />
+        <KnowledgeHubView v-else-if="ws.activeModule === 'documents'" />
+        <IntegrationsView v-else-if="ws.activeModule === 'integrations'" />
+
+        <ArchitectureFooter />
+      </main>
+    </div>
 
     <ExportModal :open="exportOpen" @close="exportOpen = false" @preview-client="openClientPreview" />
     <ChatbotWidget v-model:open="chatOpen" />
@@ -36,8 +47,9 @@
 import { onMounted, ref } from 'vue';
 import { PRESET_REQUESTS, useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
+import SidebarNav from '@/components/SidebarNav.vue';
 import Navbar from '@/components/Navbar.vue';
-import LifecyclePipeline from '@/components/LifecyclePipeline.vue';
+import PlatformDashboardView from '@/components/PlatformDashboardView.vue';
 import HeroSection from '@/components/HeroSection.vue';
 import RequestWorkspace from '@/components/RequestWorkspace.vue';
 import AnalysisDashboard from '@/components/AnalysisDashboard.vue';
@@ -46,6 +58,7 @@ import EmailAgentView from '@/components/EmailAgentView.vue';
 import CalendarAgentView from '@/components/CalendarAgentView.vue';
 import MeetingAssistantView from '@/components/MeetingAssistantView.vue';
 import KnowledgeHubView from '@/components/KnowledgeHubView.vue';
+import IntegrationsView from '@/components/IntegrationsView.vue';
 import ArchitectureFooter from '@/components/ArchitectureFooter.vue';
 import ExportModal from '@/components/ExportModal.vue';
 import ChatbotWidget from '@/components/ChatbotWidget.vue';
@@ -55,6 +68,7 @@ const store = useBriefStore();
 const ws = useWorkspaceStore();
 const exportOpen = ref(false);
 const chatOpen = ref(false);
+const mobileSidebarOpen = ref(false);
 const clientPayload = ref(null);
 
 onMounted(() => {
@@ -65,7 +79,7 @@ onMounted(() => {
       const json = decodeURIComponent(escape(atob(b64)));
       clientPayload.value = JSON.parse(json);
     } else if (params.get('oauth')) {
-      ws.setModule('email');
+      ws.setModule('integrations');
       ws.refreshOAuthStatus();
     }
   } catch {

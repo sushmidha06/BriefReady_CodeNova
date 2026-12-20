@@ -96,7 +96,8 @@ function bigrams(tokens) {
  * Ranks knowledge chunks against a natural-language query using BM25-weighted
  * token + bigram cosine similarity, returning topK chunks with relevance scores.
  */
-export async function searchKnowledgeRAG(chunks = [], query = '', { projectId = null, topK = 5 } = {}) {
+export async function searchKnowledgeRAG(chunksInput = [], query = '', { projectId = null, topK = 5 } = {}) {
+  const chunks = Array.isArray(chunksInput) ? chunksInput : chunksInput ? [chunksInput] : [];
   const q = String(query || '').trim();
   if (!q || chunks.length === 0) {
     return { results: [], answer: 'No matching project knowledge found for that query.' };
