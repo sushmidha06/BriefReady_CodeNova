@@ -1,142 +1,157 @@
 <template>
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-    <div>
-      <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">
-        Connected Accounts &amp; Extensions
+    <!-- Header + Search & Category Filter -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-grotesk font-bold text-white">Connected Apps &amp; Integrations</h1>
+        <p class="text-sm text-[#93A0C0] mt-1">
+          Connect the tools you already use via official OAuth or verified API tokens. Only real verified connections show as Connected.
+        </p>
       </div>
-      <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
-        Integrations &amp; OAuth Connections
-      </h2>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          v-model="search"
+          type="text"
+          placeholder="Search 17 integrations..."
+          class="rounded-full bg-[#080C18] border border-white/15 px-4 py-2 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+        />
+        <select
+          v-model="categoryFilter"
+          class="rounded-full bg-[#080C18] border border-white/15 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4FF24]"
+        >
+          <option value="All">All Categories</option>
+          <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+        </select>
+      </div>
     </div>
 
     <div v-if="notice" class="p-3.5 rounded-xl bg-[#1558C9]/15 border border-[#1558C9]/45 text-xs text-[#DCE7FF]">
       {{ notice }}
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Google (Gmail + Google Calendar) -->
-      <div class="glass-panel rounded-2xl p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-base font-grotesk font-bold text-white">Google Workspace</h3>
-            <p class="text-xs text-[#93A0C0]">Official Gmail API &amp; Google Calendar OAuth 2.0</p>
+    <!-- Integrations Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div
+        v-for="app in filteredApps"
+        :key="app.id"
+        class="rounded-2xl bg-[#080C18] border p-5 flex flex-col justify-between gap-4"
+        :class="app.connected ? 'border-[#D4FF24]/50' : 'border-white/10'"
+      >
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-base font-grotesk font-bold text-white">{{ app.name }}</span>
+                <span class="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded bg-white/5 text-[#93A0C0]">
+                  {{ app.category }}
+                </span>
+              </div>
+              <div v-if="app.accountLabel" class="text-xs text-[#D4FF24] mt-0.5">
+                Account: {{ app.accountLabel }}
+              </div>
+            </div>
+
+            <span
+              class="px-2.5 py-1 rounded-full text-[10px] font-mono-code uppercase shrink-0"
+              :class="app.connected ? 'bg-[#D4FF24]/15 text-[#D4FF24]' : 'bg-white/10 text-[#93A0C0]'"
+            >
+              {{ app.connected ? 'Connected' : 'Not Connected' }}
+            </span>
           </div>
-          <span
-            class="px-2.5 py-1 rounded-full text-[10px] font-mono-code uppercase"
-            :class="ws.oauthStatus.connected.google ? 'bg-[#D4FF24]/15 text-[#D4FF24]' : 'bg-white/10 text-[#93A0C0]'"
-          >
-            {{ ws.oauthStatus.connected.google ? 'Connected' : 'Not Connected' }}
-          </span>
-        </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            @click="startOAuth('google')"
-            class="lime-btn px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider"
-          >
-            Connect Google OAuth
-          </button>
-          <button
-            v-if="ws.oauthStatus.connected.google"
-            type="button"
-            @click="disconnect('google')"
-            class="px-4 py-2 rounded-full text-xs border border-white/15 text-[#FF8FA3]"
-          >
-            Disconnect
-          </button>
-        </div>
+          <ul class="space-y-1 text-xs text-[#93A0C0]">
+            <li v-for="(feat, i) in app.enables" :key="i">• {{ feat }}</li>
+          </ul>
 
-        <form @submit.prevent="connectToken('google', googleToken)" class="pt-3 border-t border-white/10 flex gap-2">
-          <input
-            v-model="googleToken"
-            type="password"
-            placeholder="Or paste Google OAuth Access Token..."
-            class="flex-1 rounded-xl bg-[#030407] border border-white/15 px-3 py-2 text-xs text-white"
-          />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1558C9] text-xs font-semibold text-white">
-            Verify
-          </button>
-        </form>
-      </div>
-
-      <!-- Microsoft (Outlook Mail + Calendar) -->
-      <div class="glass-panel rounded-2xl p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-base font-grotesk font-bold text-white">Microsoft 365</h3>
-            <p class="text-xs text-[#93A0C0]">Official Outlook Mail &amp; Outlook Calendar via Graph API</p>
+          <div class="text-[10px] font-mono-code text-[#7384AA]">
+            Permissions: {{ app.scopes.join(', ') }}
           </div>
-          <span
-            class="px-2.5 py-1 rounded-full text-[10px] font-mono-code uppercase"
-            :class="ws.oauthStatus.connected.microsoft ? 'bg-[#D4FF24]/15 text-[#D4FF24]' : 'bg-white/10 text-[#93A0C0]'"
-          >
-            {{ ws.oauthStatus.connected.microsoft ? 'Connected' : 'Not Connected' }}
-          </span>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            @click="startOAuth('microsoft')"
-            class="lime-btn px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider"
-          >
-            Connect Microsoft OAuth
-          </button>
-          <button
-            v-if="ws.oauthStatus.connected.microsoft"
-            type="button"
-            @click="disconnect('microsoft')"
-            class="px-4 py-2 rounded-full text-xs border border-white/15 text-[#FF8FA3]"
-          >
-            Disconnect
-          </button>
-        </div>
+        <!-- Connection Controls -->
+        <div class="pt-3 border-t border-white/10 space-y-2">
+          <div v-if="!app.connected" class="space-y-2">
+            <button
+              v-if="app.authType === 'oauth_google' || app.authType === 'oauth_microsoft'"
+              type="button"
+              @click="startOAuth(app.authType === 'oauth_google' ? 'google' : 'microsoft')"
+              class="w-full py-2 rounded-full text-xs font-semibold bg-[#1558C9] text-white hover:bg-[#236ce6]"
+            >
+              {{ app.oauthConfigured ? `Connect via Official OAuth` : `OAuth App Not Configured (Use Token Below)` }}
+            </button>
 
-        <form @submit.prevent="connectToken('microsoft', msToken)" class="pt-3 border-t border-white/10 flex gap-2">
-          <input
-            v-model="msToken"
-            type="password"
-            placeholder="Or paste Microsoft Graph Access Token..."
-            class="flex-1 rounded-xl bg-[#030407] border border-white/15 px-3 py-2 text-xs text-white"
-          />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1558C9] text-xs font-semibold text-white">
-            Verify
-          </button>
-        </form>
+            <form @submit.prevent="connectApp(app)" class="flex gap-1.5">
+              <input
+                v-model="tokenInputs[app.id]"
+                type="password"
+                :placeholder="app.tokenHint"
+                class="flex-1 min-w-0 rounded-xl bg-[#030407] border border-white/15 px-3 py-1.5 text-xs text-white placeholder-[#5B6B92]"
+              />
+              <button
+                type="submit"
+                :disabled="busyApp === app.id"
+                class="lime-btn px-3.5 py-1.5 rounded-xl text-[11px] font-bold uppercase shrink-0"
+              >
+                {{ busyApp === app.id ? '...' : 'Connect' }}
+              </button>
+            </form>
+          </div>
+
+          <div v-else class="flex flex-wrap items-center justify-between gap-2">
+            <button
+              v-if="['github', 'notion', 'gmail', 'outlook'].includes(app.id)"
+              type="button"
+              @click="syncApp(app.id)"
+              class="px-3.5 py-1.5 rounded-full text-xs bg-[#1558C9]/25 border border-[#1558C9]/50 text-[#93B8FF] hover:text-white"
+            >
+              Sync Now
+            </button>
+            <button
+              type="button"
+              @click="disconnectApp(app.id)"
+              class="px-3.5 py-1.5 rounded-full text-xs border border-white/15 text-[#FF8FA3] hover:border-[#FF8FA3]"
+            >
+              Disconnect
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Browser Extension Card -->
-    <div class="glass-panel-lime rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">Manifest V3 Extension</div>
-        <h3 class="text-base font-grotesk font-bold text-white mt-0.5">BriefReady Browser Extension</h3>
-        <p class="text-xs text-[#93A0C0] mt-1">
-          Included in the repository under <code class="text-[#D4FF24]">extension/</code> to scan selected text inside Gmail, WhatsApp Web, and Slack web.
-        </p>
-      </div>
-      <button
-        type="button"
-        @click="ws.setModule('clarify')"
-        class="px-4 py-2 rounded-full text-xs font-semibold border border-[#D4FF24]/50 text-[#D4FF24] hover:bg-[#D4FF24]/15"
-      >
-        Open BriefReady Studio
-      </button>
+    <!-- Synced Data Preview -->
+    <div v-if="syncPreview.length" class="rounded-2xl bg-[#080C18] border border-[#D4FF24]/40 p-5 space-y-3">
+      <div class="text-xs font-mono-code uppercase text-[#D4FF24]">Synced Items from {{ syncAppId }}</div>
+      <pre class="max-h-56 overflow-y-auto text-xs font-mono-code text-[#DCE7FF] bg-[#030407] p-3.5 rounded-xl border border-white/10">{{ JSON.stringify(syncPreview, null, 2) }}</pre>
     </div>
   </section>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 
 const ws = useWorkspaceStore();
+const search = ref('');
+const categoryFilter = ref('All');
 const notice = ref('');
-const googleToken = ref('');
-const msToken = ref('');
+const busyApp = ref('');
+const tokenInputs = reactive({});
+const syncPreview = ref([]);
+const syncAppId = ref('');
 
-onMounted(() => ws.refreshOAuthStatus());
+onMounted(() => ws.refreshIntegrations());
+
+const categories = computed(() => [...new Set(ws.integrationsCatalog.map((a) => a.category))]);
+
+const filteredApps = computed(() => {
+  const q = search.value.trim().toLowerCase();
+  return ws.integrationsCatalog.filter((app) => {
+    const matchCat = categoryFilter.value === 'All' || app.category === categoryFilter.value;
+    const matchQ = !q || app.name.toLowerCase().includes(q) || app.category.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+});
 
 async function startOAuth(provider) {
   notice.value = '';
@@ -149,27 +164,59 @@ async function startOAuth(provider) {
   }
 }
 
-async function disconnect(provider) {
-  await fetch(`/api/oauth/${provider}/disconnect`, { method: 'POST' });
-  await ws.refreshOAuthStatus();
-  notice.value = `Disconnected ${provider}.`;
+async function connectApp(app) {
+  const cred = tokenInputs[app.id];
+  if (!cred || !cred.trim()) {
+    notice.value = `Enter ${app.tokenHint} to verify and connect ${app.name}.`;
+    return;
+  }
+  busyApp.value = app.id;
+  notice.value = '';
+  try {
+    const res = await fetch('/api/integrations/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appId: app.id, credential: cred })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notice.value = data.error || `Could not verify ${app.name} credential.`;
+      return;
+    }
+    tokenInputs[app.id] = '';
+    await ws.refreshIntegrations();
+    ws.logActivity(`Connected ${app.name} (${data.accountLabel})`, 'Integrations');
+    notice.value = `${app.name} connected as ${data.accountLabel}.`;
+  } finally {
+    busyApp.value = '';
+  }
 }
 
-async function connectToken(provider, token) {
-  if (!token.trim()) return;
-  const res = await fetch('/api/email', {
+async function disconnectApp(appId) {
+  await fetch('/api/integrations/disconnect', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'connect-token', provider, accessToken: token })
+    body: JSON.stringify({ appId })
+  });
+  await ws.refreshIntegrations();
+  ws.logActivity(`Disconnected ${appId}`, 'Integrations');
+  notice.value = `Disconnected ${appId}.`;
+}
+
+async function syncApp(appId) {
+  notice.value = '';
+  const res = await fetch('/api/integrations/sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ appId })
   });
   const data = await res.json();
   if (!res.ok) {
-    notice.value = data.error;
+    notice.value = data.error || 'Sync failed.';
     return;
   }
-  await ws.refreshOAuthStatus();
-  notice.value = `${provider} connected and verified!`;
-  googleToken.value = '';
-  msToken.value = '';
+  syncAppId.value = appId;
+  syncPreview.value = data.items || [];
+  ws.logActivity(`Synced ${syncPreview.value.length} item(s) from ${appId}`, 'Integrations');
 }
 </script>

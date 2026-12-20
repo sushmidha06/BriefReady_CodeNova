@@ -5,6 +5,12 @@ import {
   summarizeConversation
 } from '../shared/emailAgent.js';
 import {
+  fetchGitHubSummary,
+  fetchNotionPages,
+  INTEGRATION_CATALOG,
+  verifyIntegrationToken
+} from '../shared/integrationsRegistry.js';
+import {
   exchangeGoogleCode,
   exchangeMicrosoftCode,
   fetchGmailMessages,
@@ -22,6 +28,10 @@ function getOrigin(req) {
   const proto = req.headers['x-forwarded-proto'] || 'http';
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost:3001';
   return `${proto}://${host}`;
+}
+
+function bodyActionStartsWithIntegrations(req) {
+  return typeof req.body?.action === 'string' && req.body.action.startsWith('integrations-');
 }
 
 export default async function handler(req, res) {
@@ -67,6 +77,85 @@ export default async function handler(req, res) {
       delete next[oauthProvider];
       setOAuthCookie(res, next);
       return res.status(200).json({ ok: true, disconnected: oauthProvider });
+    }
+  }
+
+  // Centralized 17-app Integrations API (routed via /api/integrations/* or action=integrations-*)
+  if (query.integrationAction || bodyActionStartsWithIntegrations(req)) {
+    const intAction = query.integrationAction || req.body?.action;
+    const savedApps = tokens.apps || {};
+
+    if (req.method === 'GET' && intAction === 'catalog') {
+      const cfg = getProviderConfigStatus();
+      const apps = INTEGRATION_CATALOG.map((app) => {
+        const isGoogle = app.authType === 'oauth_google' && Boolean(tokens.google?.access_token);
+        const isMs = app.authType === 'oauth_microsoft' && Boolean(tokens.microsoft?.access_token);
+        const appRecord = savedApps[app.id];
+        const connected = Boolean(appRecord?.token || isGoogle || isMs);
+        return {
+          ...app,
+          oauthConfigured:
+            app.authType === 'oauth_google'
+              ? cfg.googleOAuthConfigured
+              : app.authType === 'oauth_microsoft'
+                ? cfg.microsoftOAuthConfigured
+                : false,
+          connected,
+          accountLabel: appRecord?.accountLabel || (isGoogle ? 'Google OAuth' : isMs ? 'Microsoft OAuth' : null),
+          lastSyncedAt: appRecord?.lastSyncedAt || null
+        };
+      });
+      return res.status(200).json({ apps, ...cfg });
+    }
+
+    if (req.method === 'POST' && (intAction === 'connect' || intAction === 'integrations-connect')) {
+      const { appId, credential } = req.body || {};
+      try {
+        const verified = await verifyIntegrationToken(appId, credential);
+        const nextApps = {
+          ...savedApps,
+          [appId]: {
+            token: String(credential).trim(),
+            accountLabel: verified.accountLabel,
+            lastSyncedAt: new Date().toISOString()
+          }
+        };
+        const nextTokens = { ...tokens, apps: nextApps };
+        if (appId === 'gmail' || appId === 'google_calendar' || appId === 'google_drive') {
+          nextTokens.google = { access_token: String(credential).trim() };
+        }
+        if (appId === 'outlook' || appId === 'microsoft_teams') {
+          nextTokens.microsoft = { access_token: String(credential).trim() };
+        }
+        setOAuthCookie(res, nextTokens);
+        return res.status(200).json({ ok: true, appId, connected: true, ...verified });
+      } catch (e) {
+        return res.status(401).json({ error: e.message });
+      }
+    }
+
+    if (req.method === 'POST' && (intAction === 'disconnect' || intAction === 'integrations-disconnect')) {
+      const { appId } = req.body || {};
+      const nextApps = { ...savedApps };
+      delete nextApps[appId];
+      setOAuthCookie(res, { ...tokens, apps: nextApps });
+      return res.status(200).json({ ok: true, appId, connected: false });
+    }
+
+    if (req.method === 'POST' && (intAction === 'sync' || intAction === 'integrations-sync')) {
+      const { appId } = req.body || {};
+      const tok = savedApps[appId]?.token || (appId === 'gmail' ? tokens.google?.access_token : null);
+      if (!tok) return res.status(400).json({ error: `${appId} is not connected.` });
+      try {
+        let items = [];
+        if (appId === 'github') items = await fetchGitHubSummary(tok);
+        else if (appId === 'notion') items = await fetchNotionPages(tok);
+        else if (appId === 'gmail') items = await fetchGmailMessages(tok, 8);
+        else if (appId === 'outlook') items = await fetchOutlookMessages(tok, 8);
+        return res.status(200).json({ ok: true, appId, items, syncedAt: new Date().toISOString() });
+      } catch (e) {
+        return res.status(502).json({ error: e.message });
+      }
     }
   }
 

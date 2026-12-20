@@ -1,25 +1,26 @@
 <template>
-  <section id="workspace" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-    <!-- Section header -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+  <section id="workspace" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- Clean Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
-        <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white">
-          Analyse Client Request
-        </h2>
+        <h1 class="text-2xl font-grotesk font-bold text-white">Client Request Analyzer</h1>
+        <p class="text-sm text-[#93A0C0] mt-1">
+          Submit text, screenshots, PDFs/DOCX files, or voice messages—review extracted text, then analyze with Evidence Quote Guard.
+        </p>
       </div>
 
-      <!-- Preset chips -->
+      <!-- Sample Briefs -->
       <div class="flex flex-wrap items-center gap-2">
         <button
           v-for="preset in presets"
           :key="preset.id"
           type="button"
           @click="selectPreset(preset)"
-          class="px-3 py-1.5 rounded-full text-xs border transition-all"
+          class="px-3 py-1.5 rounded-full text-xs border transition-colors"
           :class="
             store.requestText === preset.text
               ? 'border-[#D4FF24] bg-[#D4FF24]/15 text-[#D4FF24]'
-              : 'border-[#1558C9]/40 bg-[#080B14] text-[#B8C7E8] hover:border-[#1558C9] hover:text-white'
+              : 'border-white/15 bg-[#080C18] text-[#B8C7E8] hover:border-[#1558C9]'
           "
         >
           {{ preset.label }}
@@ -27,19 +28,32 @@
       </div>
     </div>
 
-    <!-- Team Library & Local Browser Drafts Bar -->
-    <div
-      class="mb-6 p-4 rounded-2xl bg-[#070B16] border border-[#1558C9]/30 flex flex-wrap items-center justify-between gap-4"
-    >
-      <div class="flex flex-wrap items-center gap-3">
-        <label for="project-type-select" class="text-[11px] font-mono-code uppercase tracking-wider text-[#93B8FF]">
-          Team Library:
-        </label>
+    <!-- Input Mode Selector (Text | Screenshots OCR | Documents & PDFs | Voice Audio) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#080C18] border border-white/10">
+      <div class="flex flex-wrap gap-2">
+        <button
+          v-for="mode in inputModes"
+          :key="mode.id"
+          type="button"
+          @click="activeInputMode = mode.id"
+          class="px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 border transition-colors"
+          :class="
+            activeInputMode === mode.id
+              ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24] font-bold'
+              : 'bg-[#030407] text-[#B8C7E8] border-white/10 hover:border-[#1558C9]'
+          "
+        >
+          <component :is="mode.icon" class="w-3.5 h-3.5" />
+          {{ mode.label }}
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
         <select
-          id="project-type-select"
           :value="store.projectType"
           @change="(e) => store.setProjectType(e.target.value)"
-          class="rounded-xl bg-[#030407] border border-[#1558C9]/45 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#D4FF24]"
+          class="rounded-xl bg-[#030407] border border-white/15 px-3 py-1.5 text-xs text-white"
+          title="Project Type Library"
         >
           <option v-for="opt in store.projectTypeOptions" :key="opt.id" :value="opt.id">
             {{ opt.label }}
@@ -48,230 +62,193 @@
 
         <button
           type="button"
-          @click="showTeamLibrary = !showTeamLibrary"
-          class="px-3 py-1.5 rounded-full text-[11px] border border-white/15 text-[#DCE7FF] hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
-        >
-          {{ showTeamLibrary ? 'Hide Team Rules' : `Custom Vague Words (${store.customVagueTerms.length})` }}
-        </button>
-
-        <span
-          v-if="store.feedbackStats.acceptedCount + store.feedbackStats.rejectedCount > 0"
-          class="text-[11px] font-mono-code text-[#D4FF24]"
-        >
-          Feedback Learned: {{ store.feedbackStats.acceptedCount }} accepted / {{ store.feedbackStats.rejectedCount }} rejected
-        </span>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
           @click="saveDraft"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs border border-[#1558C9]/50 bg-[#1558C9]/15 text-[#CFE0FF] hover:border-[#D4FF24]"
+          class="px-3 py-1.5 rounded-xl text-xs border border-white/15 text-[#CFE0FF] hover:border-[#D4FF24]"
         >
-          <BookmarkPlus class="w-3.5 h-3.5" />
-          Save Browser Draft
+          Save Draft
         </button>
 
         <button
-          v-if="store.savedDrafts.length > 0"
+          v-if="store.savedDrafts.length"
           type="button"
           @click="showDrafts = !showDrafts"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs border border-white/15 text-[#DCE7FF] hover:border-[#D4FF24]"
+          class="px-3 py-1.5 rounded-xl text-xs border border-white/15 text-[#93B8FF]"
         >
-          <History class="w-3.5 h-3.5" />
-          Saved Drafts ({{ store.savedDrafts.length }})
+          Drafts ({{ store.savedDrafts.length }})
         </button>
       </div>
     </div>
 
-    <!-- Expandable Team Library & Adaptive Learning Drawer -->
+    <!-- Local Drafts List -->
+    <div v-if="showDrafts && store.savedDrafts.length" class="p-4 rounded-2xl bg-[#080C18] border border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div v-for="d in store.savedDrafts" :key="d.id" class="p-3 rounded-xl bg-[#030407] border border-white/10 space-y-2">
+        <div class="text-xs font-semibold text-white truncate">{{ d.title }}</div>
+        <div class="text-[11px] text-[#93A0C0] line-clamp-2">{{ d.requestText }}</div>
+        <div class="flex justify-between text-xs pt-1">
+          <button type="button" @click="store.loadLocalDraft(d); showDrafts = false" class="text-[#D4FF24]">Restore</button>
+          <button type="button" @click="store.deleteLocalDraft(d.id)" class="text-[#FF8FA3]">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multimodal Dropzones (Screenshots / Documents / Audio) -->
     <div
-      v-if="showTeamLibrary"
-      class="mb-6 p-5 rounded-2xl glass-panel border border-[#1558C9]/45 space-y-4"
+      v-if="activeInputMode === 'images'"
+      @dragover.prevent="dragging = true"
+      @dragleave="dragging = false"
+      @drop.prevent="handleImageDrop"
+      class="rounded-2xl border-2 border-dashed p-6 text-center space-y-4 transition-colors"
+      :class="dragging ? 'border-[#D4FF24] bg-[#D4FF24]/10' : 'border-[#1558C9]/50 bg-[#080C18]'"
     >
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <ImagePlus class="w-8 h-8 text-[#D4FF24] mx-auto" />
+      <div>
+        <div class="text-sm font-semibold text-white">Drop WhatsApp, Email, Discord, or Slack Screenshots</div>
+        <p class="text-xs text-[#93A0C0] mt-1">
+          Supports multiple PNG, JPG, WEBP images (max 4 MB each). Text is extracted via OCR so you can review and edit before analysis.
+        </p>
+      </div>
+      <input
+        type="file"
+        multiple
+        accept=".png,.jpg,.jpeg,.webp,image/*"
+        @change="handleImageSelect"
+        class="mx-auto block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#D4FF24] file:text-[#030407] file:font-bold file:cursor-pointer"
+      />
+
+      <!-- Image Previews -->
+      <div v-if="uploadedImages.length" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-left">
+        <div v-for="(img, idx) in uploadedImages" :key="idx" class="p-2 rounded-xl bg-[#030407] border border-white/10 space-y-1">
+          <img :src="img.previewUrl" :alt="img.name" class="w-full h-24 object-cover rounded-lg" />
+          <div class="text-[10px] text-white truncate">{{ img.name }}</div>
+          <div class="text-[10px]" :class="img.status === 'Done' ? 'text-[#D4FF24]' : 'text-[#93B8FF]'">{{ img.status }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="activeInputMode === 'document'" class="rounded-2xl border border-[#1558C9]/45 bg-[#080C18] p-6 space-y-3">
+      <div class="flex items-center gap-3">
+        <FileUp class="w-6 h-6 text-[#D4FF24]" />
         <div>
-          <span class="text-[10px] font-mono-code uppercase tracking-[0.2em] text-[#D4FF24]">
-            Team Libraries &amp; Adaptive Feedback
-          </span>
-          <h3 class="text-sm font-grotesk font-semibold text-white">
-            Custom Vague-Word Dictionary &amp; Suppressed Rules (Stored Locally in Browser)
-          </h3>
-        </div>
-        <button
-          v-if="store.suppressedRuleIds.length > 0"
-          type="button"
-          @click="store.resetFeedbackLearning()"
-          class="text-xs text-[#93B8FF] hover:text-[#D4FF24] underline"
-        >
-          Reset {{ store.suppressedRuleIds.length }} suppressed rule(s)
-        </button>
-      </div>
-
-      <form @submit.prevent="addCustomTerm" class="flex flex-wrap gap-2">
-        <input
-          v-model="newCustomTerm"
-          type="text"
-          placeholder="Add team vague word (e.g., 'pop', 'elevated', 'world-class')..."
-          class="flex-1 min-w-[220px] rounded-xl bg-[#030407] border border-[#1558C9]/45 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4FF24]"
-        />
-        <button
-          type="submit"
-          class="lime-btn px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider"
-        >
-          Add Term
-        </button>
-      </form>
-
-      <div v-if="store.customVagueTerms.length" class="flex flex-wrap gap-2">
-        <span
-          v-for="term in store.customVagueTerms"
-          :key="term"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-[#1558C9]/20 border border-[#1558C9]/50 text-[#DCE7FF]"
-        >
-          "{{ term }}"
-          <button
-            type="button"
-            @click="store.removeCustomVagueTerm(term)"
-            class="text-[#93A0C0] hover:text-[#FF8FA3]"
-            aria-label="Remove custom term"
-          >
-            ×
-          </button>
-        </span>
-      </div>
-    </div>
-
-    <!-- Expandable Browser Drafts List -->
-    <div
-      v-if="showDrafts && store.savedDrafts.length"
-      class="mb-6 p-5 rounded-2xl glass-panel border border-[#D4FF24]/30 space-y-3"
-    >
-      <div class="text-xs font-mono-code uppercase tracking-wider text-[#D4FF24]">
-        Browser-Local Saved Drafts (Zero Server Storage)
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div
-          v-for="d in store.savedDrafts"
-          :key="d.id"
-          class="p-3.5 rounded-xl bg-[#030407] border border-white/15 flex flex-col justify-between gap-2"
-        >
-          <div>
-            <div class="text-xs font-semibold text-white truncate">{{ d.title }}</div>
-            <div class="text-[11px] text-[#93A0C0] line-clamp-2 mt-1">{{ d.requestText }}</div>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-white/10">
-            <button
-              type="button"
-              @click="store.loadLocalDraft(d); showDrafts = false"
-              class="text-xs font-semibold text-[#D4FF24] hover:underline"
-            >
-              Restore
-            </button>
-            <button
-              type="button"
-              @click="store.deleteLocalDraft(d.id)"
-              class="text-xs text-[#93A0C0] hover:text-[#FF8FA3]"
-            >
-              Delete
-            </button>
-          </div>
+          <div class="text-sm font-semibold text-white">Upload PDF, Scanned PDF, DOCX, TXT, MD, or EML Email Export</div>
+          <p class="text-xs text-[#93A0C0]">Max 4.5 MB. Scanned PDFs automatically fall back to OCR text extraction.</p>
         </div>
       </div>
+      <input
+        type="file"
+        accept=".pdf,.docx,.txt,.md,.csv,.json,.eml"
+        @change="handleDocUpload"
+        class="block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#D4FF24] file:text-[#030407] file:font-bold file:cursor-pointer"
+      />
     </div>
 
+    <div v-if="activeInputMode === 'audio'" class="rounded-2xl border border-[#1558C9]/45 bg-[#080C18] p-6 space-y-3">
+      <div class="flex items-center gap-3">
+        <Mic class="w-6 h-6 text-[#D4FF24]" />
+        <div>
+          <div class="text-sm font-semibold text-white">Upload Voice Message or Audio Recording</div>
+          <p class="text-xs text-[#93A0C0]">Supports MP3, WAV, WEBM, M4A, OGG (max 4.5 MB). Requires server speech-to-text API key; review transcript before analyzing.</p>
+        </div>
+      </div>
+      <input
+        type="file"
+        accept=".mp3,.wav,.webm,.m4a,.ogg,audio/*"
+        @change="handleAudioUpload"
+        class="block text-xs text-[#93A0C0] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#D4FF24] file:text-[#030407] file:font-bold file:cursor-pointer"
+      />
+    </div>
+
+    <div v-if="extractionStatus" class="p-3 rounded-xl bg-[#1558C9]/15 border border-[#1558C9]/45 text-xs text-[#DCE7FF]">
+      {{ extractionStatus }}
+    </div>
+    <div v-if="extractionError" role="alert" class="p-3 rounded-xl bg-[#FF4D6D]/15 border border-[#FF4D6D]/45 text-xs text-[#FFB3C0]">
+      {{ extractionError }}
+    </div>
+
+    <!-- Main Unified Review + Side-by-Side Source Evidence Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Input Form Card -->
       <div :class="store.hasAnalysis ? 'lg:col-span-5' : 'lg:col-span-12'">
-        <TiltCard3D accent="cobalt" :max-tilt="3">
-          <form @submit.prevent="handleSubmit" class="p-6 space-y-5">
-            <!-- Honeypot anti-bot field (hidden from human users) -->
-            <div class="sr-only" aria-hidden="true">
-              <label for="br-website-field">Leave blank</label>
-              <input id="br-website-field" v-model="store.honeypot" type="text" tabindex="-1" autocomplete="off" />
-            </div>
+        <form @submit.prevent="handleSubmit" class="rounded-2xl bg-[#080C18] border border-white/10 p-6 space-y-4">
+          <div class="sr-only" aria-hidden="true">
+            <label for="br-website-field">Leave blank</label>
+            <input id="br-website-field" v-model="store.honeypot" type="text" tabindex="-1" autocomplete="off" />
+          </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-              <div class="sm:col-span-12">
-                <label
-                  for="project-context"
-                  class="block text-xs font-medium uppercase tracking-[0.16em] text-[#93A0C0] mb-2"
-                >
-                  Project Label / Context (Optional)
-                </label>
-                <input
-                  id="project-context"
-                  v-model="store.projectContext"
-                  type="text"
-                  maxlength="120"
-                  placeholder="e.g., Client Acme Corp — Web Redesign"
-                  class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/40 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
-                />
-              </div>
-            </div>
+          <div>
+            <label for="project-context" class="block text-xs font-medium text-[#93A0C0] mb-1.5">
+              Client / Project Name (Optional)
+            </label>
+            <input
+              id="project-context"
+              v-model="store.projectContext"
+              type="text"
+              maxlength="120"
+              placeholder="e.g., Acme Corp — Web Redesign"
+              class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-2.5 text-sm text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24]"
+            />
+          </div>
 
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <label
-                  for="client-request-input"
-                  class="text-xs font-medium uppercase tracking-[0.16em] text-[#93A0C0]"
-                >
-                  Client Message (English or Mixed Tamil / Hindi Chat)
-                </label>
-                <span class="text-[11px] font-mono-code text-[#93A0C0]">
-                  {{ store.requestText.length }}/12,000
-                </span>
-              </div>
-              <textarea
-                id="client-request-input"
-                v-model="store.requestText"
-                rows="6"
-                placeholder="Paste the raw client message here..."
-                class="w-full rounded-xl bg-[#030407] border border-[#1558C9]/45 px-4 py-3 text-sm text-white leading-relaxed placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24] resize-y"
-              ></textarea>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="client-request-input" class="text-xs font-medium text-[#93A0C0]">
+                Client Message / Extracted Text (Review &amp; Edit Before Analyzing)
+              </label>
+              <span class="text-[11px] font-mono-code text-[#93A0C0]">
+                {{ store.requestText.length }}/12,000
+              </span>
             </div>
+            <textarea
+              id="client-request-input"
+              v-model="store.requestText"
+              rows="6"
+              placeholder="Paste the client message here, or extract text from screenshots, PDF/DOCX, or voice recordings above..."
+              class="w-full rounded-xl bg-[#030407] border border-white/15 px-4 py-3 text-sm text-white leading-relaxed placeholder-[#5B6B92] focus:outline-none focus:border-[#D4FF24] resize-y"
+            ></textarea>
+          </div>
 
-            <!-- Minimal Privacy Note -->
-            <div class="flex items-center gap-2 text-[11px] text-[#93A0C0]">
-              <ShieldCheck class="w-4 h-4 text-[#D4FF24] shrink-0" />
-              <span>Zero server storage • Pasted text analyzed strictly as data</span>
-            </div>
+          <div class="flex items-center gap-2 text-[11px] text-[#93A0C0]">
+            <ShieldCheck class="w-4 h-4 text-[#D4FF24] shrink-0" />
+            <span>Zero server storage • Evidence Quote Guard verifies every quote verbatim</span>
+          </div>
 
-            <div
-              v-if="store.errorMessage"
-              role="alert"
-              class="p-3 rounded-xl bg-[#FF4D6D]/15 border border-[#FF4D6D]/50 text-xs text-[#FF8FA3]"
+          <div v-if="store.errorMessage" role="alert" class="p-3 rounded-xl bg-[#FF4D6D]/15 border border-[#FF4D6D]/50 text-xs text-[#FF8FA3]">
+            {{ store.errorMessage }}
+          </div>
+
+          <div v-if="draftSavedToast" class="text-xs text-[#D4FF24]">{{ draftSavedToast }}</div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              @click="clearInput"
+              class="px-4 py-2.5 rounded-full text-xs text-[#93A0C0] hover:text-white border border-white/10"
             >
-              {{ store.errorMessage }}
-            </div>
+              Clear
+            </button>
 
-            <div v-if="draftSavedToast" class="text-xs text-[#D4FF24]">
-              {{ draftSavedToast }}
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap gap-2">
               <button
+                v-if="store.hasAnalysis"
                 type="button"
-                @click="clearInput"
-                class="px-4 py-2.5 rounded-full text-xs text-[#93A0C0] hover:text-white border border-white/10 hover:border-white/25 transition-colors"
+                @click="createProjectNow"
+                class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#1558C9] text-white hover:bg-[#236ce6]"
               >
-                Clear Text
+                + Create Project &amp; Tasks
               </button>
 
               <button
                 type="submit"
                 :disabled="store.isLoading"
-                class="lime-btn inline-flex items-center gap-2.5 px-7 py-3 rounded-full text-xs font-bold uppercase tracking-[0.18em] disabled:opacity-60"
+                class="lime-btn inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider disabled:opacity-60"
               >
                 <Sparkles class="w-4 h-4" />
-                {{ store.isLoading ? 'Analysing Evidence...' : 'Analyse & Verify Quotes' }}
+                {{ store.isLoading ? 'Analyzing...' : 'Analyze Request' }}
               </button>
             </div>
-          </form>
-        </TiltCard3D>
+          </div>
+        </form>
       </div>
 
-      <!-- Side-by-Side Source Highlighter (visible once analysis runs) -->
+      <!-- Side-by-Side Source Highlighter -->
       <div v-if="store.hasAnalysis" class="lg:col-span-7">
         <SourceHighlighter />
       </div>
@@ -281,18 +258,29 @@
 
 <script setup>
 import { ref } from 'vue';
-import { BookmarkPlus, History, ShieldCheck, Sparkles } from 'lucide-vue-next';
+import { FileText, FileUp, ImagePlus, Mic, ShieldCheck, Sparkles } from 'lucide-vue-next';
 import { PRESET_REQUESTS, useBriefStore } from '@/stores/briefStore';
-import TiltCard3D from './TiltCard3D.vue';
+import { useWorkspaceStore } from '@/stores/workspaceStore';
 import SourceHighlighter from './SourceHighlighter.vue';
 
 const store = useBriefStore();
+const ws = useWorkspaceStore();
 const presets = PRESET_REQUESTS;
 
-const showTeamLibrary = ref(false);
+const activeInputMode = ref('text');
+const inputModes = [
+  { id: 'text', label: 'Typed Text', icon: FileText },
+  { id: 'images', label: 'Screenshots / Images', icon: ImagePlus },
+  { id: 'document', label: 'PDF / DOCX / EML', icon: FileUp },
+  { id: 'audio', label: 'Voice Message', icon: Mic }
+];
+
 const showDrafts = ref(false);
-const newCustomTerm = ref('');
 const draftSavedToast = ref('');
+const dragging = ref(false);
+const uploadedImages = ref([]);
+const extractionStatus = ref('');
+const extractionError = ref('');
 
 function selectPreset(preset) {
   store.loadPreset(preset);
@@ -302,12 +290,9 @@ function clearInput() {
   store.requestText = '';
   store.projectContext = '';
   store.errorMessage = '';
-}
-
-function addCustomTerm() {
-  if (!newCustomTerm.value.trim()) return;
-  store.addCustomVagueTerm(newCustomTerm.value);
-  newCustomTerm.value = '';
+  uploadedImages.value = [];
+  extractionStatus.value = '';
+  extractionError.value = '';
 }
 
 function saveDraft() {
@@ -316,7 +301,207 @@ function saveDraft() {
   setTimeout(() => { draftSavedToast.value = ''; }, 2200);
 }
 
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result || '');
+      resolve(res.includes(',') ? res.split(',')[1] : res);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function runBrowserOcrOnDataUrl(dataUrl) {
+  const { createWorker } = await import('tesseract.js');
+  const worker = await createWorker('eng');
+  try {
+    const { data } = await worker.recognize(dataUrl);
+    return (data?.text || '').trim();
+  } finally {
+    await worker.terminate();
+  }
+}
+
+async function processImageFiles(files) {
+  extractionError.value = '';
+  extractionStatus.value = 'Extracting text from screenshot(s)...';
+  const combinedTexts = [];
+
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) {
+      extractionError.value = `Unsupported image file: ${file.name}`;
+      continue;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    const entry = { name: file.name, previewUrl, status: 'Reading...' };
+    uploadedImages.value.push(entry);
+
+    try {
+      const base64Content = await toBase64(file);
+      const serverRes = await fetch('/api/multimodal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'image', mimeType: file.type, base64Content })
+      });
+      const serverData = await serverRes.json();
+
+      let extracted = '';
+      if (serverRes.ok && serverData.usedServerVision && serverData.text) {
+        extracted = serverData.text;
+      } else {
+        extracted = await runBrowserOcrOnDataUrl(previewUrl);
+      }
+
+      if (extracted) {
+        combinedTexts.push(`[Screenshot: ${file.name}]\n${extracted}`);
+        entry.status = 'Done';
+      } else {
+        entry.status = 'No text found';
+      }
+    } catch (e) {
+      entry.status = 'Error';
+      extractionError.value = `OCR failed for ${file.name}: ${e.message}`;
+    }
+  }
+
+  if (combinedTexts.length) {
+    store.requestText = combinedTexts.join('\n\n').slice(0, 12000);
+    extractionStatus.value = `Extracted text from ${combinedTexts.length} screenshot(s). Review and edit below before analyzing.`;
+  } else {
+    extractionStatus.value = '';
+    if (!extractionError.value) {
+      extractionError.value = 'No readable text could be extracted from the image(s).';
+    }
+  }
+}
+
+function handleImageDrop(e) {
+  dragging.value = false;
+  const files = Array.from(e.dataTransfer?.files || []);
+  if (files.length) processImageFiles(files);
+}
+
+function handleImageSelect(e) {
+  const files = Array.from(e.target.files || []);
+  if (files.length) processImageFiles(files);
+}
+
+async function runScannedPdfOcr(file) {
+  const pdfjs = await import('pdfjs-dist');
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjs.getDocument({ data: buf }).promise;
+  const maxPages = Math.min(pdf.numPages, 4);
+  const pageTexts = [];
+
+  for (let p = 1; p <= maxPages; p++) {
+    const page = await pdf.getPage(p);
+    const viewport = page.getViewport({ scale: 1.5 });
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    const ctx = canvas.getContext('2d');
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const text = await runBrowserOcrOnDataUrl(canvas.toDataURL('image/png'));
+    if (text) pageTexts.push(text);
+  }
+  return pageTexts.join('\n\n');
+}
+
+async function handleDocUpload(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  extractionError.value = '';
+  extractionStatus.value = `Extracting text from ${file.name}...`;
+
+  try {
+    const base64Content = await toBase64(file);
+    const res = await fetch('/api/multimodal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'document',
+        filename: file.name,
+        mimeType: file.type,
+        base64Content
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      extractionError.value = data.error || 'Document extraction failed.';
+      extractionStatus.value = '';
+      return;
+    }
+
+    let finalText = data.text || '';
+    if (data.needsOcrFallback) {
+      extractionStatus.value = `Scanned PDF detected in ${file.name} — running OCR...`;
+      finalText = await runScannedPdfOcr(file);
+    }
+
+    if (!finalText.trim()) {
+      extractionError.value = `No readable text found in ${file.name}.`;
+      extractionStatus.value = '';
+      return;
+    }
+
+    store.requestText = finalText.slice(0, 12000);
+    if (!store.projectContext) store.projectContext = file.name.replace(/\.[^.]+$/, '');
+    extractionStatus.value = `Extracted ${finalText.length} characters from ${file.name}. Review below and click Analyze Request.`;
+  } catch (err) {
+    extractionError.value = `Could not read ${file.name}: ${err.message}`;
+    extractionStatus.value = '';
+  }
+}
+
+async function handleAudioUpload(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  extractionError.value = '';
+  extractionStatus.value = `Transcribing voice message ${file.name}...`;
+
+  try {
+    const base64Content = await toBase64(file);
+    const res = await fetch('/api/multimodal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'audio',
+        filename: file.name,
+        mimeType: file.type,
+        base64Content
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      extractionError.value = data.error || 'Audio transcription failed. Please retry or edit text manually.';
+      extractionStatus.value = '';
+      return;
+    }
+    store.requestText = data.text.slice(0, 12000);
+    extractionStatus.value = `Transcribed via ${data.model}. Review transcript below before analyzing.`;
+  } catch {
+    extractionError.value = 'Audio transcription request failed. Please retry.';
+    extractionStatus.value = '';
+  }
+}
+
 async function handleSubmit() {
-  await store.runAnalysis();
+  const ok = await store.runAnalysis();
+  if (ok && store.analysis) {
+    ws.logActivity(`Analyzed client request (${store.analysis.readiness.score}/100)`, 'BriefReady');
+  }
+}
+
+async function createProjectNow() {
+  if (!store.analysis) return;
+  await ws.createProjectFromBriefReady({
+    analysis: store.analysis,
+    requestText: store.requestText,
+    clientName: store.projectContext || 'Client'
+  });
+  ws.setModule('projects');
 }
 </script>

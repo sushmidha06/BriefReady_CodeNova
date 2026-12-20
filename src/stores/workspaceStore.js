@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia';
 import { analyzeProjectHealth } from '@shared/projectAgent.js';
 import { chunkDocument } from '@shared/ragEngine.js';
+import { INTEGRATION_CATALOG } from '@shared/integrationsRegistry.js';
 
-const STORAGE_KEY = 'briefready_platform_workspace_v1';
+const STORAGE_KEY = 'briefready_platform_workspace_v2';
+const SIDEBAR_KEY = 'briefready_sidebar_collapsed_v1';
 
 export const LIFECYCLE_STAGES = [
   'Client Request',
@@ -35,12 +37,18 @@ function saveState(state) {
         JSON.stringify({
           projects: state.projects,
           tasks: state.tasks,
+          clients: state.clients,
+          briefs: state.briefs,
           invoices: state.invoices,
           emails: state.emails,
+          messages: state.messages,
+          followUps: state.followUps,
           calendarEvents: state.calendarEvents,
           meetings: state.meetings,
           documents: state.documents,
           ragChunks: state.ragChunks,
+          automations: state.automations,
+          activityLog: state.activityLog,
           selectedProjectId: state.selectedProjectId
         })
       );
@@ -50,40 +58,71 @@ function saveState(state) {
   }
 }
 
+function loadCollapsed() {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    return localStorage.getItem(SIDEBAR_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export const useWorkspaceStore = defineStore('workspace', {
   state: () => {
     const saved = loadState();
     return {
-      activeModule: 'clarify', // clarify | projects | email | calendar | meetings | documents
+      activeModule: 'home', // home | projects | tasks | calendar | clients | documents | clarify | briefs | clarification-agent | scope-change | readiness | traceability | email | messages | meetings | follow-ups | copilot | automations | activity | reports | integrations
+      sidebarCollapsed: loadCollapsed(),
       selectedProjectId: saved?.selectedProjectId || null,
       projects: saved?.projects || [],
       tasks: saved?.tasks || [],
+      clients: saved?.clients || [],
+      briefs: saved?.briefs || [],
       invoices: saved?.invoices || [],
-      emails: saved?.emails || [
-        {
-          id: 'email-sample-1',
-          provider: 'workspace',
-          folder: 'inbox',
-          important: true,
-          from: 'alex@acmecorp.com',
-          to: 'me@studio.dev',
-          subject: 'Website timeline & payment page request',
-          date: new Date().toISOString(),
-          body: 'Hi! Can you complete the website by Friday and add a payment page? Also, which Stripe account details do you need from us?'
-        }
-      ],
+      emails: saved?.emails || [],
+      messages: saved?.messages || [],
+      followUps: saved?.followUps || [],
       calendarEvents: saved?.calendarEvents || [],
       stagedCalendarProposals: [],
       meetings: saved?.meetings || [],
       documents: saved?.documents || [],
       ragChunks: saved?.ragChunks || [],
+      automations: saved?.automations || [
+        {
+          id: 'auto-email-scope',
+          name: 'Flag Scope Changes in Incoming Emails',
+          trigger: 'When an email is analyzed by Email Agent',
+          action: 'Compare against project brief & alert on scope additions',
+          enabled: true
+        },
+        {
+          id: 'auto-rag-index',
+          name: 'Auto-Index Approved Briefs & Meeting Notes into RAG',
+          trigger: 'When a project brief or meeting summary is saved',
+          action: 'Chunk and add to project semantic knowledge base',
+          enabled: true
+        },
+        {
+          id: 'auto-followup',
+          name: 'Create Follow-Up Reminder for Unanswered Questions',
+          trigger: 'When clarification questions remain open',
+          action: 'Add follow-up item due in 48 hours',
+          enabled: true
+        }
+      ],
+      activityLog: saved?.activityLog || [],
+      integrationsCatalog: INTEGRATION_CATALOG.map((app) => ({
+        ...app,
+        connected: false,
+        oauthConfigured: false,
+        accountLabel: null,
+        lastSyncedAt: null
+      })),
       oauthStatus: {
         googleOAuthConfigured: false,
         microsoftOAuthConfigured: false,
         connected: { google: false, microsoft: false }
-      },
-      busy: false,
-      statusMessage: ''
+      }
     };
   },
 
@@ -108,6 +147,19 @@ export const useWorkspaceStore = defineStore('workspace', {
       if (!p) return 0;
       const idx = LIFECYCLE_STAGES.indexOf(p.stage);
       return idx >= 0 ? idx : 3;
+    },
+
+    connectedAppsCount: (state) => state.integrationsCatalog.filter((a) => a.connected).length,
+
+    tasksDueToday: (state) => {
+      const today = new Date().toISOString().slice(0, 10);
+      return state.tasks.filter((t) => t.status !== 'Completed' && t.dueDate && t.dueDate <= today);
+    },
+
+    unansweredMessagesCount: (state) => {
+      const emailCount = state.emails.filter((e) => e.folder !== 'sent' && !e.replied).length;
+      const chatCount = state.messages.filter((m) => !m.resolved).length;
+      return emailCount + chatCount;
     }
   },
 
@@ -116,8 +168,31 @@ export const useWorkspaceStore = defineStore('workspace', {
       saveState(this);
     },
 
+    toggleSidebar() {
+      this.sidebarCollapsed = !this.sidebarCollapsed;
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(SIDEBAR_KEY, this.sidebarCollapsed ? '1' : '0');
+        }
+      } catch {
+        /* ignore */
+      }
+    },
+
     setModule(mod) {
       this.activeModule = mod;
+    },
+
+    logActivity(title, category = 'Workspace', detail = '') {
+      this.activityLog.unshift({
+        id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        category,
+        detail,
+        at: new Date().toISOString()
+      });
+      this.activityLog = this.activityLog.slice(0, 50);
+      this.persist();
     },
 
     selectProject(id) {
@@ -130,19 +205,97 @@ export const useWorkspaceStore = defineStore('workspace', {
       if (p) {
         p.stage = stage;
         if (stage === 'Project Completion') p.status = 'Completed';
+        this.logActivity(`Project moved to ${stage}`, 'Project', p.name);
         this.persist();
       }
     },
 
-    async refreshOAuthStatus() {
+    async refreshIntegrations() {
       try {
-        const res = await fetch('/api/email?action=status');
+        const res = await fetch('/api/integrations/catalog');
         if (res.ok) {
-          this.oauthStatus = await res.json();
+          const data = await res.json();
+          if (Array.isArray(data.apps)) {
+            this.integrationsCatalog = data.apps;
+          }
+          this.oauthStatus = {
+            googleOAuthConfigured: Boolean(data.googleOAuthConfigured),
+            microsoftOAuthConfigured: Boolean(data.microsoftOAuthConfigured),
+            connected: {
+              google: data.apps?.some((a) => a.id === 'gmail' && a.connected) || false,
+              microsoft: data.apps?.some((a) => a.id === 'outlook' && a.connected) || false
+            }
+          };
         }
       } catch {
         /* offline */
       }
+    },
+
+    saveBriefToLibrary({ analysis, requestText, clientName = 'Client' }) {
+      const entry = {
+        id: `brief-${Date.now()}`,
+        title: analysis?.brief?.projectTitle || 'Untitled Brief',
+        clientName,
+        requestText,
+        analysis,
+        createdAt: new Date().toISOString()
+      };
+      this.briefs.unshift(entry);
+
+      if (clientName && clientName !== 'Client') {
+        this.upsertClient({ name: clientName });
+      }
+
+      if (this.automations.find((a) => a.id === 'auto-rag-index')?.enabled) {
+        const briefText = [
+          entry.title,
+          analysis.brief?.summary || '',
+          ...(analysis.confirmed || []).map((c) => `${c.point}: "${c.quote}"`)
+        ].join('\n');
+        this.ragChunks.push(
+          ...chunkDocument({
+            docId: entry.id,
+            title: `Brief: ${entry.title}`,
+            text: briefText,
+            sourceType: 'brief'
+          })
+        );
+      }
+
+      this.logActivity(`Saved project brief: ${entry.title}`, 'BriefReady');
+      this.persist();
+      return entry;
+    },
+
+    upsertClient({ name, email = '', company = '', notes = '' }) {
+      const clean = String(name || '').trim();
+      if (!clean) return null;
+      const existing = this.clients.find((c) => c.name.toLowerCase() === clean.toLowerCase());
+      if (existing) {
+        if (email) existing.email = email;
+        if (company) existing.company = company;
+        if (notes) existing.notes = notes;
+        this.persist();
+        return existing;
+      }
+      const created = {
+        id: `cli-${Date.now()}`,
+        name: clean,
+        email,
+        company,
+        notes,
+        createdAt: new Date().toISOString()
+      };
+      this.clients.unshift(created);
+      this.logActivity(`Added client: ${clean}`, 'Clients');
+      this.persist();
+      return created;
+    },
+
+    removeClient(id) {
+      this.clients = this.clients.filter((c) => c.id !== id);
+      this.persist();
     },
 
     async createProjectFromBriefReady({ analysis, requestText, clientName, budget, dueDate, defaultAssignee }) {
@@ -165,29 +318,32 @@ export const useWorkspaceStore = defineStore('workspace', {
       this.projects.unshift(data.project);
       this.tasks.unshift(...data.tasks);
       this.selectedProjectId = data.project.id;
+      this.upsertClient({ name: clientName || 'Client' });
 
-      // Index confirmed brief into RAG knowledge base automatically
       const briefText = [
         data.project.name,
         analysis.brief?.summary || '',
         ...(analysis.confirmed || []).map((c) => `${c.point}: "${c.quote}"`),
         ...(analysis.brief?.deliverables || []).map((d) => `Deliverable: ${d.title} - ${d.task || ''}`)
       ].join('\n');
-      const briefChunks = chunkDocument({
-        docId: `brief-${data.project.id}`,
-        title: `Brief: ${data.project.name}`,
-        text: briefText,
-        sourceType: 'brief',
-        projectId: data.project.id
-      });
-      this.ragChunks.push(...briefChunks);
+      this.ragChunks.push(
+        ...chunkDocument({
+          docId: `brief-${data.project.id}`,
+          title: `Brief: ${data.project.name}`,
+          text: briefText,
+          sourceType: 'brief',
+          projectId: data.project.id
+        })
+      );
+
+      this.logActivity(`Created project "${data.project.name}" with ${data.tasks.length} tasks`, 'Projects');
       this.persist();
       return data;
     },
 
     addTask(task) {
       const item = {
-        id: `task-${Date.now()}`,
+        id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
         projectId: task.projectId || this.selectedProject?.id || null,
         title: task.title,
         description: task.description || '',
@@ -195,7 +351,7 @@ export const useWorkspaceStore = defineStore('workspace', {
         priority: task.priority || 'medium',
         status: task.status || 'To Do',
         startDate: task.startDate || new Date().toISOString().slice(0, 10),
-        dueDate: task.dueDate || new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 10),
+        dueDate: task.dueDate || new Date(Date.now() + 5 * 24 * 3600 * 1000).toISOString().slice(0, 10),
         estimatedHours: Number(task.estimatedHours) || 4,
         dependsOnTaskIds: task.dependsOnTaskIds || [],
         evidenceQuote: task.evidenceQuote || null,
@@ -203,9 +359,7 @@ export const useWorkspaceStore = defineStore('workspace', {
         createdAt: new Date().toISOString()
       };
       this.tasks.unshift(item);
-      if (item.projectId) {
-        this.setProjectStage(item.projectId, 'Project Execution');
-      }
+      this.logActivity(`Added task: ${item.title}`, 'Tasks');
       this.persist();
       return item;
     },
@@ -245,6 +399,7 @@ export const useWorkspaceStore = defineStore('workspace', {
       };
       this.invoices.unshift(inv);
       if (projectId) this.setProjectStage(projectId, 'Invoicing');
+      this.logActivity(`Created invoice ${inv.id} ($${inv.amount})`, 'Billing');
       this.persist();
       return inv;
     },
@@ -254,6 +409,7 @@ export const useWorkspaceStore = defineStore('workspace', {
       if (inv) {
         inv.status = 'Paid';
         if (inv.projectId) this.setProjectStage(inv.projectId, 'Project Completion');
+        this.logActivity(`Marked invoice ${inv.id} as Paid`, 'Billing');
         this.persist();
       }
     },
@@ -264,6 +420,7 @@ export const useWorkspaceStore = defineStore('workspace', {
         provider: email.provider || 'workspace',
         folder: email.folder || 'inbox',
         important: Boolean(email.important),
+        replied: email.folder === 'sent',
         from: email.from || 'client@example.com',
         to: email.to || 'me@studio.dev',
         subject: email.subject || 'Client Request',
@@ -271,8 +428,50 @@ export const useWorkspaceStore = defineStore('workspace', {
         body: email.body || ''
       };
       this.emails.unshift(entry);
+      this.logActivity(`Email ${entry.folder === 'sent' ? 'approved/sent' : 'imported'}: ${entry.subject}`, 'Email');
       this.persist();
       return entry;
+    },
+
+    addChatThread({ platform = 'Slack', channel = '#client-project', sender = 'Client', text }) {
+      const item = {
+        id: `msg-${Date.now()}`,
+        platform,
+        channel,
+        sender,
+        text,
+        resolved: false,
+        analysis: null,
+        createdAt: new Date().toISOString()
+      };
+      this.messages.unshift(item);
+      this.logActivity(`Added ${platform} conversation in ${channel}`, 'Messages');
+      this.persist();
+      return item;
+    },
+
+    addFollowUp({ client = 'Client', topic, dueDate, channel = 'Email' }) {
+      const item = {
+        id: `fu-${Date.now()}`,
+        client,
+        topic,
+        channel,
+        dueDate: dueDate || new Date(Date.now() + 2 * 24 * 3600 * 1000).toISOString().slice(0, 10),
+        done: false,
+        createdAt: new Date().toISOString()
+      };
+      this.followUps.unshift(item);
+      this.logActivity(`Scheduled follow-up for ${client}`, 'Follow-ups');
+      this.persist();
+      return item;
+    },
+
+    toggleFollowUp(id) {
+      const item = this.followUps.find((f) => f.id === id);
+      if (item) {
+        item.done = !item.done;
+        this.persist();
+      }
     },
 
     addCalendarEvent(ev) {
@@ -288,7 +487,7 @@ export const useWorkspaceStore = defineStore('workspace', {
         prefillUrl: ev.prefillUrl || ''
       };
       this.calendarEvents.push(item);
-      if (item.projectId) this.setProjectStage(item.projectId, 'Scheduling');
+      this.logActivity(`Scheduled calendar event: ${item.title}`, 'Calendar');
       this.persist();
       return item;
     },
@@ -300,25 +499,29 @@ export const useWorkspaceStore = defineStore('workspace', {
 
     saveMeetingSummary(summaryObj) {
       this.meetings.unshift(summaryObj);
-      const chunks = chunkDocument({
-        docId: summaryObj.id,
-        title: `Meeting: ${summaryObj.title}`,
-        text: [
-          summaryObj.summary,
-          ...(summaryObj.decisions || []).map((d) => `Decision: ${d}`),
-          ...(summaryObj.actionItems || []).map((a) => `Action: ${a.title}`),
-          ...(summaryObj.unresolvedQuestions || []).map((q) => `Open Question: ${q}`)
-        ].join('\n'),
-        sourceType: 'meeting',
-        projectId: summaryObj.projectId || this.selectedProject?.id || null
-      });
-      this.ragChunks.push(...chunks);
+      if (this.automations.find((a) => a.id === 'auto-rag-index')?.enabled) {
+        const chunks = chunkDocument({
+          docId: summaryObj.id,
+          title: `Meeting: ${summaryObj.title}`,
+          text: [
+            summaryObj.summary,
+            ...(summaryObj.decisions || []).map((d) => `Decision: ${d}`),
+            ...(summaryObj.actionItems || []).map((a) => `Action: ${a.title}`),
+            ...(summaryObj.unresolvedQuestions || []).map((q) => `Open Question: ${q}`)
+          ].join('\n'),
+          sourceType: 'meeting',
+          projectId: summaryObj.projectId || this.selectedProject?.id || null
+        });
+        this.ragChunks.push(...chunks);
+      }
+      this.logActivity(`Summarized meeting: ${summaryObj.title}`, 'Meetings');
       this.persist();
     },
 
     addUploadedDocument({ document, chunks }) {
       this.documents.unshift(document);
       this.ragChunks.push(...chunks);
+      this.logActivity(`Uploaded & indexed document: ${document.title}`, 'Documents');
       this.persist();
     },
 
@@ -326,6 +529,14 @@ export const useWorkspaceStore = defineStore('workspace', {
       this.documents = this.documents.filter((d) => d.id !== docId);
       this.ragChunks = this.ragChunks.filter((c) => c.docId !== docId);
       this.persist();
+    },
+
+    toggleAutomation(id) {
+      const a = this.automations.find((x) => x.id === id);
+      if (a) {
+        a.enabled = !a.enabled;
+        this.persist();
+      }
     }
   }
 });

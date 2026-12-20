@@ -4,8 +4,16 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/compare",
+      "destination": "/api/scope-change"
+    },
+    {
       "source": "/api/oauth/:oauthProvider/:oauthAction",
       "destination": "/api/email?oauthProvider=:oauthProvider&oauthAction=:oauthAction"
+    },
+    {
+      "source": "/api/integrations/:integrationAction",
+      "destination": "/api/email?integrationAction=:integrationAction"
     },
     { "source": "/((?!api/.*).*)", "destination": "/index.html" }
   ]

@@ -21,6 +21,7 @@ import projectsHandler from '../api/projects.js';
 import calendarHandler from '../api/calendar.js';
 import meetingsHandler from '../api/meetings.js';
 import documentsHandler from '../api/documents.js';
+import multimodalHandler from '../api/multimodal.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -162,6 +163,11 @@ export function createApp() {
   app.all('/api/calendar', (req, res) => calendarHandler(req, res));
   app.all('/api/meetings', (req, res) => meetingsHandler(req, res));
   app.all('/api/documents', (req, res) => documentsHandler(req, res));
+  app.all('/api/multimodal', (req, res) => multimodalHandler(req, res));
+  app.all('/api/integrations/:integrationAction', (req, res) => {
+    req.query = { ...req.query, integrationAction: req.params.integrationAction };
+    return emailHandler(req, res);
+  });
 
   // Serve built frontend in production
   const distDir = path.resolve(__dirname, '../dist');

@@ -10,55 +10,47 @@
       </div>
 
       <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <TiltCard3D accent="lime" class="h-full">
-          <div class="p-5 flex flex-col justify-between h-full">
-            <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
-              Confirmed Facts
-            </span>
-            <div class="text-3xl font-grotesk font-bold text-white mt-3">
-              {{ store.analysis.confirmed.filter((c) => c.userStatus !== 'rejected').length }}
-            </div>
-            <span class="text-[11px] text-[#93A0C0] mt-1">Verbatim evidence attached</span>
+        <div class="rounded-2xl bg-[#080C18] border border-[#D4FF24]/30 p-5 flex flex-col justify-between">
+          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+            Confirmed
+          </span>
+          <div class="text-3xl font-grotesk font-bold text-white mt-3">
+            {{ store.analysis.confirmed.filter((c) => c.userStatus !== 'rejected').length }}
           </div>
-        </TiltCard3D>
+          <span class="text-[11px] text-[#93A0C0] mt-1">Verified quotes</span>
+        </div>
 
-        <TiltCard3D accent="cobalt" class="h-full">
-          <div class="p-5 flex flex-col justify-between h-full">
-            <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#93B8FF]">
-              Unclear Wording
-            </span>
-            <div class="text-3xl font-grotesk font-bold text-white mt-3">
-              {{ store.analysis.unclear.filter((u) => u.userStatus === 'pending').length }}
-            </div>
-            <span class="text-[11px] text-[#93A0C0] mt-1">Ambiguous phrases flagged</span>
+        <div class="rounded-2xl bg-[#080C18] border border-[#1558C9]/35 p-5 flex flex-col justify-between">
+          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#93B8FF]">
+            Unclear
+          </span>
+          <div class="text-3xl font-grotesk font-bold text-white mt-3">
+            {{ store.analysis.unclear.filter((u) => u.userStatus === 'pending').length }}
           </div>
-        </TiltCard3D>
+          <span class="text-[11px] text-[#93A0C0] mt-1">Ambiguous terms</span>
+        </div>
 
-        <TiltCard3D accent="cobalt" class="h-full">
-          <div class="p-5 flex flex-col justify-between h-full">
-            <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#FF8FA3]">
-              Missing Decisions
-            </span>
-            <div class="text-3xl font-grotesk font-bold text-white mt-3">
-              {{ store.analysis.missing.filter((m) => m.userStatus === 'missing').length }}
-            </div>
-            <span class="text-[11px] text-[#93A0C0] mt-1">Gaps marked explicitly</span>
+        <div class="rounded-2xl bg-[#080C18] border border-[#FF4D6D]/35 p-5 flex flex-col justify-between">
+          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#FF8FA3]">
+            Missing
+          </span>
+          <div class="text-3xl font-grotesk font-bold text-white mt-3">
+            {{ store.analysis.missing.filter((m) => m.userStatus === 'missing').length }}
           </div>
-        </TiltCard3D>
+          <span class="text-[11px] text-[#93A0C0] mt-1">Open decisions</span>
+        </div>
 
-        <TiltCard3D accent="lime" class="h-full">
-          <div class="p-5 flex flex-col justify-between h-full">
-            <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
-              Quote Integrity
-            </span>
-            <div class="text-3xl font-grotesk font-bold text-[#D4FF24] mt-3">
-              100%
-            </div>
-            <span class="text-[11px] text-[#93A0C0] mt-1">
-              {{ store.analysis.quoteGuard.rejectedCount }} rejected by Guard
-            </span>
+        <div class="rounded-2xl bg-[#080C18] border border-[#D4FF24]/30 p-5 flex flex-col justify-between">
+          <span class="text-[10px] font-mono-code uppercase tracking-wider text-[#D4FF24]">
+            Quote Guard
+          </span>
+          <div class="text-3xl font-grotesk font-bold text-[#D4FF24] mt-3">
+            100%
           </div>
-        </TiltCard3D>
+          <span class="text-[11px] text-[#93A0C0] mt-1">
+            {{ store.analysis.quoteGuard.rejectedCount }} rejected
+          </span>
+        </div>
       </div>
     </div>
 
@@ -91,14 +83,24 @@
         </button>
       </div>
 
-      <button
-        type="button"
-        @click="$emit('openExport')"
-        class="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/15 text-xs font-medium text-white hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
-      >
-        <Download class="w-3.5 h-3.5" />
-        Copy / Export Brief
-      </button>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          @click="saveCurrentBrief"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-[#080C18] text-xs font-medium text-[#D4FF24] hover:border-[#D4FF24] transition-colors"
+        >
+          {{ briefSaved ? 'Saved ✓' : 'Save Brief' }}
+        </button>
+
+        <button
+          type="button"
+          @click="$emit('openExport')"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#1558C9]/60 bg-[#1558C9]/15 text-xs font-medium text-white hover:border-[#D4FF24] hover:text-[#D4FF24] transition-colors"
+        >
+          <Download class="w-3.5 h-3.5" />
+          Copy / Export Brief
+        </button>
+      </div>
     </div>
 
     <!-- Active Panel -->
@@ -116,7 +118,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import {
   ArrowLeftRight,
   Bot,
@@ -129,8 +131,8 @@ import {
   Sparkles
 } from 'lucide-vue-next';
 import { useBriefStore } from '@/stores/briefStore';
+import { useWorkspaceStore } from '@/stores/workspaceStore';
 import ReadinessOrb3D from './ReadinessOrb3D.vue';
-import TiltCard3D from './TiltCard3D.vue';
 import ClassificationBoard from './ClassificationBoard.vue';
 import BriefEditor from './BriefEditor.vue';
 import ClarificationAgent from './ClarificationAgent.vue';
@@ -143,6 +145,21 @@ import FutureScopePanel from './FutureScopePanel.vue';
 defineEmits(['openExport', 'previewClient']);
 
 const store = useBriefStore();
+const ws = useWorkspaceStore();
+const briefSaved = ref(false);
+
+function saveCurrentBrief() {
+  if (!store.analysis) return;
+  ws.saveBriefToLibrary({
+    analysis: store.analysis,
+    requestText: store.requestText,
+    clientName: store.projectContext || ws.selectedProject?.clientName || 'Client'
+  });
+  briefSaved.value = true;
+  setTimeout(() => {
+    briefSaved.value = false;
+  }, 2500);
+}
 
 const tabs = computed(() => [
   {

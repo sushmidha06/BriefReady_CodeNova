@@ -21,7 +21,7 @@
         <div class="md:col-span-3 space-y-2.5">
           <div class="text-[10px] font-mono-code uppercase tracking-[0.22em] text-[#D4FF24]">Workspace</div>
           <ul class="space-y-1.5 text-xs text-[#A8B4D4]">
-            <li><button type="button" @click="go('dashboard')" class="hover:text-[#D4FF24] transition-colors">Dashboard</button></li>
+            <li><button type="button" @click="go('home')" class="hover:text-[#D4FF24] transition-colors">Home Dashboard</button></li>
             <li><button type="button" @click="go('clarify')" class="hover:text-[#D4FF24] transition-colors">BriefReady Clarifier</button></li>
             <li><button type="button" @click="go('projects')" class="hover:text-[#D4FF24] transition-colors">Projects &amp; Tasks</button></li>
             <li><button type="button" @click="go('integrations')" class="hover:text-[#D4FF24] transition-colors">Integrations</button></li>

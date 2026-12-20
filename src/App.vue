@@ -8,7 +8,11 @@
   />
 
   <div v-else class="flex h-screen overflow-hidden bg-[#030407] text-[#F5F7FF]">
-    <SidebarNav :mobile-open="mobileSidebarOpen" @close-mobile="mobileSidebarOpen = false" />
+    <SidebarNav
+      :mobile-open="mobileSidebarOpen"
+      @close-mobile="mobileSidebarOpen = false"
+      @open-copilot="chatOpen = true"
+    />
 
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
       <Navbar
@@ -19,20 +23,52 @@
       />
 
       <main id="workspace-hub" class="flex-1 overflow-y-auto">
-        <PlatformDashboardView v-if="ws.activeModule === 'dashboard'" />
+        <HomeDashboardView v-if="ws.activeModule === 'home'" />
 
+        <!-- BriefReady Core Request Analyzer + Results -->
         <template v-else-if="ws.activeModule === 'clarify'">
-          <HeroSection @try-demo="runPdfDemo" />
           <RequestWorkspace />
           <AnalysisDashboard @open-export="exportOpen = true" @preview-client="openClientPreview" />
         </template>
 
-        <ProjectWorkspace v-else-if="ws.activeModule === 'projects'" />
-        <EmailAgentView v-else-if="ws.activeModule === 'email'" />
+        <!-- Direct Sidebar Sub-Pages for BriefReady Tools (preserving every feature) -->
+        <div v-else-if="isBriefReadySubModule" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <div v-if="!store.hasAnalysis" class="rounded-2xl bg-[#080C18] border border-white/10 p-10 text-center space-y-3">
+            <h2 class="text-lg font-grotesk font-bold text-white">No Active Brief Analyzed Yet</h2>
+            <p class="text-xs text-[#93A0C0] max-w-md mx-auto">
+              Analyze a client message, screenshot, PDF/DOCX, or voice note first to use this tool.
+            </p>
+            <button type="button" @click="ws.setModule('clarify')" class="lime-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase">
+              Analyze Client Request
+            </button>
+          </div>
+          <template v-else>
+            <ClarificationAgent v-if="ws.activeModule === 'clarification-agent'" />
+            <ScopeChangeTracker v-else-if="ws.activeModule === 'scope-change'" />
+            <div v-else-if="ws.activeModule === 'readiness'" class="space-y-6">
+              <div class="max-w-md">
+                <ReadinessOrb3D :score="store.readinessScore" :status="store.readinessStatus" />
+              </div>
+              <ConflictsAndWarnings />
+            </div>
+            <TraceabilityMatrix v-else-if="ws.activeModule === 'traceability'" />
+          </template>
+        </div>
+
+        <!-- Workspace & Communication & Productivity Modules -->
+        <ProjectWorkspace v-else-if="ws.activeModule === 'projects' || ws.activeModule === 'tasks'" />
         <CalendarAgentView v-else-if="ws.activeModule === 'calendar'" />
-        <MeetingAssistantView v-else-if="ws.activeModule === 'meetings'" />
+        <ClientsView v-else-if="ws.activeModule === 'clients'" />
         <KnowledgeHubView v-else-if="ws.activeModule === 'documents'" />
+        <EmailAgentView v-else-if="ws.activeModule === 'email'" />
+        <MessagesView v-else-if="ws.activeModule === 'messages'" />
+        <MeetingAssistantView v-else-if="ws.activeModule === 'meetings'" />
+        <FollowUpsView v-else-if="ws.activeModule === 'follow-ups'" />
         <IntegrationsView v-else-if="ws.activeModule === 'integrations'" />
+        <ProductivityPagesView
+          v-else-if="['briefs', 'automations', 'activity', 'reports'].includes(ws.activeModule)"
+          :mode="ws.activeModule"
+        />
 
         <ArchitectureFooter />
       </main>
@@ -44,21 +80,29 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
-import { PRESET_REQUESTS, useBriefStore } from '@/stores/briefStore';
+import { computed, onMounted, ref } from 'vue';
+import { useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import SidebarNav from '@/components/SidebarNav.vue';
 import Navbar from '@/components/Navbar.vue';
-import PlatformDashboardView from '@/components/PlatformDashboardView.vue';
-import HeroSection from '@/components/HeroSection.vue';
+import HomeDashboardView from '@/components/HomeDashboardView.vue';
 import RequestWorkspace from '@/components/RequestWorkspace.vue';
 import AnalysisDashboard from '@/components/AnalysisDashboard.vue';
+import ClarificationAgent from '@/components/ClarificationAgent.vue';
+import ScopeChangeTracker from '@/components/ScopeChangeTracker.vue';
+import ConflictsAndWarnings from '@/components/ConflictsAndWarnings.vue';
+import ReadinessOrb3D from '@/components/ReadinessOrb3D.vue';
+import TraceabilityMatrix from '@/components/TraceabilityMatrix.vue';
 import ProjectWorkspace from '@/components/ProjectWorkspace.vue';
-import EmailAgentView from '@/components/EmailAgentView.vue';
 import CalendarAgentView from '@/components/CalendarAgentView.vue';
-import MeetingAssistantView from '@/components/MeetingAssistantView.vue';
+import ClientsView from '@/components/ClientsView.vue';
 import KnowledgeHubView from '@/components/KnowledgeHubView.vue';
+import EmailAgentView from '@/components/EmailAgentView.vue';
+import MessagesView from '@/components/MessagesView.vue';
+import MeetingAssistantView from '@/components/MeetingAssistantView.vue';
+import FollowUpsView from '@/components/FollowUpsView.vue';
 import IntegrationsView from '@/components/IntegrationsView.vue';
+import ProductivityPagesView from '@/components/ProductivityPagesView.vue';
 import ArchitectureFooter from '@/components/ArchitectureFooter.vue';
 import ExportModal from '@/components/ExportModal.vue';
 import ChatbotWidget from '@/components/ChatbotWidget.vue';
@@ -71,7 +115,12 @@ const chatOpen = ref(false);
 const mobileSidebarOpen = ref(false);
 const clientPayload = ref(null);
 
+const isBriefReadySubModule = computed(() =>
+  ['clarification-agent', 'scope-change', 'readiness', 'traceability'].includes(ws.activeModule)
+);
+
 onMounted(() => {
+  ws.refreshIntegrations();
   try {
     const params = new URLSearchParams(window.location.search);
     if (params.get('clientMode') === '1' && params.get('brief')) {
@@ -80,7 +129,6 @@ onMounted(() => {
       clientPayload.value = JSON.parse(json);
     } else if (params.get('oauth')) {
       ws.setModule('integrations');
-      ws.refreshOAuthStatus();
     }
   } catch {
     clientPayload.value = null;
@@ -111,13 +159,5 @@ function applyClientAnswers(answeredQuestions) {
     }
   }
   clientPayload.value = null;
-}
-
-async function runPdfDemo() {
-  ws.setModule('clarify');
-  store.loadPreset(PRESET_REQUESTS[0]);
-  await store.runAnalysis();
-  const el = document.getElementById('workspace');
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 </script>
