@@ -52,7 +52,7 @@
     ></div>
 
     <div class="flex-1 flex items-center">
-      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-10 lg:py-14">
+      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-8 lg:py-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <!-- Editorial Left Column -->
           <div class="lg:col-span-6 relative z-10">

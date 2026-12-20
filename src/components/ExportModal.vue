@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="open"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+    class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
     @click.self="$emit('close')"
   >
     <div class="glass-panel-lime w-full max-w-3xl rounded-3xl p-6 sm:p-7 space-y-5 relative">

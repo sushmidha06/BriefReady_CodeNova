@@ -39,10 +39,11 @@
       <button
         type="button"
         @click="ws.setModule('clarify')"
-        class="lime-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider"
+        class="lime-btn shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider"
       >
         <Plus class="w-3.5 h-3.5" />
-        New Client Request
+        <span class="hidden sm:inline">New Client Request</span>
+        <span class="sm:hidden">New Brief</span>
       </button>
     </div>
   </header>

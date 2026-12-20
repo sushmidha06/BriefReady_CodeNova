@@ -1,5 +1,5 @@
 <template>
-  <div class="no-print fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+  <div class="no-print fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
     <!-- Chat Drawer Panel -->
     <transition
       enter-active-class="transition duration-200 ease-out"
