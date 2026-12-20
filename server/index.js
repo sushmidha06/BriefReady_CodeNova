@@ -16,6 +16,7 @@ import {
 } from '../shared/analyzer.js';
 import { generateChatReply } from '../shared/chatbot.js';
 import { checkRateLimitAsync, validateSubmissionGuard } from './rateLimit.js';
+import { getConfiguredLLMProviders } from '../shared/llm.js';
 import emailHandler from '../api/email.js';
 import projectsHandler from '../api/projects.js';
 import calendarHandler from '../api/calendar.js';
@@ -52,10 +53,14 @@ export function createApp() {
   });
 
   app.get('/api/health', (req, res) => {
+    const providers = getConfiguredLLMProviders();
     res.json({
       ok: true,
       service: 'BriefReady API',
       storage: 'stateless-no-retention',
+      adaptionConfigured: providers.some((p) => p.provider === 'adaption'),
+      primaryProvider: providers[0]?.provider || 'rule-engine',
+      configuredProviders: providers.map((p) => p.provider),
       timestamp: new Date().toISOString()
     });
   });

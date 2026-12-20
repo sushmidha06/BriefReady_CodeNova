@@ -54,6 +54,16 @@
       </div>
     </div>
 
+    <!-- Engine Mode & Zod Rejection Disclosure -->
+    <div
+      v-if="store.analysis.engine?.fallbackNotice"
+      role="status"
+      class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-xs text-amber-200 flex items-center justify-between gap-3"
+    >
+      <span>{{ store.analysis.engine.fallbackNotice }}</span>
+      <span class="font-mono-code text-[10px] uppercase shrink-0">Zod Fallback</span>
+    </div>
+
     <!-- Navigation Tabs + Export Trigger -->
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-3">
       <div class="flex flex-wrap gap-2" role="tablist" aria-label="BriefReady Workspace Sections">

@@ -159,9 +159,12 @@ BriefReady runs out of the box using its deterministic rule engine with zero API
 | Variable | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `PORT` | No | `3001` | Port for the Express server |
-| `ANTHROPIC_API_KEY` | No | — | Optional Anthropic Claude LLM key for `shared/llm.js` |
-| `OPENAI_API_KEY` | No | — | Optional OpenAI key (`shared/llm.js`, Vision OCR, Whisper audio) |
-| `GROQ_API_KEY` | No | — | Optional Groq key (`shared/llm.js`, Whisper audio fallback) |
+| `ADAPTION_API_KEY` / `TOGETHER_API_KEY` | No | — | Primary **Adaption** (Adaptive Data → Together AI LoRA) Tanglish model key |
+| `ADAPTION_MODEL` | No | `meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo` | Fine-tuned Tanglish LoRA model slug or Hugging Face/Together endpoint model |
+| `ADAPTION_ENDPOINT` | No | `https://api.together.xyz/v1/chat/completions` | OpenAI-compatible inference URL serving the Adaption-tuned model |
+| `ANTHROPIC_API_KEY` | No | — | Optional Anthropic Claude LLM fallback key for `shared/llm.js` |
+| `OPENAI_API_KEY` | No | — | Optional OpenAI fallback (`shared/llm.js`, Vision OCR, Whisper audio) |
+| `GROQ_API_KEY` | No | — | Optional Groq fallback (`shared/llm.js`, Whisper audio fallback) |
 | `UPSTASH_REDIS_REST_URL` / `TOKEN` | No | — | Optional Upstash Redis / Vercel KV REST credentials for hashed-IP rate limiting |
 
 ---
@@ -169,8 +172,8 @@ BriefReady runs out of the box using its deterministic rule engine with zero API
 ## AI Use, Privacy Limits & Known Limits (Disclosures)
 
 ### AI Use Disclosure
-- **Hybrid Architecture**: BriefReady combines a deterministic rule engine (`shared/rules.js`, `shared/analyzer.js`) with an optional multi-provider LLM wrapper (`shared/llm.js` supporting Anthropic, OpenAI, and Groq).
-- **Evidence Quote Guard**: Every quote returned by rules or an LLM is verified verbatim against the source request (`shared/quoteGuard.js`). Unverified quotes are rejected before display.
+- **Adaption Tanglish Architecture & Hybrid Pipeline**: BriefReady pairs an offline **Adaption (Adaptive Data → Together AI LoRA)** Tanglish dataset/training pipeline (`scripts/export-tanglish-dataset.mjs`) with an online `shared/llm.js` wrapper (Adaption primary, Anthropic/OpenAI/Groq fallback) feeding `LLMExtractionSchema` Zod validation BEFORE merging and our deterministic rule baseline (`shared/rules.js`, `shared/analyzer.js`).
+- **Evidence Quote Guard**: Every quote returned by rules or an LLM is verified verbatim against the source request (`shared/quoteGuard.js`). Unverified quotes or malformed LLM outputs are rejected before display/merging.
 - **Multimodal Extraction**: Screenshot/scanned-PDF OCR uses browser-side `tesseract.js` (or OpenAI Vision when configured); voice transcription uses OpenAI/Groq Whisper and fails transparently (`503`) when no speech key is set.
 - **AI Assistance**: Built with Vue 3, Three.js, Pinia, Tailwind CSS, Zod, `diff`, `tesseract.js`, `unpdf`, `mammoth`, and Vitest, with AI coding assistance used during development.
 

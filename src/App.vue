@@ -13,6 +13,7 @@
       @open-module="enterWorkspace"
       @try-demo="runLiveDemo"
     />
+    <AdaptionArchitectureSection @test-tanglish="runTanglishDemo" />
     <FeaturesCarousel3D @open-feature="enterWorkspace" />
     <ArchitectureFooter @open-module="enterWorkspace" />
     <ChatbotWidget v-model:open="chatOpen" />
@@ -91,10 +92,11 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { useBriefStore } from '@/stores/briefStore';
+import { PRESET_REQUESTS, useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import SidebarNav from '@/components/SidebarNav.vue';
 import HeroSection from '@/components/HeroSection.vue';
+import AdaptionArchitectureSection from '@/components/AdaptionArchitectureSection.vue';
 import FeaturesCarousel3D from '@/components/FeaturesCarousel3D.vue';
 import Navbar from '@/components/Navbar.vue';
 import HomeDashboardView from '@/components/HomeDashboardView.vue';
@@ -138,6 +140,14 @@ function enterWorkspace(mod = 'home') {
 }
 
 async function runLiveDemo() {
+  showLanding.value = false;
+  ws.setModule('clarify');
+  await store.runAnalysis();
+}
+
+async function runTanglishDemo() {
+  const tanglishPreset = PRESET_REQUESTS.find((p) => p.id === 'mixed-lang') || PRESET_REQUESTS[1];
+  if (tanglishPreset) store.loadPreset(tanglishPreset);
   showLanding.value = false;
   ws.setModule('clarify');
   await store.runAnalysis();

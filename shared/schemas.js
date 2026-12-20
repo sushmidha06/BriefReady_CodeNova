@@ -119,6 +119,14 @@ export const QuoteGuardAuditSchema = z.object({
   rejectedDetails: z.array(z.string())
 });
 
+export const LLMExtractionSchema = z.object({
+  confirmed: z.array(ConfirmedItemSchema).default([]),
+  unclear: z.array(UnclearItemSchema).default([]),
+  missing: z.array(MissingDecisionSchema).default([]),
+  dependencies: z.array(DependencyItemSchema).default([]),
+  questions: z.array(ClarificationQuestionSchema).default([])
+});
+
 export const AnalysisResultSchema = z.object({
   confirmed: z.array(ConfirmedItemSchema),
   unclear: z.array(UnclearItemSchema),
@@ -132,6 +140,8 @@ export const AnalysisResultSchema = z.object({
   quoteGuard: QuoteGuardAuditSchema,
   engine: z.object({
     mode: z.enum(['rule-engine', 'llm-verified']),
+    provider: z.string().default('rules'),
+    fallbackNotice: z.string().default(''),
     projectType: z.string().default('general'),
     mixedLanguageDetected: z.boolean().default(false),
     aiDisclosed: z.boolean().default(true),

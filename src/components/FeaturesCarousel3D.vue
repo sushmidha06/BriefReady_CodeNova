@@ -202,6 +202,19 @@ const emit = defineEmits(['openFeature']);
 
 const features = [
   {
+    id: 'adaption-tanglish',
+    eyebrow: 'Adaption Tool',
+    titleTop: 'Adaption',
+    titleBottom: 'Tanglish Model',
+    metricTag: 'LoRA + Quote Guard',
+    shortSub: 'shared/llm.js • Zod Verified',
+    description:
+      'Adaptive Data cleans & fine-tunes a Tanglish + English LoRA model hosted on Together AI, routed through shared/llm.js with Anthropic/OpenAI fallback, Zod validation, and Quote Guard.',
+    ctaLabel: 'Test Request Analyzer',
+    module: 'clarify',
+    theme: 'lime'
+  },
+  {
     id: 'quote-guard',
     eyebrow: 'Core Engine',
     titleTop: 'Evidence',
@@ -212,7 +225,7 @@ const features = [
       'Turns vague client messages into Confirmed, Unclear, and Missing requirements. Every confirmed point is strictly checked against the exact words your client wrote—zero guessing or invented features.',
     ctaLabel: 'Open Request Analyzer',
     module: 'clarify',
-    theme: 'lime'
+    theme: 'cobalt'
   },
   {
     id: 'clarification-hub',

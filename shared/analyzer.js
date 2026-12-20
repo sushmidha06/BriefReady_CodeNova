@@ -13,7 +13,7 @@ import {
 } from './rules.js';
 import { applyQuoteGuard, verifyQuoteAgainstSource } from './quoteGuard.js';
 import { callLLM } from './llm.js';
-import { AnalysisResultSchema, ScopeChangeResponseSchema } from './schemas.js';
+import { AnalysisResultSchema, LLMExtractionSchema, ScopeChangeResponseSchema } from './schemas.js';
 
 function extractContextSlice(sourceText, matchIndex, matchLength, padWords = 2) {
   const start = Math.max(0, matchIndex);
@@ -515,6 +515,8 @@ export function analyzeWithRules(requestText, optionsOrContext = '') {
     },
     engine: {
       mode: 'rule-engine',
+      provider: 'rules',
+      fallbackNotice: '',
       projectType,
       mixedLanguageDetected,
       aiDisclosed: true,
@@ -559,11 +561,25 @@ export async function analyzeClientRequest(requestText, optionsOrContext = '') {
       maxTokens: 1600
     });
 
-    const parsed = llmRes?.json;
-    if (!parsed) {
+    if (!llmRes) {
       return AnalysisResultSchema.parse(baseline);
     }
 
+    // Strict Zod validation BEFORE merging: malformed output is rejected and user is informed
+    const validatedLLM = LLMExtractionSchema.safeParse(llmRes.json);
+    if (!validatedLLM.success) {
+      return AnalysisResultSchema.parse({
+        ...baseline,
+        engine: {
+          ...baseline.engine,
+          mode: 'rule-engine',
+          provider: llmRes.provider,
+          fallbackNotice: `Model output (${llmRes.provider}) failed Zod schema validation and was rejected before merging; deterministic rule baseline returned.`
+        }
+      });
+    }
+
+    const parsed = validatedLLM.data;
     const merged = {
       ...baseline,
       confirmed: mergeUniqueByField(baseline.confirmed, parsed.confirmed, 'point'),
@@ -573,7 +589,9 @@ export async function analyzeClientRequest(requestText, optionsOrContext = '') {
       questions: mergeUniqueByField(baseline.questions, parsed.questions, 'question'),
       engine: {
         ...baseline.engine,
-        mode: 'llm-verified'
+        mode: 'llm-verified',
+        provider: llmRes.provider,
+        fallbackNotice: ''
       }
     };
 

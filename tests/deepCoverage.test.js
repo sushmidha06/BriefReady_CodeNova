@@ -11,6 +11,7 @@ import { generateChatReply } from '../shared/chatbot.js';
 import { checkRateLimitAsync, hashIp } from '../server/rateLimit.js';
 import { useBriefStore } from '../src/stores/briefStore.js';
 import { runEvaluationBenchmark } from '../scripts/run-evaluation.mjs';
+import { buildAdaptionTrainingDataset } from '../scripts/export-tanglish-dataset.mjs';
 
 const origEnv = { ...process.env };
 const origFetch = globalThis.fetch;
@@ -20,8 +21,65 @@ afterEach(() => {
   globalThis.fetch = origFetch;
 });
 
-describe('Unified LLM Wrapper (Anthropic, OpenAI, Groq) & Deep Extraction', () => {
-  it('detects Anthropic first, parses fenced JSON, and supports Anthropic in Copilot & Analyzer', async () => {
+describe('Unified LLM Wrapper (Adaption Primary, Anthropic, OpenAI, Groq Fallback) & Deep Extraction', () => {
+  it('routes Adaption Tanglish endpoint as primary provider and rejects malformed Zod output before merging', async () => {
+    process.env.ADAPTION_API_KEY = 'adaption-test-key';
+    process.env.ADAPTION_MODEL = 'tanglish-lora-v1';
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-fallback';
+
+    expect(getConfiguredLLMProvider()?.provider).toBe('adaption');
+
+    // Return malformed Zod payload from Adaption -> must be rejected BEFORE merging & user told
+    globalThis.fetch = async (url) => {
+      if (String(url).includes('api.together.xyz')) {
+        return {
+          ok: true,
+          json: async () => ({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({ confirmed: [{ id: 12345, badField: true }] })
+                }
+              }
+            ]
+          })
+        };
+      }
+      return { ok: false };
+    };
+
+    const invalidRes = await analyzeClientRequest('Website pannanum seekiram with login venum.');
+    expect(invalidRes.engine.mode).toBe('rule-engine');
+    expect(invalidRes.engine.provider).toBe('adaption');
+    expect(invalidRes.engine.fallbackNotice).toMatch(/rejected before merging/i);
+    expect(invalidRes.engine.mixedLanguageDetected).toBe(true);
+
+    // Valid Adaption primary falls back automatically to Anthropic if Adaption endpoint returns 503
+    globalThis.fetch = async (url) => {
+      if (String(url).includes('api.together.xyz')) return { ok: false, status: 503 };
+      if (String(url).includes('api.anthropic.com')) {
+        return {
+          ok: true,
+          json: async () => ({
+            content: [{ type: 'text', text: 'Fallback Anthropic response worked.' }]
+          })
+        };
+      }
+      return { ok: false };
+    };
+
+    const fallbackChat = await callLLM({ systemPrompt: 's', userPrompt: 'hello' });
+    expect(fallbackChat?.provider).toBe('anthropic');
+    expect(fallbackChat?.text).toContain('Fallback Anthropic');
+
+    const tanglishDataset = buildAdaptionTrainingDataset();
+    expect(tanglishDataset.length).toBeGreaterThanOrEqual(20);
+    expect(tanglishDataset.every((r) => r.meta.quoteVerifiedCount >= 0)).toBe(true);
+  });
+
+  it('detects Anthropic next when Adaption unset, parses fenced JSON, and supports Anthropic in Copilot & Analyzer', async () => {
+    delete process.env.ADAPTION_API_KEY;
+    delete process.env.TOGETHER_API_KEY;
     delete process.env.OPENAI_API_KEY;
     delete process.env.GROQ_API_KEY;
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test-key';

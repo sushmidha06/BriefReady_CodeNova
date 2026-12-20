@@ -1,38 +1,65 @@
 /**
  * Unified Multi-Provider LLM Wrapper for BriefReady
- * Supports:
- * - Anthropic Messages API (ANTHROPIC_API_KEY)
- * - OpenAI Chat Completions API (OPENAI_API_KEY)
- * - Groq OpenAI-Compatible API (GROQ_API_KEY)
+ * Priority order:
+ * 1. Adaption (Adaptive Data -> LoRA fine-tuned Tanglish model hosted on Together AI / Hugging Face Hub)
+ * 2. Anthropic Messages API (fallback)
+ * 3. OpenAI Chat Completions API (fallback)
+ * 4. Groq OpenAI-Compatible API (fallback)
  *
- * Returns null gracefully on missing credentials, network errors, timeouts, or bad payloads
- * so callers always degrade cleanly to the deterministic rule engine.
+ * Reads untrusted client messages strictly as DATA. Returns null cleanly on missing
+ * keys, network errors, timeouts, or bad responses so rule-engine baseline always runs.
  */
 
-export function getConfiguredLLMProvider() {
-  if (typeof process === 'undefined' || !process.env) return null;
+export function getConfiguredLLMProviders() {
+  if (typeof process === 'undefined' || !process.env) return [];
+  const providers = [];
+
+  const adaptionKey = process.env.ADAPTION_API_KEY || process.env.TOGETHER_API_KEY;
+  if (adaptionKey) {
+    providers.push({
+      provider: 'adaption',
+      apiKey: adaptionKey,
+      endpoint:
+        process.env.ADAPTION_ENDPOINT ||
+        'https://api.together.xyz/v1/chat/completions',
+      model:
+        process.env.ADAPTION_MODEL ||
+        process.env.TOGETHER_MODEL ||
+        'meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo'
+    });
+  }
+
   if (process.env.ANTHROPIC_API_KEY) {
-    return {
+    providers.push({
       provider: 'anthropic',
       apiKey: process.env.ANTHROPIC_API_KEY,
       model: process.env.ANTHROPIC_MODEL || 'claude-3-5-haiku-latest'
-    };
+    });
   }
+
   if (process.env.OPENAI_API_KEY) {
-    return {
+    providers.push({
       provider: 'openai',
       apiKey: process.env.OPENAI_API_KEY,
+      endpoint: 'https://api.openai.com/v1/chat/completions',
       model: process.env.OPENAI_MODEL || 'gpt-4o-mini'
-    };
+    });
   }
+
   if (process.env.GROQ_API_KEY) {
-    return {
+    providers.push({
       provider: 'groq',
       apiKey: process.env.GROQ_API_KEY,
+      endpoint: 'https://api.groq.com/openai/v1/chat/completions',
       model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
-    };
+    });
   }
-  return null;
+
+  return providers;
+}
+
+export function getConfiguredLLMProvider() {
+  return getConfiguredLLMProviders()[0] || null;
 }
 
 export function extractJSON(rawText) {
@@ -62,24 +89,12 @@ export function extractJSON(rawText) {
   }
 }
 
-export async function callLLM({
-  systemPrompt = '',
-  userPrompt = '',
-  messages = null,
-  jsonMode = false,
-  temperature = 0.2,
-  maxTokens = 1400,
-  timeoutMs = 12000
-} = {}) {
-  const cfg = getConfiguredLLMProvider();
-  if (!cfg) return null;
-
+async function invokeSingleProvider(
+  cfg,
+  { systemPrompt, chatMessages, jsonMode, temperature, maxTokens, timeoutMs }
+) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-  const chatMessages = Array.isArray(messages) && messages.length > 0
-    ? messages
-    : [{ role: 'user', content: userPrompt }];
 
   try {
     if (cfg.provider === 'anthropic') {
@@ -112,13 +127,13 @@ export async function callLLM({
         .join('\n')
         .trim();
       if (!text) return null;
-      return { provider: 'anthropic', model: cfg.model, text, json: jsonMode ? extractJSON(text) : null };
+      return {
+        provider: cfg.provider,
+        model: cfg.model,
+        text,
+        json: jsonMode ? extractJSON(text) : null
+      };
     }
-
-    const endpoint =
-      cfg.provider === 'groq'
-        ? 'https://api.groq.com/openai/v1/chat/completions'
-        : 'https://api.openai.com/v1/chat/completions';
 
     const payload = {
       model: cfg.model,
@@ -133,7 +148,7 @@ export async function callLLM({
       payload.response_format = { type: 'json_object' };
     }
 
-    const resp = await fetch(endpoint, {
+    const resp = await fetch(cfg.endpoint, {
       method: 'POST',
       signal: controller.signal,
       headers: {
@@ -147,10 +162,47 @@ export async function callLLM({
     const data = await resp.json();
     const text = String(data?.choices?.[0]?.message?.content || '').trim();
     if (!text) return null;
-    return { provider: cfg.provider, model: cfg.model, text, json: jsonMode ? extractJSON(text) : null };
+    return {
+      provider: cfg.provider,
+      model: cfg.model,
+      text,
+      json: jsonMode ? extractJSON(text) : null
+    };
   } catch {
     return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function callLLM({
+  systemPrompt = '',
+  userPrompt = '',
+  messages = null,
+  jsonMode = false,
+  temperature = 0.2,
+  maxTokens = 1400,
+  timeoutMs = 12000
+} = {}) {
+  const providers = getConfiguredLLMProviders();
+  if (providers.length === 0) return null;
+
+  const chatMessages =
+    Array.isArray(messages) && messages.length > 0
+      ? messages
+      : [{ role: 'user', content: userPrompt }];
+
+  for (const cfg of providers) {
+    const out = await invokeSingleProvider(cfg, {
+      systemPrompt,
+      chatMessages,
+      jsonMode,
+      temperature,
+      maxTokens,
+      timeoutMs
+    });
+    if (out) return out;
+  }
+
+  return null;
 }

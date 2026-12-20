@@ -21,11 +21,11 @@
           <button type="button" @click="$emit('startAnalyse')" class="text-[#D4FF24] transition-colors">
             Analyze Request
           </button>
+          <a href="#adaption-architecture" class="hover:text-[#D4FF24] transition-colors">
+            Adaption Arch
+          </a>
           <button type="button" @click="$emit('openModule', 'clarification-agent')" class="hover:text-[#D4FF24] transition-colors">
             Clarifications
-          </button>
-          <button type="button" @click="$emit('openModule', 'scope-change')" class="hover:text-[#D4FF24] transition-colors">
-            Scope &amp; Risk
           </button>
           <button type="button" @click="$emit('openModule', 'integrations')" class="hover:text-[#D4FF24] transition-colors">
             Integrations
@@ -58,8 +58,8 @@
           <div class="lg:col-span-6 relative z-10">
             <div class="flex items-center gap-3 mb-6">
               <span class="h-[1px] w-8 bg-[#D4FF24]"></span>
-              <span class="text-[10px] font-mono-code uppercase tracking-[0.28em] text-[#93A0C0]">
-                Evidence-Checked Requirement Engine
+              <span class="text-[10px] font-mono-code uppercase tracking-[0.24em] text-[#93A0C0]">
+                Adaption Tanglish LLM • Evidence Quote Guard
               </span>
             </div>
 
