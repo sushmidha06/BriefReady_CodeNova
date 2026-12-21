@@ -95,6 +95,56 @@ function getSessionUser(req) {
   return { id: sess.id, name: sess.name, email: sess.email };
 }
 
+export async function signInOrRegisterWithGoogleAccessToken(res, req, accessToken) {
+  const tok = String(accessToken || '').trim();
+  if (!tok) throw new Error('Google access token is required.');
+
+  const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${tok}` }
+  });
+  if (!r.ok) {
+    throw new Error(`Google rejected access token (${r.status}).`);
+  }
+  const profile = await r.json();
+  const email = normalizeEmail(profile.email);
+  if (!email) {
+    throw new Error('Google account email missing from profile.');
+  }
+
+  const vault = loadVault(req);
+  const existing = (await kvGetUser(email)) || vault[email] || localUsersFallback.get(email);
+  const record = existing
+    ? {
+        ...existing,
+        name: existing.name || profile.name || email.split('@')[0],
+        authProvider: existing.authProvider || 'google'
+      }
+    : {
+        id: `usr-${emailKey(email).slice(0, 12)}`,
+        name: profile.name || email.split('@')[0],
+        email,
+        authProvider: 'google',
+        createdAt: new Date().toISOString()
+      };
+
+  localUsersFallback.set(email, record);
+  await kvSetUser(record);
+
+  const nextVault = { ...vault, [email]: record };
+  const maxAge = 30 * 24 * 3600;
+  const sessionPayload = {
+    id: record.id,
+    name: record.name,
+    email: record.email,
+    exp: Date.now() + maxAge * 1000
+  };
+
+  appendCookieHeader(res, buildCookie('br_users_vault', encryptTokenPayload(nextVault), maxAge));
+  appendCookieHeader(res, buildCookie('br_session', encryptTokenPayload(sessionPayload), maxAge));
+
+  return { id: record.id, name: record.name, email: record.email };
+}
+
 export async function handleAuthRequest(req, res, action) {
   const { googleOAuthConfigured } = getProviderConfigStatus();
 
@@ -231,6 +281,15 @@ export async function handleAuthRequest(req, res, action) {
     const nextVault = { ...vault, [email]: updated };
     appendCookieHeader(res, buildCookie('br_users_vault', encryptTokenPayload(nextVault), 30 * 24 * 3600));
     return res.status(200).json({ ok: true, message: 'Password updated. You can now Sign In.' });
+  }
+
+  if (action === 'google-token') {
+    try {
+      const user = await signInOrRegisterWithGoogleAccessToken(res, req, body.accessToken);
+      return res.status(200).json({ ok: true, authenticated: true, user });
+    } catch (e) {
+      return res.status(401).json({ error: e.message });
+    }
   }
 
   return res.status(400).json({ error: `Unknown auth action: ${action}` });

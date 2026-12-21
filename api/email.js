@@ -8,6 +8,7 @@ import {
   extractReplyUpdates,
   generateClarificationMessageWithAI
 } from '../shared/clarificationMessaging.js';
+import { signInOrRegisterWithGoogleAccessToken } from '../shared/auth.js';
 import {
   fetchGitHubSummary,
   fetchNotionPages,
@@ -69,6 +70,9 @@ export default async function handler(req, res) {
         if (oauthProvider === 'google') {
           const tok = await exchangeGoogleCode(code, origin);
           setOAuthCookie(res, { ...tokens, google: tok });
+          if (tok?.access_token) {
+            await signInOrRegisterWithGoogleAccessToken(res, req, tok.access_token).catch(() => null);
+          }
         } else {
           const tok = await exchangeMicrosoftCode(code, origin);
           setOAuthCookie(res, { ...tokens, microsoft: tok });

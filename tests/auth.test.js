@@ -154,6 +154,42 @@ describe('BriefReady Scrypt Password Hashing & Authentication API', () => {
         cookies
       );
       expect(loginNew.status).toBe(200);
+
+      // Verified Google Token login/registration against googleapis.com userinfo
+      const origFetch = globalThis.fetch;
+      globalThis.fetch = async (url) => {
+        if (String(url).includes('googleapis.com/oauth2/v3/userinfo')) {
+          return {
+            ok: true,
+            json: async () => ({ email: 'sarathy@gmail.com', name: 'Sarathy V' })
+          };
+        }
+        return { ok: false, status: 401 };
+      };
+      try {
+        const gRes = await requestHttp(
+          server,
+          'POST',
+          '/api/auth/google-token',
+          { accessToken: 'ya29.valid-test-token' },
+          cookies
+        );
+        expect(gRes.status).toBe(200);
+        expect(gRes.body.authenticated).toBe(true);
+        expect(gRes.body.user.email).toBe('sarathy@gmail.com');
+
+        globalThis.fetch = async () => ({ ok: false, status: 401 });
+        const gBad = await requestHttp(
+          server,
+          'POST',
+          '/api/auth/google-token',
+          { accessToken: 'bad-token' },
+          cookies
+        );
+        expect(gBad.status).toBe(401);
+      } finally {
+        globalThis.fetch = origFetch;
+      }
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }

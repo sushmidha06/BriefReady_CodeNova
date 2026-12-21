@@ -591,6 +591,19 @@ export const useWorkspaceStore = defineStore('workspace', {
       return data;
     },
 
+    async signInWithGoogleToken(accessToken) {
+      const res = await fetch('/api/auth/google-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Google authentication failed.');
+      this.authUser = data.user;
+      this.logActivity(`Authenticated with Google: ${data.user.email}`, 'Auth');
+      return data.user;
+    },
+
     async signOut() {
       try {
         await fetch('/api/auth/logout', { method: 'POST' });
