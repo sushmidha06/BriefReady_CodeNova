@@ -21,24 +21,24 @@ afterEach(() => {
   globalThis.fetch = origFetch;
 });
 
-describe('Unified LLM Wrapper (Adaption Primary, Anthropic, OpenAI, Groq Fallback) & Deep Extraction', () => {
+describe('Unified LLM Wrapper (Adaption Primary, Groq Free-Tier Fallback) & Deep Extraction', () => {
   it('routes Adaption Tanglish endpoint as primary provider and rejects malformed Zod output before merging', async () => {
     process.env.ADAPTION_API_KEY = 'adaption-test-key';
     process.env.ADAPTION_MODEL = 'tanglish-lora-v1';
-    process.env.ANTHROPIC_API_KEY = 'sk-ant-fallback';
+    process.env.GROQ_API_KEY = 'gsk-fallback';
 
     expect(getConfiguredLLMProvider()?.provider).toBe('adaption');
 
     // Return malformed Zod payload from Adaption -> must be rejected BEFORE merging & user told
     globalThis.fetch = async (url) => {
-      if (String(url).includes('api.together.xyz')) {
+      if (String(url).includes('api.prod.adaptionlabs.ai')) {
         return {
           ok: true,
           json: async () => ({
             choices: [
               {
                 message: {
-                  content: JSON.stringify({ confirmed: [{ id: 12345, badField: true }] })
+                  content: JSON.stringify({ confirmed: 'not-a-list', questions: { bad: true } })
                 }
               }
             ]
@@ -54,51 +54,49 @@ describe('Unified LLM Wrapper (Adaption Primary, Anthropic, OpenAI, Groq Fallbac
     expect(invalidRes.engine.fallbackNotice).toMatch(/rejected before merging/i);
     expect(invalidRes.engine.mixedLanguageDetected).toBe(true);
 
-    // Valid Adaption primary falls back automatically to Anthropic if Adaption endpoint returns 503
+    // Valid Adaption primary falls back automatically to Groq if Adaption endpoint returns 503
     globalThis.fetch = async (url) => {
-      if (String(url).includes('api.together.xyz')) return { ok: false, status: 503 };
-      if (String(url).includes('api.anthropic.com')) {
+      if (String(url).includes('api.prod.adaptionlabs.ai')) return { ok: false, status: 503 };
+      if (String(url).includes('api.groq.com')) {
         return {
           ok: true,
-          json: async () => ({
-            content: [{ type: 'text', text: 'Fallback Anthropic response worked.' }]
-          })
+          json: async () => ({ choices: [{ message: { content: 'Fallback Groq response worked.' } }] })
         };
       }
       return { ok: false };
     };
 
     const fallbackChat = await callLLM({ systemPrompt: 's', userPrompt: 'hello' });
-    expect(fallbackChat?.provider).toBe('anthropic');
-    expect(fallbackChat?.text).toContain('Fallback Anthropic');
+    expect(fallbackChat?.provider).toBe('groq');
+    expect(fallbackChat?.text).toContain('Fallback Groq');
 
     const tanglishDataset = buildAdaptionTrainingDataset();
     expect(tanglishDataset.length).toBeGreaterThanOrEqual(20);
     expect(tanglishDataset.every((r) => r.meta.quoteVerifiedCount >= 0)).toBe(true);
   });
 
-  it('detects Anthropic next when Adaption unset, parses fenced JSON, and supports Anthropic in Copilot & Analyzer', async () => {
+  it('detects Groq next when Adaption unset, parses fenced JSON, and supports Groq in Copilot & Analyzer', async () => {
     delete process.env.ADAPTION_API_KEY;
     delete process.env.TOGETHER_API_KEY;
     delete process.env.OPENAI_API_KEY;
-    delete process.env.GROQ_API_KEY;
-    process.env.ANTHROPIC_API_KEY = 'sk-ant-test-key';
+    delete process.env.ANTHROPIC_API_KEY;
+    process.env.GROQ_API_KEY = 'gsk-test-key';
 
-    expect(getConfiguredLLMProvider()?.provider).toBe('anthropic');
+    expect(getConfiguredLLMProvider()?.provider).toBe('groq');
     expect(extractJSON('```json\n{"ok":true}\n```')).toEqual({ ok: true });
 
     globalThis.fetch = async (url, opts) => {
-      if (String(url).includes('api.anthropic.com')) {
+      if (String(url).includes('api.groq.com')) {
         const body = JSON.parse(opts.body);
         // Deep analysis prompt expects JSON
-        if (String(body.system).includes('evidence-strict')) {
+        if (String(body.messages[0].content).includes('evidence-strict')) {
           return {
             ok: true,
             json: async () => ({
-              content: [
+              choices: [
                 {
-                  type: 'text',
-                  text: JSON.stringify({
+                  message: {
+                    content: JSON.stringify({
                     confirmed: [
                       { id: 'c-llm', point: 'GDPR Audit Log', category: 'Compliance', quote: 'audit logs' },
                       { id: 'c-fake', point: 'Blockchain Wallet', category: 'Feature', quote: 'invented text not in input' }
@@ -106,7 +104,8 @@ describe('Unified LLM Wrapper (Adaption Primary, Anthropic, OpenAI, Groq Fallbac
                     unclear: [],
                     missing: [],
                     questions: []
-                  })
+                    })
+                  }
                 }
               ]
             })
@@ -115,7 +114,7 @@ describe('Unified LLM Wrapper (Adaption Primary, Anthropic, OpenAI, Groq Fallbac
         return {
           ok: true,
           json: async () => ({
-            content: [{ type: 'text', text: 'Grounded Anthropic Copilot answer based on verified quotes.' }]
+            choices: [{ message: { content: 'Grounded Groq Copilot answer based on verified quotes.' } }]
           })
         };
       }
@@ -134,13 +133,30 @@ describe('Unified LLM Wrapper (Adaption Primary, Anthropic, OpenAI, Groq Fallbac
       currentAnalysis: res
     });
     expect(chat.intent).toBe('llm_answer');
-    expect(chat.provider).toBe('anthropic');
-    expect(chat.reply).toContain('Anthropic');
+    expect(chat.provider).toBe('groq');
+    expect(chat.reply).toContain('Groq');
+  });
+
+  it('ignores pay-per-use provider keys (Anthropic / OpenAI): only free-tier providers are used', async () => {
+    delete process.env.ADAPTION_API_KEY;
+    delete process.env.TOGETHER_API_KEY;
+    delete process.env.GROQ_API_KEY;
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-ignored';
+    process.env.OPENAI_API_KEY = 'sk-ignored';
+    const called = [];
+    globalThis.fetch = async (url) => {
+      called.push(String(url));
+      return { ok: false, status: 500 };
+    };
+    expect(getConfiguredLLMProvider()).toBeNull();
+    expect(await callLLM({ systemPrompt: 's', userPrompt: 'hi' })).toBeNull();
+    expect(called).toHaveLength(0);
   });
 
   it('degrades cleanly to rule-engine if LLM fails or times out', async () => {
-    process.env.OPENAI_API_KEY = 'sk-test-fail';
+    process.env.GROQ_API_KEY = 'gsk-test-fail';
     delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.OPENAI_API_KEY;
     globalThis.fetch = async () => ({ ok: false, status: 500 });
 
     const llmOut = await callLLM({ systemPrompt: 'hi', userPrompt: 'test' });

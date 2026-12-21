@@ -1,11 +1,38 @@
 <template>
   <section id="workspace" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- Slim bar once results exist: the page is now about the results -->
+    <div v-if="compact" class="flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-lg font-grotesk font-bold text-white truncate">
+          {{ store.projectContext || 'Client request' }}
+        </h1>
+        <p class="text-xs text-[#93A0C0] mt-0.5">Highlighted quotes show exactly where each point comes from.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          @click="editing = true"
+          class="px-4 py-2 rounded-full text-xs font-medium border border-white/15 text-[#DCE7FF] hover:border-[#BFE268] hover:text-[#BFE268] transition-colors"
+        >
+          Edit request
+        </button>
+        <button
+          type="button"
+          @click="createProjectNow"
+          class="px-4 py-2 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-[#CFE0FF] hover:border-[#4B8BFF] transition-colors"
+          title="Turn the confirmed deliverables into a project with tasks"
+        >
+          Create project &amp; tasks
+        </button>
+      </div>
+    </div>
+
     <!-- Clean Header -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div v-else class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl sm:text-2xl font-grotesk font-bold text-white">Analyze Client Request</h1>
         <p class="text-xs text-[#93A0C0] mt-0.5">
-          1. Input text, images, files or voice → 2. Review quote-verified brief → 3. Ask client or export.
+          Paste what the client sent (text, screenshot, file or voice). We show what is confirmed, unclear and missing.
         </p>
       </div>
 
@@ -22,6 +49,7 @@
       </select>
     </div>
 
+    <template v-if="!compact">
     <!-- Input Mode Selector (Text | Screenshots OCR | Documents & PDFs | Voice Audio) -->
     <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#080C18] border border-white/10">
       <div class="flex flex-wrap gap-2">
@@ -134,7 +162,7 @@
         <FileUp class="w-6 h-6 text-[#BFE268]" />
         <div>
           <div class="text-sm font-semibold text-white">Upload PDF, Scanned PDF, DOCX, TXT, MD, or EML Email Export</div>
-          <p class="text-xs text-[#93A0C0]">Max 4.5 MB. Scanned PDFs automatically fall back to OCR text extraction.</p>
+          <p class="text-xs text-[#93A0C0]">Max 3 MB. Scanned PDFs automatically fall back to OCR text extraction.</p>
         </div>
       </div>
       <input
@@ -150,7 +178,7 @@
         <Mic class="w-6 h-6 text-[#BFE268]" />
         <div>
           <div class="text-sm font-semibold text-white">Upload Voice Message or Audio Recording</div>
-          <p class="text-xs text-[#93A0C0]">Supports MP3, WAV, WEBM, M4A, OGG (max 4.5 MB). Requires server speech-to-text API key; review transcript before analyzing.</p>
+          <p class="text-xs text-[#93A0C0]">Supports MP3, WAV, WEBM, M4A, OGG (max 3 MB). Requires server speech-to-text API key; review transcript before analyzing.</p>
         </div>
       </div>
       <input
@@ -168,10 +196,12 @@
       {{ extractionError }}
     </div>
 
+    </template>
+
     <!-- Main Unified Review + Side-by-Side Source Evidence Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div :class="store.hasAnalysis ? 'lg:col-span-5' : 'lg:col-span-12'">
-        <form @submit.prevent="handleSubmit" class="rounded-2xl bg-[#080C18] border border-white/10 p-6 space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div v-if="!compact" :class="store.hasAnalysis ? 'lg:col-span-5' : 'lg:col-span-12'">
+        <form @submit.prevent="handleSubmit" class="h-full rounded-2xl bg-[#080C18] border border-white/10 p-6 space-y-4">
           <div class="sr-only" aria-hidden="true">
             <label for="br-website-field">Leave blank</label>
             <input id="br-website-field" v-model="store.honeypot" type="text" tabindex="-1" autocomplete="off" />
@@ -220,48 +250,56 @@
 
           <div v-if="draftSavedToast" class="text-xs text-[#BFE268]">{{ draftSavedToast }}</div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="submit"
+              :disabled="store.isLoading"
+              class="lime-btn inline-flex flex-1 sm:flex-none items-center justify-center gap-2 px-7 py-3 rounded-full text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+            >
+              <Sparkles class="w-4 h-4" />
+              {{ store.isLoading ? 'Analyzing...' : store.hasAnalysis ? 'Re-analyze' : 'Analyze request' }}
+            </button>
+
+            <button
+              v-if="store.hasAnalysis"
+              type="button"
+              @click="createProjectNow"
+              class="px-4 py-2.5 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-[#CFE0FF] hover:border-[#4B8BFF] transition-colors"
+              title="Turn the confirmed deliverables into a project with tasks"
+            >
+              Create project &amp; tasks
+            </button>
+
+            <button
+              v-if="store.hasAnalysis"
+              type="button"
+              @click="editing = false"
+              class="ml-auto px-3 py-2 rounded-full text-xs text-[#B8C7E8] hover:text-white"
+            >
+              Cancel
+            </button>
             <button
               type="button"
               @click="clearInput"
-              class="px-4 py-2.5 rounded-full text-xs text-[#93A0C0] hover:text-white border border-white/10"
+              class="px-3 py-2 rounded-full text-xs text-[#93A0C0] hover:text-white"
+              :class="{ 'ml-auto': !store.hasAnalysis }"
             >
               Clear
             </button>
-
-            <div class="flex flex-wrap gap-2">
-              <button
-                v-if="store.hasAnalysis"
-                type="button"
-                @click="createProjectNow"
-                class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#1558C9] text-white hover:bg-[#236ce6]"
-              >
-                + Create Project &amp; Tasks
-              </button>
-
-              <button
-                type="submit"
-                :disabled="store.isLoading"
-                class="lime-btn inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider disabled:opacity-60"
-              >
-                <Sparkles class="w-4 h-4" />
-                {{ store.isLoading ? 'Analyzing...' : 'Analyze Request' }}
-              </button>
-            </div>
           </div>
         </form>
       </div>
 
       <!-- Side-by-Side Source Highlighter -->
-      <div v-if="store.hasAnalysis" class="lg:col-span-7">
-        <SourceHighlighter />
+      <div v-if="store.hasAnalysis" :class="compact ? 'lg:col-span-12' : 'lg:col-span-7'">
+        <SourceHighlighter class="h-full" />
       </div>
     </div>
   </section>
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { FileText, FileUp, ImagePlus, Mic, ShieldCheck, Sparkles } from 'lucide-vue-next';
 import { PRESET_REQUESTS, useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
@@ -270,6 +308,11 @@ import SourceHighlighter from './SourceHighlighter.vue';
 const store = useBriefStore();
 const ws = useWorkspaceStore();
 const presets = PRESET_REQUESTS;
+
+// Once results exist the request collapses to a slim bar; "Edit request" reopens the full form.
+const editing = ref(false);
+const compact = computed(() => store.hasAnalysis && !editing.value);
+watch(() => store.analysis, () => { editing.value = false; });
 
 const activeInputMode = ref('text');
 const inputModes = [

@@ -1,6 +1,8 @@
 import { analyzeProjectHealth, createProjectFromBrief } from '../shared/projectAgent.js';
+import { enforceRateLimit } from '../server/rateLimit.js';
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
+  if (!(await enforceRateLimit(req, res))) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const body = req.body || {};
   const action = body.action || 'create-from-brief';

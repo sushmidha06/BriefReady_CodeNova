@@ -148,7 +148,7 @@ export async function generateChatReply({
     };
   }
 
-  // 3. Optional multi-provider LLM enhancement (Anthropic / OpenAI / Groq via shared/llm.js) grounded in activeAnalysis
+  // 3. Optional multi-provider LLM enhancement (Adaption / Groq free-tier providers via shared/llm.js) grounded in activeAnalysis
   if (activeAnalysis) {
     const contextSummary = JSON.stringify({
       projectTitle: activeAnalysis.brief?.projectTitle,

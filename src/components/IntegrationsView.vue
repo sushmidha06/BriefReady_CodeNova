@@ -1,11 +1,11 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <section class="page">
     <!-- Header + Search & Category Filter -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-grotesk font-bold text-white">Connected Apps &amp; Integrations</h1>
-        <p class="text-sm text-[#93A0C0] mt-1">
-          Connect the tools you already use via official OAuth or verified API tokens. Only real verified connections show as Connected.
+        <h1 class="page-title">Integrations</h1>
+        <p class="page-subtitle">
+          Connect the tools you already use. Only verified connections show as connected.
         </p>
       </div>
 
@@ -64,8 +64,8 @@
             <li v-for="(feat, i) in app.enables" :key="i">• {{ feat }}</li>
           </ul>
 
-          <div class="text-[10px] font-mono-code text-[#7384AA]">
-            Permissions: {{ app.scopes.join(', ') }}
+          <div class="text-[11px] text-[#5A6580]" :title="app.scopes.join(', ')">
+            {{ app.scopes.length }} permission{{ app.scopes.length === 1 ? '' : 's' }}
           </div>
         </div>
 
@@ -73,15 +73,23 @@
         <div class="pt-3 border-t border-white/10 space-y-2">
           <div v-if="!app.connected" class="space-y-2">
             <button
-              v-if="app.authType === 'oauth_google' || app.authType === 'oauth_microsoft'"
+              v-if="isOAuthApp(app)"
               type="button"
               @click="startOAuth(app.authType === 'oauth_google' ? 'google' : 'microsoft')"
               class="w-full py-2 rounded-full text-xs font-semibold bg-[#1558C9] text-white hover:bg-[#236ce6]"
             >
-              {{ app.oauthConfigured ? `Connect via Official OAuth` : `OAuth App Not Configured (Use Token Below)` }}
+              Connect {{ app.name }}
+            </button>
+            <button
+              v-if="isOAuthApp(app) && !showToken[app.id]"
+              type="button"
+              @click="showToken[app.id] = true"
+              class="w-full text-[11px] text-[#5A6580] hover:text-[#93A0C0]"
+            >
+              Use an access token instead
             </button>
 
-            <form @submit.prevent="connectApp(app)" class="flex gap-1.5">
+            <form v-if="!isOAuthApp(app) || showToken[app.id]" @submit.prevent="connectApp(app)" class="flex gap-1.5">
               <input
                 v-model="tokenInputs[app.id]"
                 type="password"
@@ -105,7 +113,7 @@
               @click="syncApp(app.id)"
               class="px-3.5 py-1.5 rounded-full text-xs bg-[#1558C9]/25 border border-[#1558C9]/50 text-[#93B8FF] hover:text-white"
             >
-              Sync Now
+              Sync now
             </button>
             <button
               type="button"
@@ -137,6 +145,9 @@ const categoryFilter = ref('All');
 const notice = ref('');
 const busyApp = ref('');
 const tokenInputs = reactive({});
+const showToken = reactive({});
+// OAuth apps get one primary "Connect" button; the token field is an opt-in fallback
+const isOAuthApp = (app) => (app.authType === 'oauth_google' || app.authType === 'oauth_microsoft') && app.oauthConfigured;
 const syncPreview = ref([]);
 const syncAppId = ref('');
 

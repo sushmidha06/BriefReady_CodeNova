@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import {
   decryptTokenPayload,
   encryptTokenPayload,
+  getOAuthTokensFromReq,
   getProviderConfigStatus,
   parseCookies
 } from './oauthProviders.js';
@@ -87,7 +88,7 @@ function loadVault(req) {
   return vault && typeof vault === 'object' ? vault : {};
 }
 
-function getSessionUser(req) {
+export function getSessionUser(req) {
   const cookies = parseCookies(req.headers?.cookie || '');
   const sess = decryptTokenPayload(cookies.br_session);
   if (!sess || !sess.email) return null;
@@ -149,7 +150,17 @@ export async function handleAuthRequest(req, res, action) {
   const { googleOAuthConfigured } = getProviderConfigStatus();
 
   if (req.method === 'GET' && action === 'me') {
-    const user = getSessionUser(req);
+    let user = getSessionUser(req);
+    // Google connected for Gmail/Calendar but no app session yet -> sign in with that Google account
+    if (!user) {
+      const googleToken = getOAuthTokensFromReq(req)?.google?.access_token;
+      if (googleToken) {
+        user = await signInOrRegisterWithGoogleAccessToken(res, req, googleToken).catch((e) => {
+          console.error('[auth/me] Google session restore failed:', e?.message);
+          return null;
+        });
+      }
+    }
     return res.status(200).json({
       authenticated: Boolean(user),
       user,

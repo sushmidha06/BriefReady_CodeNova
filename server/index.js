@@ -15,11 +15,13 @@ import {
   extractDependencies
 } from '../shared/analyzer.js';
 import { generateChatReply } from '../shared/chatbot.js';
-import { checkRateLimitAsync, validateSubmissionGuard } from './rateLimit.js';
+import { assertSecurityConfig } from '../shared/oauthProviders.js';
+import { enforceRateLimit, validateSubmissionGuard } from './rateLimit.js';
 import { getConfiguredLLMProviders } from '../shared/llm.js';
 import emailHandler from '../api/email.js';
 import healthHandler from '../api/health.js';
 import projectsHandler from '../api/projects.js';
+import dataHandler from '../api/data.js';
 import calendarHandler from '../api/calendar.js';
 import meetingsHandler from '../api/meetings.js';
 import documentsHandler from '../api/documents.js';
@@ -30,7 +32,7 @@ const __dirname = path.dirname(__filename);
 
 export function createApp() {
   const app = express();
-  app.use(express.json({ limit: '6mb' }));
+  app.use(express.json({ limit: '5mb' }));
 
   // Security headers
   app.use((req, res, next) => {
@@ -42,15 +44,7 @@ export function createApp() {
 
   // Per-IP Rate limiting on /api/*
   app.use('/api', async (req, res, next) => {
-    const ip = req.headers['x-forwarded-for']?.toString().split(',')[0]?.trim() || req.ip;
-    const rl = await checkRateLimitAsync(ip);
-    res.setHeader('X-RateLimit-Remaining', String(rl.remaining));
-    if (!rl.allowed) {
-      return res.status(429).json({
-        error: `Rate limit exceeded. Retry in ${rl.retryAfterSec}s.`
-      });
-    }
-    next();
+    if (await enforceRateLimit(req, res)) next();
   });
 
   app.get('/api/health', (req, res) => {
@@ -165,6 +159,7 @@ export function createApp() {
     };
     return emailHandler(req, res);
   });
+  app.all('/api/data', (req, res) => dataHandler(req, res));
   app.all('/api/projects', (req, res) => projectsHandler(req, res));
   app.all('/api/calendar', (req, res) => calendarHandler(req, res));
   app.all('/api/meetings', (req, res) => meetingsHandler(req, res));
@@ -193,6 +188,7 @@ export function createApp() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  assertSecurityConfig();
   const port = Number(process.env.PORT) || 3001;
   const app = createApp();
   app.listen(port, () => {

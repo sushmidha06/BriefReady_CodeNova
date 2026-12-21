@@ -364,8 +364,12 @@
         <!-- RIGHT SIDE: Animatic Multi-Slide Visual Showcase -->
         <div class="lg:col-span-6 relative min-h-[380px] lg:min-h-[580px] bg-[#030407] overflow-hidden border-t lg:border-t-0 lg:border-l border-white/10">
           <!-- Animated Ken Burns Image Slides -->
+          <!-- type="transition": the images have an infinite Ken Burns animation, so Vue must wait for the
+               CSS transition only (otherwise it waits for an animationend that never fires and the
+               fading-out slide stays invisible for ~12s). Both images are absolutely positioned, so
+               they cross-fade. -->
           <transition
-            mode="out-in"
+            type="transition"
             enter-active-class="transition-all duration-700 ease-out"
             enter-from-class="opacity-0 scale-105"
             enter-to-class="opacity-100 scale-100"
@@ -501,6 +505,11 @@ watch(
 );
 
 onMounted(() => {
+  // Preload every slide so a slide never appears blank while its image downloads.
+  slides.forEach((slide) => {
+    const img = new Image();
+    img.src = slide.src;
+  });
   slideTimer = setInterval(() => {
     slideIdx.value = (slideIdx.value + 1) % slides.length;
   }, 5200);

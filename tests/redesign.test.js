@@ -93,7 +93,7 @@ describe('Multimodal Extraction & Validation', () => {
         mimeType: 'text/plain',
         base64Content: oversized
       })
-    ).rejects.toThrow(/exceeds 4\.5 MB limit/i);
+    ).rejects.toThrow(/exceeds 3 MB limit/i);
   });
 
   it('refuses to fabricate audio transcription when speech-to-text keys are unconfigured', async () => {

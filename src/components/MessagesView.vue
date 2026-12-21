@@ -1,14 +1,14 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <section class="page">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-grotesk font-bold text-white">Client Messages (Slack, Discord &amp; Teams)</h1>
-        <p class="text-sm text-[#93A0C0] mt-1">
+        <h1 class="page-title">Chat threads</h1>
+        <p class="page-subtitle">
           Paste or import project chat discussions to summarize decisions, extract requirements, and detect unanswered questions.
         </p>
       </div>
       <button type="button" @click="ws.setModule('integrations')" class="px-4 py-2 rounded-full text-xs border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]">
-        Connect Slack / Discord / Teams
+        Connect apps
       </button>
     </div>
 

@@ -4,8 +4,20 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/scope-change",
+      "destination": "/api/tools?tool=scope-change"
+    },
+    {
       "source": "/api/compare",
-      "destination": "/api/scope-change"
+      "destination": "/api/tools?tool=scope-change"
+    },
+    {
+      "source": "/api/readiness",
+      "destination": "/api/tools?tool=readiness"
+    },
+    {
+      "source": "/api/dependencies",
+      "destination": "/api/tools?tool=dependencies"
     },
     {
       "source": "/api/oauth/:oauthProvider/:oauthAction",
@@ -19,6 +31,9 @@
       "source": "/api/auth/:authAction",
       "destination": "/api/health?authAction=:authAction"
     },
-    { "source": "/((?!api/.*).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/.*).*)",
+      "destination": "/index.html"
+    }
   ]
 }

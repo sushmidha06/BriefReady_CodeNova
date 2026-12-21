@@ -31,6 +31,7 @@
     <SidebarNav
       :mobile-open="mobileSidebarOpen"
       @close-mobile="mobileSidebarOpen = false"
+      @open-landing="showLanding = true"
     />
 
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -47,6 +48,7 @@
 
         <!-- BriefReady Core Request Analyzer + Results -->
         <template v-else-if="ws.activeModule === 'clarify'">
+          <JourneyBar />
           <RequestWorkspace />
           <AnalysisDashboard @open-export="exportOpen = true" @preview-client="openClientPreview" />
         </template>
@@ -90,7 +92,6 @@
           :mode="ws.activeModule"
         />
 
-        <ArchitectureFooter :compact="true" />
       </main>
     </div>
 
@@ -100,10 +101,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, defineAsyncComponent } from 'vue';
 import { useBriefStore } from '@/stores/briefStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import SidebarNav from '@/components/SidebarNav.vue';
+import JourneyBar from '@/components/JourneyBar.vue';
 import AuthGlassPage from '@/components/AuthGlassPage.vue';
 import HeroSection from '@/components/HeroSection.vue';
 import FeaturesCarousel3D from '@/components/FeaturesCarousel3D.vue';
@@ -114,7 +116,7 @@ import AnalysisDashboard from '@/components/AnalysisDashboard.vue';
 import ClarificationAgent from '@/components/ClarificationAgent.vue';
 import ScopeChangeTracker from '@/components/ScopeChangeTracker.vue';
 import ConflictsAndWarnings from '@/components/ConflictsAndWarnings.vue';
-import ReadinessOrb3D from '@/components/ReadinessOrb3D.vue';
+const ReadinessOrb3D = defineAsyncComponent(() => import('@/components/ReadinessOrb3D.vue'));
 import TraceabilityMatrix from '@/components/TraceabilityMatrix.vue';
 import ProjectWorkspace from '@/components/ProjectWorkspace.vue';
 import CalendarAgentView from '@/components/CalendarAgentView.vue';
@@ -175,6 +177,8 @@ onMounted(() => {
       ws.setModule('integrations');
     } else if (params.get('view') === 'workspace') {
       showLanding.value = false;
+      const mod = params.get('module');
+      if (mod && /^[a-z-]{2,30}$/.test(mod)) ws.setModule(mod);
     }
   } catch {
     clientPayload.value = null;

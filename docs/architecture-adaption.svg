@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1558C9"/></marker>
+    <marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a9a00"/></marker>
+  </defs>
+  <rect width="1600" height="1040" fill="#f7f9fd"/>
+  <text x="800" y="48" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1b3f">BriefReady: Architecture with Adaption (Tanglish model)</text>
+  <text x="800" y="76" text-anchor="middle" font-size="15" fill="#5b6b92">Offline training lane (Adaption) feeds the live request flow through the single LLM wrapper. Pasted text is never stored.</text>
+
+  <!-- Lane 1: offline -->
+  <rect x="40" y="100" width="1520" height="250" rx="16" fill="#f1f7d6" stroke="#9db800" stroke-width="2"/>
+  <text x="62" y="130" font-size="16" font-weight="700" fill="#4f6100">OFFLINE: TANGLISH MODEL TRAINING (Adaption, credits)</text>
+
+  <g font-size="14" fill="#0b1b3f">
+    <rect x="70" y="160" width="250" height="150" rx="12" fill="#fff" stroke="#7a9a00"/>
+    <text x="195" y="190" text-anchor="middle" font-weight="700">1. Tanglish dataset</text>
+    <text x="195" y="215" text-anchor="middle">Anonymised / consented</text>
+    <text x="195" y="236" text-anchor="middle">client requests, Tanglish +</text>
+    <text x="195" y="257" text-anchor="middle">Tamil + English, labelled:</text>
+    <text x="195" y="278" text-anchor="middle">points, vague terms, gaps</text>
+
+    <rect x="400" y="160" width="250" height="150" rx="12" fill="#fff" stroke="#7a9a00" stroke-width="3"/>
+    <text x="525" y="190" text-anchor="middle" font-weight="700" fill="#4f6100">2. Adaption: Adaptive Data</text>
+    <text x="525" y="215" text-anchor="middle">Clean and de-duplicate</text>
+    <text x="525" y="236" text-anchor="middle">Synthetic Tanglish examples</text>
+    <text x="525" y="257" text-anchor="middle">Quality checks on labels</text>
+    <text x="525" y="278" text-anchor="middle">Verbatim-quote validation</text>
+
+    <rect x="730" y="160" width="250" height="150" rx="12" fill="#fff" stroke="#7a9a00" stroke-width="3"/>
+    <text x="855" y="190" text-anchor="middle" font-weight="700" fill="#4f6100">3. Fine-tune (via Adaption)</text>
+    <text x="855" y="215" text-anchor="middle">LoRA on a small base model</text>
+    <text x="855" y="236" text-anchor="middle">Runs on Together AI infra</text>
+    <text x="855" y="257" text-anchor="middle">Tracks win rate / loss</text>
+    <text x="855" y="278" text-anchor="middle">Estimate cost before run</text>
+
+    <rect x="1060" y="160" width="220" height="150" rx="12" fill="#fff" stroke="#7a9a00"/>
+    <text x="1170" y="190" text-anchor="middle" font-weight="700">4. Evaluate</text>
+    <text x="1170" y="215" text-anchor="middle">20-request test set</text>
+    <text x="1170" y="236" text-anchor="middle">Coverage, false Confirmed,</text>
+    <text x="1170" y="257" text-anchor="middle">quote accuracy vs rules-</text>
+    <text x="1170" y="278" text-anchor="middle">only baseline</text>
+
+    <rect x="1350" y="160" width="190" height="150" rx="12" fill="#fff" stroke="#7a9a00"/>
+    <text x="1445" y="190" text-anchor="middle" font-weight="700">5. Deploy model</text>
+    <text x="1445" y="215" text-anchor="middle">Hosted inference</text>
+    <text x="1445" y="236" text-anchor="middle">endpoint (Together AI)</text>
+    <text x="1445" y="257" text-anchor="middle">or export to</text>
+    <text x="1445" y="278" text-anchor="middle">Hugging Face Hub</text>
+  </g>
+  <g stroke="#7a9a00" stroke-width="3" fill="none" marker-end="url(#g)">
+    <path d="M320 235 H398"/><path d="M650 235 H728"/><path d="M980 235 H1058"/><path d="M1280 235 H1348"/>
+  </g>
+
+  <!-- Lane 2: online -->
+  <rect x="40" y="440" width="1520" height="520" rx="16" fill="#eaf1ff" stroke="#1558C9" stroke-width="2"/>
+  <text x="62" y="470" font-size="16" font-weight="700" fill="#1558C9">ONLINE: LIVE REQUEST FLOW (Vercel serverless)</text>
+
+  <g font-size="14" fill="#0b1b3f">
+    <rect x="70" y="500" width="230" height="130" rx="12" fill="#fff" stroke="#1558C9"/>
+    <text x="185" y="530" text-anchor="middle" font-weight="700">Browser (Vue 3 + Pinia)</text>
+    <text x="185" y="555" text-anchor="middle">Paste request or voice note</text>
+    <text x="185" y="576" text-anchor="middle">(Tanglish / Tamil / English)</text>
+    <text x="185" y="597" text-anchor="middle">Original text stays visible</text>
+
+    <rect x="370" y="500" width="230" height="130" rx="12" fill="#fff" stroke="#1558C9"/>
+    <text x="485" y="530" text-anchor="middle" font-weight="700">Request guards</text>
+    <text x="485" y="555" text-anchor="middle">Honeypot, min submit time</text>
+    <text x="485" y="576" text-anchor="middle">Hashed-IP rate limit (KV)</text>
+    <text x="485" y="597" text-anchor="middle">Length + schema checks</text>
+
+    <rect x="670" y="500" width="230" height="130" rx="12" fill="#fff" stroke="#1558C9"/>
+    <text x="785" y="530" text-anchor="middle" font-weight="700">/api/analyse</text>
+    <text x="785" y="555" text-anchor="middle">Rule engine: dates, vague</text>
+    <text x="785" y="576" text-anchor="middle">terms (incl. Tanglish list),</text>
+    <text x="785" y="597" text-anchor="middle">required decisions</text>
+
+    <rect x="970" y="500" width="260" height="130" rx="12" fill="#fff" stroke="#7a9a00" stroke-width="3"/>
+    <text x="1100" y="530" text-anchor="middle" font-weight="700" fill="#4f6100">LLM wrapper (shared/llm.js)</text>
+    <text x="1100" y="555" text-anchor="middle">Provider: Adaption-tuned</text>
+    <text x="1100" y="576" text-anchor="middle">Tanglish model (primary)</text>
+    <text x="1100" y="597" text-anchor="middle">Anthropic / OpenAI (fallback)</text>
+
+    <rect x="1300" y="500" width="240" height="130" rx="12" fill="#fff" stroke="#1558C9"/>
+    <text x="1420" y="530" text-anchor="middle" font-weight="700">Tuned model endpoint</text>
+    <text x="1420" y="555" text-anchor="middle">Reads text as DATA only</text>
+    <text x="1420" y="576" text-anchor="middle">Returns structured JSON:</text>
+    <text x="1420" y="597" text-anchor="middle">points, labels, quotes</text>
+
+    <rect x="970" y="720" width="260" height="130" rx="12" fill="#fff" stroke="#1558C9" stroke-width="3"/>
+    <text x="1100" y="750" text-anchor="middle" font-weight="700">Zod validation</text>
+    <text x="1100" y="775" text-anchor="middle">Invalid / malformed output</text>
+    <text x="1100" y="796" text-anchor="middle">is rejected BEFORE merging;</text>
+    <text x="1100" y="817" text-anchor="middle">rule result used, user told</text>
+
+    <rect x="670" y="720" width="230" height="130" rx="12" fill="#fff" stroke="#1558C9" stroke-width="3"/>
+    <text x="785" y="750" text-anchor="middle" font-weight="700">Evidence Quote Guard</text>
+    <text x="785" y="775" text-anchor="middle">Every quote must be found</text>
+    <text x="785" y="796" text-anchor="middle">verbatim in the ORIGINAL</text>
+    <text x="785" y="817" text-anchor="middle">text; else dropped</text>
+
+    <rect x="370" y="720" width="230" height="130" rx="12" fill="#fff" stroke="#1558C9"/>
+    <text x="485" y="750" text-anchor="middle" font-weight="700">Brief builder</text>
+    <text x="485" y="775" text-anchor="middle">Confirmed / Unclear / Missing</text>
+    <text x="485" y="796" text-anchor="middle">Brief, checklist, ranked</text>
+    <text x="485" y="817" text-anchor="middle">questions, readiness score</text>
+
+    <rect x="70" y="720" width="230" height="130" rx="12" fill="#fff" stroke="#1558C9"/>
+    <text x="185" y="750" text-anchor="middle" font-weight="700">Review and export</text>
+    <text x="185" y="775" text-anchor="middle">User edits, copies brief</text>
+    <text x="185" y="796" text-anchor="middle">Scope tracker, dependencies</text>
+    <text x="185" y="817" text-anchor="middle">Drafts stay in the browser</text>
+  </g>
+  <g stroke="#1558C9" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M300 565 H368"/><path d="M600 565 H668"/><path d="M900 565 H968"/><path d="M1230 565 H1298"/>
+    <path d="M1420 630 V675 H1100 V718"/>
+    <path d="M970 785 H902"/><path d="M670 785 H602"/><path d="M370 785 H302"/>
+  </g>
+  <!-- model deploy -> endpoint -->
+  <path d="M1445 310 V498" stroke="#7a9a00" stroke-width="3" stroke-dasharray="8 6" fill="none" marker-end="url(#g)"/>
+  <text x="1455" y="400" font-size="13" fill="#4f6100">serves tuned model</text>
+  <!-- fallback path rules -->
+  <path d="M785 630 V718" stroke="#5b6b92" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+  <text x="795" y="676" font-size="13" fill="#5b6b92">rule baseline (always runs)</text>
+
+  <!-- Footer notes -->
+  <g font-size="14" fill="#0b1b3f">
+    <rect x="70" y="880" width="1470" height="62" rx="10" fill="#fff" stroke="#c7d3ee"/>
+    <text x="90" y="905"><tspan font-weight="700">Trust rules:</tspan> the model can help read a request but cannot invent one. Quote check runs in code against the original text, not in the prompt.</text>
+    <text x="90" y="927"><tspan font-weight="700">Privacy:</tspan> no accounts, no stored pasted text; rate limiter keeps only expiring hashed-IP counters; training data must be anonymised or consented.</text>
+  </g>
+  <text x="800" y="1000" text-anchor="middle" font-size="13" fill="#5b6b92">Planned: the Tanglish model lane is not built yet. Solid arrows = request path, dashed = deployment / baseline.</text>
+</svg>

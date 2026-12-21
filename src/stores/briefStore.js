@@ -75,11 +75,9 @@ export const useBriefStore = defineStore('brief', {
     });
 
     return {
-      requestText: autoState.enabled && autoState.requestText ? autoState.requestText : PRESET_REQUESTS[0].text,
+      requestText: autoState.enabled && autoState.requestText ? autoState.requestText : '',
       projectContext:
-        autoState.enabled && autoState.requestText
-          ? autoState.projectContext || ''
-          : PRESET_REQUESTS[0].context,
+        autoState.enabled && autoState.requestText ? autoState.projectContext || '' : '',
       autoSaveEnabled: Boolean(autoState.enabled),
       lastAutoSavedAt: autoState.savedAt || null,
       projectType: teamLib.projectType || 'general',
@@ -100,8 +98,7 @@ export const useBriefStore = defineStore('brief', {
       scopeChangeResult: null,
       scopeChangeLoading: false,
       scopeChangeError: '',
-      updatedClientText:
-        'Update: We actually want 6 pages instead of a quick site, with Stripe payment, booking calendar, and launch by May 20, 2027. Drop the old vague timeline.'
+      updatedClientText: ''
     };
   },
 

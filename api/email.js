@@ -24,6 +24,9 @@ import {
   exchangeMicrosoftCode,
   fetchGmailMessages,
   fetchOutlookMessages,
+  OAUTH_PROVIDERS,
+  beginOAuthState,
+  consumeOAuthState,
   getGoogleAuthUrl,
   getMicrosoftAuthUrl,
   getOAuthTokensFromReq,
@@ -32,6 +35,7 @@ import {
   sendOutlookMessage,
   setOAuthCookie
 } from '../shared/oauthProviders.js';
+import { enforceRateLimit } from '../server/rateLimit.js';
 
 function getOrigin(req) {
   const proto = req.headers['x-forwarded-proto'] || 'http';
@@ -43,7 +47,31 @@ function bodyActionStartsWithIntegrations(req) {
   return typeof req.body?.action === 'string' && req.body.action.startsWith('integrations-');
 }
 
+
+// Turn provider failures ("Gmail API error (401)") into actionable messages + correct status codes
+function providerError(appId, err) {
+  const msg = String(err?.message || '');
+  const code = Number((msg.match(/\((\d{3})\)/) || [])[1]) || 0;
+  const name = { gmail: 'Gmail', outlook: 'Outlook', github: 'GitHub', notion: 'Notion' }[appId] || appId;
+  if (code === 401) return { status: 401, error: `${name} session expired. Disconnect and connect ${name} again.` };
+  if (code === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(msg))
+    return { status: 403, error: `The ${name} API is not enabled for this Google Cloud project. Enable it in APIs & Services → Library, wait a minute, then retry.` };
+  if (code === 403 && /insufficientPermissions|ACCESS_TOKEN_SCOPE_INSUFFICIENT/i.test(msg))
+    return { status: 403, error: `${name} permission was not granted. Disconnect, reconnect, and tick every ${name} checkbox on the Google consent screen.` };
+  if (code === 403)
+    return {
+      status: 403,
+      error:
+        appId === 'gmail'
+          ? 'Gmail refused access. Enable the Gmail API in Google Cloud Console and reconnect, granting Gmail permission.'
+          : `${name} refused access. Reconnect and grant the requested permissions.`
+    };
+  if (code === 429) return { status: 429, error: `${name} rate limit hit. Try again in a minute.` };
+  return { status: 502, error: `${name} is unavailable right now. Try again shortly.` };
+}
+
 export default async function handler(req, res) {
+  if (!(await enforceRateLimit(req, res))) return;
   const origin = getOrigin(req);
   const tokens = getOAuthTokensFromReq(req);
   const query = req.query || {};
@@ -52,8 +80,12 @@ export default async function handler(req, res) {
   const oauthProvider = query.oauthProvider;
   const oauthAction = query.oauthAction;
   if (oauthProvider && oauthAction) {
+    if (!OAUTH_PROVIDERS.includes(String(oauthProvider))) {
+      return res.status(400).json({ error: 'Unknown OAuth provider.' });
+    }
     if (oauthAction === 'url') {
-      const url = oauthProvider === 'google' ? getGoogleAuthUrl(origin) : getMicrosoftAuthUrl(origin);
+      const state = beginOAuthState(res, oauthProvider);
+      const url = oauthProvider === 'google' ? getGoogleAuthUrl(origin, state) : getMicrosoftAuthUrl(origin, state);
       if (!url) {
         return res.status(400).json({
           configured: false,
@@ -66,12 +98,18 @@ export default async function handler(req, res) {
     if (oauthAction === 'callback') {
       const code = query.code;
       if (!code) return res.status(400).send('Missing OAuth code');
+      if (!consumeOAuthState(req, res, oauthProvider, query.state)) {
+        return res.status(400).send('Invalid or expired OAuth state. Please start the sign-in again.');
+      }
       try {
         if (oauthProvider === 'google') {
           const tok = await exchangeGoogleCode(code, origin);
           setOAuthCookie(res, { ...tokens, google: tok });
           if (tok?.access_token) {
-            await signInOrRegisterWithGoogleAccessToken(res, req, tok.access_token).catch(() => null);
+            await signInOrRegisterWithGoogleAccessToken(res, req, tok.access_token).catch((e) => {
+              console.error('[oauth/callback] app sign-in failed:', e?.message);
+              return null;
+            });
           }
         } else {
           const tok = await exchangeMicrosoftCode(code, origin);
@@ -80,7 +118,8 @@ export default async function handler(req, res) {
         res.setHeader('Location', '/?oauth=' + oauthProvider + '#workspace-hub');
         return res.status(302).end();
       } catch (e) {
-        return res.status(500).send(`OAuth callback error: ${e.message}`);
+        console.error('OAuth callback error:', e?.message);
+        return res.status(500).send('OAuth sign-in failed. Please try again.');
       }
     }
 
@@ -166,7 +205,9 @@ export default async function handler(req, res) {
         else if (appId === 'outlook') items = await fetchOutlookMessages(tok, 8);
         return res.status(200).json({ ok: true, appId, items, syncedAt: new Date().toISOString() });
       } catch (e) {
-        return res.status(502).json({ error: e.message });
+        console.error('[integrations/sync]', appId, e.message);
+        const { status, error } = providerError(appId, e);
+        return res.status(status).json({ error });
       }
     }
 

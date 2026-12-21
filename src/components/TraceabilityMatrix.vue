@@ -60,8 +60,9 @@
 </template>
 
 <script setup>
+import { defineAsyncComponent } from 'vue';
 import { useBriefStore } from '@/stores/briefStore';
-import Traceability3D from './Traceability3D.vue';
+const Traceability3D = defineAsyncComponent(() => import('./Traceability3D.vue'));
 
 const store = useBriefStore();
 </script>

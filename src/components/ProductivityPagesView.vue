@@ -1,11 +1,11 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <section class="page">
     <!-- Project Briefs Library -->
     <template v-if="mode === 'briefs'">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-grotesk font-bold text-white">Saved Project Briefs</h1>
-          <p class="text-sm text-[#93A0C0] mt-1">Review, reopen, or export your verified project briefs.</p>
+          <h1 class="page-title">Saved briefs</h1>
+          <p class="page-subtitle">Review, reopen, or export your verified project briefs.</p>
         </div>
         <button
           v-if="briefStore.hasAnalysis"
@@ -40,8 +40,8 @@
     <!-- Automation Center -->
     <template v-else-if="mode === 'automations'">
       <div>
-        <h1 class="text-2xl font-grotesk font-bold text-white">Automation Center</h1>
-        <p class="text-sm text-[#93A0C0] mt-1">Configure automatic workflows between BriefReady, Email, Tasks, and Knowledge RAG.</p>
+        <h1 class="page-title">Automation Center</h1>
+        <p class="page-subtitle">Configure automatic workflows between BriefReady, Email, Tasks, and Knowledge RAG.</p>
       </div>
       <div class="space-y-3">
         <div v-for="auto in ws.automations" :key="auto.id" class="rounded-2xl bg-[#080C18] border border-white/10 p-5 flex items-center justify-between gap-4">
@@ -64,8 +64,8 @@
     <!-- Activity History -->
     <template v-else-if="mode === 'activity'">
       <div>
-        <h1 class="text-2xl font-grotesk font-bold text-white">Activity History</h1>
-        <p class="text-sm text-[#93A0C0] mt-1">Audit trail of brief analyses, task updates, meetings, and integrations.</p>
+        <h1 class="page-title">Activity History</h1>
+        <p class="page-subtitle">Audit trail of brief analyses, task updates, meetings, and integrations.</p>
       </div>
       <div v-if="!ws.activityLog.length" class="rounded-2xl bg-[#080C18] border border-white/10 p-10 text-center text-xs text-[#93A0C0]">
         No workspace activity recorded yet.
@@ -84,8 +84,8 @@
     <!-- Reports -->
     <template v-else-if="mode === 'reports'">
       <div>
-        <h1 class="text-2xl font-grotesk font-bold text-white">Project &amp; Readiness Reports</h1>
-        <p class="text-sm text-[#93A0C0] mt-1">Overview of project completion, task statuses, and brief readiness.</p>
+        <h1 class="page-title">Project &amp; Readiness Reports</h1>
+        <p class="page-subtitle">Overview of project completion, task statuses, and brief readiness.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="rounded-2xl bg-[#080C18] border border-white/10 p-5">

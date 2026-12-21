@@ -25,9 +25,62 @@ const MICROSOFT_SCOPES = [
   'Calendars.ReadWrite'
 ].join(' ');
 
+export function isProductionEnv() {
+  return Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production';
+}
+
+/**
+ * Cookie encryption key. In production a real secret is REQUIRED; the built-in fallback key
+ * is public (it is in the repo) and is only allowed for local development.
+ */
 function getKey() {
-  const secret = process.env.TOKEN_ENCRYPTION_KEY || process.env.OAUTH_STATE_SECRET || 'briefready-local-dev-key-32bytes!';
+  const secret = process.env.TOKEN_ENCRYPTION_KEY;
+  if (!secret) {
+    if (isProductionEnv()) {
+      throw new Error('TOKEN_ENCRYPTION_KEY must be set in production.');
+    }
+    return crypto.createHash('sha256').update('briefready-local-dev-key-32bytes!').digest();
+  }
   return crypto.createHash('sha256').update(secret).digest();
+}
+
+export function assertSecurityConfig() {
+  if (isProductionEnv() && !process.env.TOKEN_ENCRYPTION_KEY) {
+    throw new Error('TOKEN_ENCRYPTION_KEY must be set in production.');
+  }
+}
+
+export const OAUTH_PROVIDERS = ['google', 'microsoft'];
+
+export function appendSetCookie(res, cookie) {
+  const existing = res.getHeader('Set-Cookie');
+  const list = !existing ? [] : Array.isArray(existing) ? existing : [existing];
+  res.setHeader('Set-Cookie', [...list, cookie]);
+}
+
+function stateCookie(value, maxAgeSec) {
+  const secure = isProductionEnv() ? '; Secure' : '';
+  return `br_oauth_state=${encodeURIComponent(value)}; Path=/api/oauth; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${secure}`;
+}
+
+/** Create a random OAuth `state`, bound to the provider, and store it in a short-lived signed cookie. */
+export function beginOAuthState(res, provider) {
+  const nonce = crypto.randomBytes(24).toString('base64url');
+  const payload = encryptTokenPayload({ n: nonce, p: provider, exp: Date.now() + 10 * 60 * 1000 });
+  appendSetCookie(res, stateCookie(payload, 600));
+  return nonce;
+}
+
+/** Verify the `state` returned by the provider against the cookie (one-time use). */
+export function consumeOAuthState(req, res, provider, returnedState) {
+  const cookies = parseCookies(req.headers?.cookie || '');
+  const saved = decryptTokenPayload(cookies.br_oauth_state);
+  appendSetCookie(res, stateCookie('', 0));
+  if (!saved || !returnedState) return false;
+  if (saved.p !== provider || Date.now() > Number(saved.exp)) return false;
+  const a = Buffer.from(String(saved.n));
+  const b = Buffer.from(String(returnedState));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export function encryptTokenPayload(obj) {
@@ -76,8 +129,8 @@ export function getOAuthTokensFromReq(req) {
 export function setOAuthCookie(res, tokens) {
   const val = encryptTokenPayload(tokens);
   const secure = process.env.VERCEL ? '; Secure' : '';
-  res.setHeader(
-    'Set-Cookie',
+  appendSetCookie(
+    res,
     `br_oauth=${encodeURIComponent(val)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 3600}${secure}`
   );
 }
@@ -89,7 +142,7 @@ export function getProviderConfigStatus() {
   };
 }
 
-export function getGoogleAuthUrl(origin) {
+export function getGoogleAuthUrl(origin, state) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) return null;
   const redirectUri = `${origin}/api/oauth/google/callback`;
@@ -99,7 +152,8 @@ export function getGoogleAuthUrl(origin) {
     response_type: 'code',
     scope: GOOGLE_SCOPES,
     access_type: 'offline',
-    prompt: 'consent'
+    prompt: 'consent',
+    ...(state ? { state } : {})
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
@@ -120,7 +174,7 @@ export async function exchangeGoogleCode(code, origin) {
   return res.json();
 }
 
-export function getMicrosoftAuthUrl(origin) {
+export function getMicrosoftAuthUrl(origin, state) {
   const clientId = process.env.MICROSOFT_CLIENT_ID;
   if (!clientId) return null;
   const redirectUri = `${origin}/api/oauth/microsoft/callback`;
@@ -129,7 +183,8 @@ export function getMicrosoftAuthUrl(origin) {
     redirect_uri: redirectUri,
     response_type: 'code',
     scope: MICROSOFT_SCOPES,
-    response_mode: 'query'
+    response_mode: 'query',
+    ...(state ? { state } : {})
   });
   return `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${params.toString()}`;
 }
@@ -156,7 +211,14 @@ export async function fetchGmailMessages(accessToken, maxResults = 12) {
     `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=${maxResults}`,
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
-  if (!listRes.ok) throw new Error(`Gmail API error (${listRes.status})`);
+  if (!listRes.ok) {
+    let reason = '';
+    try {
+      const e = await listRes.json();
+      reason = e?.error?.errors?.[0]?.reason || e?.error?.details?.[0]?.reason || e?.error?.status || '';
+    } catch { /* ignore */ }
+    throw new Error(`Gmail API error (${listRes.status}) ${reason}`.trim());
+  }
   const listData = await listRes.json();
   const ids = (listData.messages || []).slice(0, maxResults);
 

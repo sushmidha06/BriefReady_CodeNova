@@ -1,14 +1,10 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+  <section class="page">
     <!-- Top Header & Create Project from BriefReady -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
-          AI Project &amp; Task Management Agent
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
-          Projects, Tasks, Timeline &amp; Invoicing
-        </h2>
+        <h1 class="page-title">Projects &amp; tasks</h1>
+        <p class="page-subtitle">Track deliverables, deadlines and invoices.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
@@ -19,7 +15,7 @@
           class="lime-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2"
         >
           <Plus class="w-4 h-4" />
-          Create Project from BriefReady
+          Create from brief
         </button>
 
         <button
@@ -27,24 +23,23 @@
           @click="showNewTask = !showNewTask"
           class="px-4 py-2.5 rounded-full text-xs font-medium border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]"
         >
-          + Add Task
+          Add task
         </button>
       </div>
     </div>
 
     <!-- Empty State -->
     <div v-if="!ws.selectedProject && ws.tasks.length === 0" class="glass-panel rounded-2xl p-8 text-center space-y-3">
-      <div class="text-base font-grotesk font-semibold text-white">No Active Projects Yet</div>
+      <div class="text-base font-grotesk font-semibold text-white">No projects yet</div>
       <p class="text-xs text-[#93A0C0] max-w-md mx-auto">
-        Analyse a client request in BriefReady and click <strong>Create Project from BriefReady</strong>,
-        or add a task manually to start tracking execution.
+        Analyze a client request, then click <strong>Create from brief</strong>. Or add a task manually.
       </p>
       <button
         type="button"
         @click="ws.setModule('clarify')"
         class="lime-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider"
       >
-        Go to BriefReady Clarifier
+        Analyze a request
       </button>
     </div>
 

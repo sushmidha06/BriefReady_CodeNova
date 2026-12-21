@@ -1,13 +1,9 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+  <section class="page">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
-          AI Meeting Assistant
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
-          Agendas, Transcripts &amp; Action Extraction
-        </h2>
+        <h1 class="page-title">Meetings</h1>
+        <p class="page-subtitle">Turn notes and transcripts into decisions and action items.</p>
       </div>
 
       <button
@@ -15,7 +11,7 @@
         @click="generateAgenda"
         class="px-5 py-2.5 rounded-full text-xs font-semibold border border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]"
       >
-        Generate Meeting Agenda
+        Generate agenda
       </button>
     </div>
 

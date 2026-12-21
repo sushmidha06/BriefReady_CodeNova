@@ -11,8 +11,10 @@ import {
   fetchOutlookCalendarEvents,
   getOAuthTokensFromReq
 } from '../shared/oauthProviders.js';
+import { enforceRateLimit } from '../server/rateLimit.js';
 
 export default async function handler(req, res) {
+  if (!(await enforceRateLimit(req, res))) return;
   const tokens = getOAuthTokensFromReq(req);
 
   if (req.method === 'GET') {

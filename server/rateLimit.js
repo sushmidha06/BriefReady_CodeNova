@@ -109,3 +109,35 @@ export function validateSubmissionGuard(body) {
 
   return { ok: true };
 }
+
+/**
+ * Client IP. On Vercel the platform sets x-forwarded-for itself, so its first entry is trusted;
+ * elsewhere the header is client-controlled, so the socket address is used instead.
+ */
+export function getClientIp(req) {
+  if (process.env.VERCEL) {
+    const fwd = req.headers?.['x-forwarded-for']?.toString().split(',')[0]?.trim();
+    if (fwd) return fwd;
+  }
+  return req.socket?.remoteAddress || req.ip || 'unknown';
+}
+
+/**
+ * Shared rate-limit guard for every API handler. Sends the 429 itself and returns false when
+ * blocked. Each scope is counted at most once per request, so Express middleware and the
+ * handlers it delegates to do not double-count.
+ */
+export async function enforceRateLimit(req, res, { scope = 'api', maxRequests = 45, windowMs = 60_000 } = {}) {
+  req.__rateChecked = req.__rateChecked || {};
+  if (req.__rateChecked[scope]) return true;
+  req.__rateChecked[scope] = true;
+
+  const rl = await checkRateLimitAsync(`${scope}:${getClientIp(req)}`, { windowMs, maxRequests });
+  res.setHeader?.('X-RateLimit-Remaining', String(rl.remaining));
+  if (!rl.allowed) {
+    res.setHeader?.('Retry-After', String(rl.retryAfterSec));
+    res.status(429).json({ error: `Rate limit exceeded. Retry in ${rl.retryAfterSec}s.` });
+    return false;
+  }
+  return true;
+}

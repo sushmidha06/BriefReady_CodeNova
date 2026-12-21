@@ -1,14 +1,10 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+  <section class="page">
     <!-- Header & OAuth Connections -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
-          AI Email Management Agent
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
-          Gmail &amp; Outlook Intelligence
-        </h2>
+        <h1 class="page-title">Email</h1>
+        <p class="page-subtitle">Read, sort and reply to client email from Gmail and Outlook.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -22,7 +18,7 @@
               : 'border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]'
           "
         >
-          {{ ws.oauthStatus.connected.google ? 'Gmail Connected ✓' : 'Connect Gmail OAuth' }}
+          {{ ws.oauthStatus.connected.google ? 'Gmail connected' : 'Connect Gmail' }}
         </button>
 
         <button
@@ -35,7 +31,7 @@
               : 'border-[#1558C9]/60 bg-[#1558C9]/15 text-white hover:border-[#BFE268]'
           "
         >
-          {{ ws.oauthStatus.connected.microsoft ? 'Outlook Connected ✓' : 'Connect Outlook OAuth' }}
+          {{ ws.oauthStatus.connected.microsoft ? 'Outlook connected' : 'Connect Outlook' }}
         </button>
 
         <button
@@ -44,7 +40,7 @@
           @click="syncEmails"
           class="lime-btn px-4 py-2 rounded-full text-xs font-bold uppercase"
         >
-          Sync Inbox
+          Sync inbox
         </button>
 
         <button
@@ -52,7 +48,7 @@
           @click="showTokenModal = !showTokenModal"
           class="px-3.5 py-2 rounded-full text-xs border border-white/15 text-[#93A0C0] hover:text-white"
         >
-          Token / Add Email
+          Add email
         </button>
       </div>
     </div>

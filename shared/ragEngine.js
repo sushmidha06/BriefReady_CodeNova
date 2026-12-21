@@ -1,9 +1,10 @@
+import { callLLM } from './llm.js';
 /**
  * AI Document & Knowledge Management Agent (RAG Engine)
  * - Parses uploaded PDF, DOCX, TXT, MD, CSV, and JSON files
  * - Summarizes documents
  * - Chunks documents, meeting summaries, and briefs into searchable RAG index
- * - Performs real TF-IDF / BM25 + bigram cosine search (plus optional OpenAI embeddings)
+ * - Performs real TF-IDF / BM25 + bigram cosine search
  */
 
 export async function extractTextFromUpload({ filename = '', mimeType = '', buffer }) {
@@ -166,37 +167,17 @@ export async function searchKnowledgeRAG(chunksInput = [], query = '', { project
   let answer = `Found ${top.length} relevant passage(s) across your project knowledge base:\n` +
     top.map((r, i) => `${i + 1}. [${r.title}] ${r.text.slice(0, 200)}...`).join('\n');
 
-  const openAiKey = typeof process !== 'undefined' ? process.env?.OPENAI_API_KEY : undefined;
-  if (openAiKey) {
-    try {
-      const context = top.map((r, i) => `[${i + 1}] (${r.title}): ${r.text}`).join('\n\n');
-      const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${openAiKey}`
-        },
-        body: JSON.stringify({
-          model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
-          temperature: 0.1,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'Answer the user question using ONLY the provided knowledge passages. Cite source titles in [brackets]. If insufficient, say so plainly.'
-            },
-            { role: 'user', content: `Passages:\n${context}\n\nQuestion: ${q}` }
-          ]
-        })
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        const llmAns = data?.choices?.[0]?.message?.content?.trim();
-        if (llmAns) answer = llmAns;
-      }
-    } catch {
-      // Keep retrieval summary
-    }
+  try {
+    const context = top.map((r, i) => `[${i + 1}] (${r.title}): ${r.text}`).join('\n\n');
+    const out = await callLLM({
+      systemPrompt:
+        'Answer the user question using ONLY the provided knowledge passages. Cite source titles in [brackets]. If insufficient, say so plainly.',
+      userPrompt: `Passages:\n${context}\n\nQuestion: ${q}`,
+      temperature: 0.1
+    });
+    if (out?.text) answer = out.text;
+  } catch {
+    // Keep retrieval summary
   }
 
   return { results: top, answer };

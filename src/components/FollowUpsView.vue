@@ -1,8 +1,8 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <section class="page">
     <div>
-      <h1 class="text-2xl font-grotesk font-bold text-white">Follow-ups &amp; Pending Questions</h1>
-      <p class="text-sm text-[#93A0C0] mt-1">Track client follow-ups and unanswered clarification questions in one place.</p>
+      <h1 class="page-title">Follow-ups</h1>
+      <p class="page-subtitle">Track client follow-ups and unanswered clarification questions in one place.</p>
     </div>
 
     <form @submit.prevent="addFollowUp" class="rounded-2xl bg-[#080C18] border border-white/10 p-5 grid grid-cols-1 sm:grid-cols-12 gap-3">

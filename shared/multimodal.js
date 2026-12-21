@@ -1,9 +1,9 @@
 import { extractTextFromUpload } from './ragEngine.js';
 
 export const MULTIMODAL_LIMITS = {
-  maxImageBytes: 4 * 1024 * 1024,
-  maxDocBytes: 4.5 * 1024 * 1024,
-  maxAudioBytes: 4.5 * 1024 * 1024,
+  maxImageBytes: 3 * 1024 * 1024,
+  maxDocBytes: 3 * 1024 * 1024,
+  maxAudioBytes: 3 * 1024 * 1024,
   supportedDocs: ['.pdf', '.docx', '.txt', '.md', '.csv', '.json', '.eml'],
   supportedImages: ['.png', '.jpg', '.jpeg', '.webp'],
   supportedAudio: ['.mp3', '.wav', '.webm', '.m4a', '.ogg']
@@ -43,7 +43,7 @@ export async function extractDocumentContent({ filename = 'file.txt', mimeType =
   const buffer = Buffer.from(base64Content, 'base64');
 
   if (buffer.byteLength > MULTIMODAL_LIMITS.maxDocBytes) {
-    throw new Error('File exceeds 4.5 MB limit.');
+    throw new Error('File exceeds 3 MB limit.');
   }
 
   if (lower.endsWith('.eml')) {
@@ -66,67 +66,27 @@ export async function extractDocumentContent({ filename = 'file.txt', mimeType =
 }
 
 /**
- * Vision OCR via OpenAI when OPENAI_API_KEY is configured on server.
- * When unconfigured, client runs real Tesseract.js OCR in the browser.
+ * Server-side vision OCR is disabled (it needed a pay-per-use provider).
+ * Screenshots and scanned PDFs are read with free in-browser Tesseract.js OCR instead.
  */
-export async function extractImageTextServer({ base64Content, mimeType = 'image/png' }) {
-  const openAiKey = typeof process !== 'undefined' ? process.env?.OPENAI_API_KEY : undefined;
-  if (!openAiKey) {
-    return {
-      usedServerVision: false,
-      text: '',
-      message: 'No server vision key configured; using browser Tesseract OCR.'
-    };
-  }
-
-  const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${openAiKey}`
-    },
-    body: JSON.stringify({
-      model: process.env.OPENAI_VISION_MODEL || 'gpt-4o-mini',
-      temperature: 0,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'text',
-              text: 'Extract all visible message/conversation text verbatim from this screenshot or scanned document. Preserve sender names or timestamps if visible. Do not summarize or invent text.'
-            },
-            {
-              type: 'image_url',
-              image_url: { url: `data:${mimeType};base64,${base64Content}` }
-            }
-          ]
-        }
-      ]
-    })
-  });
-
-  if (!resp.ok) {
-    throw new Error(`Vision OCR failed (${resp.status})`);
-  }
-  const data = await resp.json();
+export async function extractImageTextServer() {
   return {
-    usedServerVision: true,
-    text: (data?.choices?.[0]?.message?.content || '').trim()
+    usedServerVision: false,
+    text: '',
+    message: 'Server vision OCR is not used; the browser runs free Tesseract OCR.'
   };
 }
 
 /**
- * Speech-to-Text via OpenAI Whisper or Groq Whisper.
+ * Speech-to-Text via Groq Whisper (free tier).
  * Never fakes transcription if no speech API key is configured.
  */
 export async function transcribeAudioBuffer({ filename = 'voice.webm', mimeType = 'audio/webm', base64Content = '' }) {
-  const openAiKey = typeof process !== 'undefined' ? process.env?.OPENAI_API_KEY : undefined;
   const groqKey = typeof process !== 'undefined' ? process.env?.GROQ_API_KEY : undefined;
 
-  if (!openAiKey && !groqKey) {
+  if (!groqKey) {
     const err = new Error(
-      'Speech-to-text service is not configured on this server (missing OPENAI_API_KEY or GROQ_API_KEY). Add an API key or paste/edit the transcript manually.'
+      'Speech-to-text service is not configured on this server (missing GROQ_API_KEY). Add a free Groq key or paste/edit the transcript manually.'
     );
     err.statusCode = 503;
     throw err;
@@ -139,16 +99,14 @@ export async function transcribeAudioBuffer({ filename = 'voice.webm', mimeType 
     throw err;
   }
   if (buffer.byteLength > MULTIMODAL_LIMITS.maxAudioBytes) {
-    const err = new Error('Audio file exceeds 4.5 MB limit.');
+    const err = new Error('Audio file exceeds 3 MB limit.');
     err.statusCode = 400;
     throw err;
   }
 
-  const endpoint = openAiKey
-    ? 'https://api.openai.com/v1/audio/transcriptions'
-    : 'https://api.groq.com/openai/v1/audio/transcriptions';
-  const apiKey = openAiKey || groqKey;
-  const model = openAiKey ? 'whisper-1' : 'whisper-large-v3-turbo';
+  const endpoint = 'https://api.groq.com/openai/v1/audio/transcriptions';
+  const apiKey = groqKey;
+  const model = 'whisper-large-v3-turbo';
 
   const form = new FormData();
   const blob = new Blob([buffer], { type: mimeType || 'audio/webm' });

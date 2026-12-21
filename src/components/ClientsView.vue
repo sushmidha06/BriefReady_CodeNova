@@ -1,12 +1,12 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <section class="page">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-grotesk font-bold text-white">Clients</h1>
-        <p class="text-sm text-[#93A0C0] mt-1">Manage client contacts and view their briefs, projects, and invoices.</p>
+        <h1 class="page-title">Clients</h1>
+        <p class="page-subtitle">Manage client contacts and view their briefs, projects, and invoices.</p>
       </div>
       <button type="button" @click="showForm = !showForm" class="lime-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase">
-        + Add Client
+        Add client
       </button>
     </div>
 
@@ -14,7 +14,7 @@
       <input v-model="form.name" type="text" placeholder="Client Name *" class="rounded-xl bg-[#030407] border border-white/15 px-3 py-2 text-xs text-white" />
       <input v-model="form.email" type="email" placeholder="Email" class="rounded-xl bg-[#030407] border border-white/15 px-3 py-2 text-xs text-white" />
       <input v-model="form.company" type="text" placeholder="Company" class="rounded-xl bg-[#030407] border border-white/15 px-3 py-2 text-xs text-white" />
-      <button type="submit" class="lime-btn rounded-xl text-xs font-bold uppercase">Save Client</button>
+      <button type="submit" class="lime-btn rounded-xl text-xs font-bold uppercase">Save</button>
     </form>
 
     <div v-if="!ws.clients.length" class="rounded-2xl bg-[#080C18] border border-white/10 p-10 text-center space-y-2">

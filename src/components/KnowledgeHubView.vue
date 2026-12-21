@@ -1,19 +1,15 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+  <section class="page">
     <div>
-      <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
-        AI Document &amp; Knowledge Management Agent
-      </div>
-      <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
-        Document Summaries &amp; RAG Search
-      </h2>
+      <h1 class="page-title">Documents</h1>
+        <p class="page-subtitle">Upload project files and search across them.</p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Upload Documents -->
       <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
         <div class="text-xs font-mono-code uppercase text-[#93B8FF]">
-          Upload Project Document (PDF, DOCX, TXT, MD, CSV, JSON)
+          Upload a document <span class="font-normal text-[#5A6580]">PDF, DOCX, TXT, MD, CSV, JSON</span>
         </div>
         <input
           type="file"
@@ -27,7 +23,7 @@
 
         <div class="space-y-2.5 pt-2">
           <div class="text-xs font-mono-code uppercase text-[#93A0C0]">
-            Indexed Documents ({{ ws.documents.length }}) • {{ ws.ragChunks.length }} RAG Chunks
+            Your documents ({{ ws.documents.length }})
           </div>
           <div
             v-for="doc in ws.documents"
@@ -55,7 +51,7 @@
       <!-- RAG Semantic Search -->
       <div class="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
         <div class="text-xs font-mono-code uppercase text-[#BFE268]">
-          Search Across Uploaded Documents, Briefs &amp; Meeting Notes
+          Ask your documents
         </div>
         <form @submit.prevent="runRagSearch" class="flex gap-2">
           <input
@@ -69,7 +65,7 @@
             :disabled="searching"
             class="lime-btn px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider"
           >
-            {{ searching ? 'Searching...' : 'RAG Search' }}
+            {{ searching ? 'Searching...' : 'Search' }}
           </button>
         </form>
 
@@ -142,7 +138,7 @@ async function handleFileUpload(e) {
         return;
       }
       ws.addUploadedDocument(data);
-      uploadStatus.value = `Indexed "${file.name}" (${data.chunks.length} RAG chunks).`;
+      uploadStatus.value = `Indexed "${file.name}" (${data.chunks.length} sections).`;
     } catch {
       uploadError.value = 'Could not upload and parse file.';
       uploadStatus.value = '';

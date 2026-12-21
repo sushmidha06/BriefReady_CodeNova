@@ -142,7 +142,7 @@
             <strong class="text-white">Trust rules:</strong> The model can help read a request but cannot invent one. Verbatim quote checks run in code against the original text, not only in the prompt.
           </div>
           <div>
-            <strong class="text-white">Privacy:</strong> No mandatory accounts, no server-stored pasted text, rate limiter keeps only expiring hashed-IP counters, and training exports use anonymised/consented requests.
+            <strong class="text-white">Privacy:</strong> Accounts are optional; pasted requests are analysed statelessly and never stored. If you sign in, your workspace is saved to your account and can be deleted at any time. Guests stay on-device only; rate limiter keeps only expiring hashed-IP counters, and training exports use anonymised/consented requests.
           </div>
         </div>
       </div>
@@ -236,7 +236,7 @@ const onlineRow1 = [
     accent: 'lime',
     lines: [
       'Primary: Adaption-tuned Tanglish model',
-      'Fallback: Anthropic / OpenAI / Groq',
+      'Fallback: Groq (free tier)',
       'Graceful degradation if unconfigured'
     ]
   },

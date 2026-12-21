@@ -1,14 +1,10 @@
 <template>
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+  <section class="page">
     <!-- Top Welcome & Quick Actions -->
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div class="text-[11px] font-mono-code uppercase tracking-[0.22em] text-[#BFE268]">
-          Lifecycle Command Center
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-grotesk font-bold text-white mt-1">
-          Multi-Agent Workspace Overview
-        </h2>
+        <h1 class="page-title">Overview</h1>
+        <p class="page-subtitle">Everything across your projects at a glance.</p>
       </div>
 
       <div class="flex flex-wrap gap-2.5">

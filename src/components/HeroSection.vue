@@ -171,9 +171,10 @@
 </template>
 
 <script setup>
+import { defineAsyncComponent } from 'vue';
 import { ArrowRight, Play, UserCheck } from 'lucide-vue-next';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
-import HeroCanvas3D from './HeroCanvas3D.vue';
+const HeroCanvas3D = defineAsyncComponent(() => import('./HeroCanvas3D.vue'));
 
 const ws = useWorkspaceStore();
 

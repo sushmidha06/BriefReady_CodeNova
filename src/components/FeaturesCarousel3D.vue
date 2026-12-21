@@ -209,7 +209,7 @@ const features = [
     metricTag: 'LoRA + Quote Guard',
     shortSub: 'shared/llm.js • Zod Verified',
     description:
-      'Adaptive Data cleans & fine-tunes a Tanglish + English LoRA model hosted on Together AI, routed through shared/llm.js with Anthropic/OpenAI fallback, Zod validation, and Quote Guard.',
+      'Adaptive Data cleans & fine-tunes a Tanglish + English LoRA model hosted on Together AI, routed through shared/llm.js with a free-tier Groq fallback, Zod validation, and Quote Guard.',
     ctaLabel: 'Test Request Analyzer',
     module: 'clarify',
     theme: 'lime'

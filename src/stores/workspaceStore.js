@@ -6,6 +6,41 @@ import { INTEGRATION_CATALOG } from '@shared/integrationsRegistry.js';
 const STORAGE_KEY = 'briefready_platform_workspace_v2';
 const SIDEBAR_KEY = 'briefready_sidebar_collapsed_v1';
 
+
+const SYNC_COLLECTIONS = [
+  'projects', 'tasks', 'clients', 'briefs', 'invoices', 'emails', 'messages', 'followUps',
+  'calendarEvents', 'meetings', 'documents', 'ragChunks', 'automations', 'activityLog'
+];
+// last-synced signature per "collection:id" (module-level; not persisted)
+let syncedSigs = new Map();
+let syncTimer = null;
+let syncing = false;
+
+function recordId(rec, i) {
+  return String(rec && rec.id != null ? rec.id : `idx-${i}`).slice(0, 200);
+}
+
+function snapshotRecords(state) {
+  const out = new Map();
+  for (const col of SYNC_COLLECTIONS) {
+    (state[col] || []).forEach((rec, i) => {
+      out.set(`${col}\u0000${recordId(rec, i)}`, { collection: col, id: recordId(rec, i), data: rec });
+    });
+  }
+  out.set('meta\u0000selectedProjectId', { collection: 'meta', id: 'selectedProjectId', data: { value: state.selectedProjectId ?? null } });
+  return out;
+}
+
+async function dataCall(payload) {
+  const res = await fetch('/api/data', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error(`sync ${res.status}`);
+  return res.json();
+}
+
 export const LIFECYCLE_STAGES = [
   'Client Request',
   'Requirement Clarification',
@@ -124,6 +159,8 @@ export const useWorkspaceStore = defineStore('workspace', {
         connected: { google: false, microsoft: false }
       },
       authUser: null,
+      cloudEnabled: false,
+      cloudStatus: 'off',
       authGoogleConfigured: false
     };
   },
@@ -168,6 +205,86 @@ export const useWorkspaceStore = defineStore('workspace', {
   actions: {
     persist() {
       saveState(this);
+      this.scheduleCloudSync();
+    },
+
+    scheduleCloudSync() {
+      if (!this.authUser || !this.cloudEnabled) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => this.pushToCloud(), 1500);
+    },
+
+    async pushToCloud() {
+      if (!this.authUser || !this.cloudEnabled || syncing) return;
+      syncing = true;
+      try {
+        const snap = snapshotRecords(this);
+        const upserts = [];
+        const next = new Map();
+        for (const [k, v] of snap) {
+          const sig = JSON.stringify(v.data);
+          next.set(k, sig);
+          if (syncedSigs.get(k) !== sig) upserts.push(v);
+        }
+        const deletes = [];
+        for (const k of syncedSigs.keys()) {
+          if (!next.has(k)) {
+            const [collection, id] = k.split('\u0000');
+            deletes.push({ collection, id });
+          }
+        }
+        for (let i = 0; i < Math.max(upserts.length, deletes.length); i += 200) {
+          await dataCall({ action: 'push', upserts: upserts.slice(i, i + 200), deletes: deletes.slice(i, i + 200) });
+        }
+        syncedSigs = next;
+        this.cloudStatus = 'synced';
+      } catch {
+        this.cloudStatus = 'error';
+      } finally {
+        syncing = false;
+      }
+    },
+
+    async pullFromCloud() {
+      if (!this.authUser) return;
+      try {
+        const { records } = await dataCall({ action: 'pull' });
+        const cloud = new Map();
+        for (const r of records) cloud.set(`${r.collection}\u0000${r.id}`, r);
+        for (const col of SYNC_COLLECTIONS) {
+          const local = this[col] || [];
+          const cloudRecs = records.filter((r) => r.collection === col).map((r) => r.data);
+          const cloudIds = new Set(cloudRecs.map((r, i) => recordId(r, i)));
+          const localOnly = local.filter((r, i) => !cloudIds.has(recordId(r, i)));
+          if (cloudRecs.length || localOnly.length !== local.length) this[col] = [...cloudRecs, ...localOnly];
+        }
+        const sel = cloud.get('meta\u0000selectedProjectId');
+        if (sel && sel.data?.value) this.selectedProjectId = sel.data.value;
+        // everything pulled counts as already synced; local-only gets pushed next
+        syncedSigs = new Map(records.map((r) => [`${r.collection}\u0000${r.id}`, JSON.stringify(r.data)]));
+        saveState(this);
+        this.cloudEnabled = true;
+        await this.pushToCloud();
+      } catch {
+        this.cloudStatus = 'error';
+      }
+    },
+
+    async onAuthenticated() {
+      try {
+        await dataCall({ action: 'pull' }).then(() => { this.cloudEnabled = true; });
+      } catch {
+        this.cloudEnabled = false;
+        this.cloudStatus = 'off';
+        return;
+      }
+      await this.pullFromCloud();
+    },
+
+    async deleteCloudData() {
+      await dataCall({ action: 'wipe' });
+      syncedSigs = new Map();
+      this.cloudStatus = 'off';
     },
 
     toggleSidebar() {
@@ -210,6 +327,11 @@ export const useWorkspaceStore = defineStore('workspace', {
         this.logActivity(`Project moved to ${stage}`, 'Project', p.name);
         this.persist();
       }
+    },
+
+    // used by EmailAgentView; refreshes OAuth connection state from the integrations catalog
+    async refreshOAuthStatus() {
+      return this.refreshIntegrations();
     },
 
     async refreshIntegrations() {
@@ -548,6 +670,7 @@ export const useWorkspaceStore = defineStore('workspace', {
           const data = await res.json();
           this.authUser = data.user || null;
           this.authGoogleConfigured = Boolean(data.googleOAuthConfigured);
+          if (this.authUser) this.onAuthenticated();
         }
       } catch {
         /* ignore offline */
@@ -564,6 +687,7 @@ export const useWorkspaceStore = defineStore('workspace', {
       if (!res.ok) throw new Error(data.error || 'Account creation failed.');
       this.authUser = data.user;
       this.logActivity(`Created account: ${data.user.email}`, 'Auth');
+      this.onAuthenticated();
       return data.user;
     },
 
@@ -577,6 +701,7 @@ export const useWorkspaceStore = defineStore('workspace', {
       if (!res.ok) throw new Error(data.error || 'Invalid email or password.');
       this.authUser = data.user;
       this.logActivity(`Signed in: ${data.user.email}`, 'Auth');
+      this.onAuthenticated();
       return data.user;
     },
 
@@ -601,6 +726,7 @@ export const useWorkspaceStore = defineStore('workspace', {
       if (!res.ok) throw new Error(data.error || 'Google authentication failed.');
       this.authUser = data.user;
       this.logActivity(`Authenticated with Google: ${data.user.email}`, 'Auth');
+      this.onAuthenticated();
       return data.user;
     },
 
@@ -611,6 +737,14 @@ export const useWorkspaceStore = defineStore('workspace', {
         /* ignore */
       }
       this.authUser = null;
+      this.cloudEnabled = false;
+      this.cloudStatus = 'off';
+      clearTimeout(syncTimer);
+      syncedSigs = new Map();
+      // clear synced data from this device so the next person on it sees nothing
+      for (const col of SYNC_COLLECTIONS) this[col] = [];
+      this.selectedProjectId = null;
+      saveState(this);
     }
   }
 });

@@ -4,13 +4,15 @@ import {
   MULTIMODAL_LIMITS,
   transcribeAudioBuffer
 } from '../shared/multimodal.js';
+import { enforceRateLimit } from '../server/rateLimit.js';
 
 export default async function handler(req, res) {
+  if (!(await enforceRateLimit(req, res))) return;
   if (req.method === 'GET') {
     return res.status(200).json({
       limits: MULTIMODAL_LIMITS,
-      serverVisionConfigured: Boolean(process.env.OPENAI_API_KEY),
-      speechToTextConfigured: Boolean(process.env.OPENAI_API_KEY || process.env.GROQ_API_KEY)
+      serverVisionConfigured: false,
+      speechToTextConfigured: Boolean(process.env.GROQ_API_KEY)
     });
   }
 

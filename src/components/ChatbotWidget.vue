@@ -153,12 +153,12 @@
     <button
       type="button"
       @click="$emit('update:open', !open)"
-      class="group relative flex items-center gap-2.5 px-5 py-3.5 rounded-full lime-btn shadow-[0_14px_40px_rgba(191, 226, 104,0.32)]"
+      class="group relative flex items-center gap-2 px-4 py-2.5 rounded-full lime-btn shadow-lg shadow-black/40"
       aria-label="Toggle BriefReady Chatbot"
     >
       <MessageSquareCode class="w-4 h-4" />
-      <span class="text-xs font-bold uppercase tracking-[0.16em]">
-        {{ open ? 'Close Copilot' : 'AI Copilot' }}
+      <span class="text-xs font-semibold">
+        {{ open ? 'Close' : 'Ask AI' }}
       </span>
     </button>
   </div>
