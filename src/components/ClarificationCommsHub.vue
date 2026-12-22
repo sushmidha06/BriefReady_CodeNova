@@ -105,7 +105,15 @@
                 ></span>
               </div>
               <div class="text-[10px] text-[#7D8FB8] mt-0.5 truncate">
-                {{ ch.noAuth ? 'Copy & Paste' : isAppConnected(ch.id) ? 'Connected' : 'Setup needed' }}
+                {{
+                  ch.noAuth
+                    ? 'Copy & Paste'
+                    : isAppConnected(ch.id)
+                      ? 'Connected'
+                      : ch.id === 'gmail'
+                        ? 'Ready (Web / OAuth)'
+                        : 'Setup needed'
+                }}
               </div>
             </button>
           </div>
@@ -193,9 +201,25 @@
           />
         </div>
 
-        <!-- Connection Warning for disconnected Email / Slack / Discord -->
+        <!-- Connection Notice for disconnected Gmail / Discord -->
         <div
-          v-if="selectedChannel !== 'whatsapp' && !isAppConnected(selectedChannel)"
+          v-if="selectedChannel === 'gmail' && !isAppConnected('gmail')"
+          class="p-3 rounded-xl bg-[#030407] border border-[#1558C9]/40 flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <span class="text-[#B8C7E8]">
+            No OAuth needed — click <strong class="text-white">Open in Gmail ↗</strong> or <strong class="text-white">Email App</strong> below to send pre-filled for free, or connect Gmail for direct in-app sending.
+          </span>
+          <button
+            type="button"
+            @click="ws.setModule('integrations')"
+            class="px-3 py-1 rounded-full bg-[#1558C9]/25 border border-[#1558C9]/60 text-[#CFE0FF] hover:border-[#BFE268]"
+          >
+            Connect Gmail
+          </button>
+        </div>
+
+        <div
+          v-else-if="selectedChannel !== 'whatsapp' && !isAppConnected(selectedChannel)"
           class="p-3 rounded-xl bg-[#030407] border border-amber-400/30 flex flex-wrap items-center justify-between gap-2 text-xs"
         >
           <span class="text-amber-300">
@@ -249,6 +273,25 @@
             <ExternalLink class="w-3.5 h-3.5" />
             Open in WhatsApp
           </a>
+
+          <div v-else-if="selectedChannel === 'gmail' && !isAppConnected('gmail')" class="flex flex-wrap items-center gap-2">
+            <a
+              :href="mailtoHref"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/15 bg-[#030407] text-xs font-medium text-[#DCE7FF] hover:border-[#BFE268]"
+            >
+              <ExternalLink class="w-3.5 h-3.5" />
+              Email App
+            </a>
+            <a
+              :href="gmailComposeHref"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="lime-btn inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider"
+            >
+              <ExternalLink class="w-3.5 h-3.5" />
+              Open in Gmail
+            </a>
+          </div>
 
           <button
             v-else
@@ -521,6 +564,20 @@ const sendTargetValue = computed(() => {
     return recipientEmail.value.trim();
   }
   return selectedTargetChannel.value.trim();
+});
+
+const mailtoHref = computed(() => {
+  const to = encodeURIComponent(recipientEmail.value.trim());
+  const su = encodeURIComponent(draftSubject.value || 'Project Clarification');
+  const body = encodeURIComponent(draftMessage.value || '');
+  return `mailto:${to}?subject=${su}&body=${body}`;
+});
+
+const gmailComposeHref = computed(() => {
+  const to = encodeURIComponent(recipientEmail.value.trim());
+  const su = encodeURIComponent(draftSubject.value || 'Project Clarification');
+  const body = encodeURIComponent(draftMessage.value || '');
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${body}`;
 });
 
 function channelLabel(id) {
