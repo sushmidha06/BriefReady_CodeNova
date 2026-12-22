@@ -1,12 +1,24 @@
 # BriefReady
 
-**AI-Powered Project Requirement Clarification Platform**
+**AI-Powered Project Requirement Clarification Platform by Team CODENOVA**
+
+**Live Website:** [https://briefready-codenova.vercel.app](https://briefready-codenova.vercel.app)
 
 BriefReady converts vague or incomplete client messages into structured, editable project briefs backed by verifiable source evidence. It separates confirmed requirements from ambiguous wording and missing planning decisions—without presenting guesses as facts.
 
 ---
 
+## Team
+
+- **Team Name:** CODENOVA
+- **Team Members:**
+  - Sushmidha M
+  - Sarathy V
+
+---
+
 ## Table of Contents
+- [Team](#team)
 - [Overview](#overview)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
