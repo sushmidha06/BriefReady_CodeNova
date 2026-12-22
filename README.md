@@ -8,17 +8,21 @@ BriefReady converts vague or incomplete client messages into structured, editabl
 
 ---
 
-## Team
+## Team & Contributions
 
 - **Team Name:** CODENOVA
-- **Team Members:**
-  - Sushmidha M
-  - Sarathy V
+
+| Member | Key Contributions (per repository history) |
+| :--- | :--- |
+| **Sushmidha M** | Core BriefReady rule engine & `QuoteGuard` verifier, Vue 3 + Three.js 3D UI & split-container Auth page, Client Clarification Comms Hub (WhatsApp, Gmail Web/OAuth, `mailto:`, Discord), Adaption Tanglish LLM wrapper + dataset exporter, evaluation benchmark, OAuth scope separation, 6-app Integrations focus, auto Google Meet link support, and deployment. |
+| **Sarathy V** | Supabase cloud persistence (`api/data.js`, RLS migration & `workspaceStore` sync), serverless API consolidation (`api/tools.js` & `vercel.json` rewrites), security hardening (`tests/security.test.js`, CSRF OAuth state, production encryption key checks, brute-force rate limiting), `JourneyBar`, dashboard/navigation refinements, and `docs/architecture-adaption` diagram (commit `49eafff`). |
+
+> *Note: Please verify and update individual contribution wording as needed for your event's individual submission form.*
 
 ---
 
 ## Table of Contents
-- [Team](#team)
+- [Team & Contributions](#team--contributions)
 - [Overview](#overview)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -202,17 +206,35 @@ BriefReady runs out of the box using its deterministic rule engine with zero API
 
 ## Automated Evaluation Benchmark (`scripts/run-evaluation.mjs`)
 
-Measured directly across the 20-request annotated benchmark (`node scripts/run-evaluation.mjs`):
+Measured directly across the 20-request annotated benchmark (`node scripts/run-evaluation.mjs`) and full test suite (`npm test`: **11/11 files, 50/50 tests passing**):
 
 | Metric | Target | Measured Benchmark Result |
 | :--- | :--- | :--- |
 | Quote Accuracy (verbatim source match) | `100%` | `100%` (`82 / 82` verified quotes) |
 | Missing-Decision Coverage | `>= 80%` | `100%` (`39 / 39` expected gaps detected) |
+| Vague-Term Coverage | `>= 80%` | `100%` (`22 / 22` vague terms flagged) |
 | False-Confirmed Rate | `< 5%` | `0%` (`0 / 59` confirmed items unverified or vague) |
 | Readiness Status Agreement | `>= 80%` | `95%` (`19 / 20` matching readiness status) |
-| Time to Question List | `~ 1 min` | `36.88 ms` total (`1.844 ms` avg per request) |
+| Time to Question List | `~ 1 min` | `14.8 ms` total (`0.74 ms` avg per request) |
 
 *Note: Human participant studies (freelancer survey responses, interviews, and manual triage baseline sessions) are external empirical activities and are not fabricated by automated scripts.*
+
+---
+
+## Key Improvements & Roadmap
+
+### Key Improvements Delivered
+1. **Evidence Quote Guard & Hybrid Validation**: Every quote is checked verbatim against the original client message (`shared/quoteGuard.js`); optional LLM outputs pass strict Zod validation (`LLMExtractionSchema`) before merging.
+2. **Frictionless, Zero-Cost Client Follow-Up**: Supports both OAuth integrations (Gmail, Google Calendar, Google Drive, Google Meet, GitHub, Discord) and **\$0 zero-OAuth workflows** (`Open in Gmail`, `Email App / mailto:`, `Open in WhatsApp`, Google Calendar prefill, and `New Meet` links).
+3. **Security, Reliability & Auto Google Meet**: Separated basic Google Sign-In scopes (`openid email profile`) from Workspace scopes, trimmed the `br_oauth` cookie under 4 KB, added `conferenceData` auto Google Meet link generation in Calendar, CSRF-protected OAuth state, hashed-IP rate limiting, and Supabase RLS persistence.
+
+### Accessibility & Realistic Roadmap
+- **Accessibility**: Semantic form labels, `role="alert"` validation messages, `aria-label` toggles on password visibility and carousel controls, keyboard-accessible buttons, and high-contrast Midnight/Cobalt/Lime palette.
+- **Planned Next Steps**:
+  - Public Google OAuth verification (dropping restricted `gmail.readonly` in favor of sensitive-only scopes for zero-warning public Workspace connects).
+  - Full WCAG contrast/screen-reader audit and keyboard-shortcut workflow navigation.
+  - Real-world freelancer pilot study comparing manual triage time vs. BriefReady.
+  - Optional server-side transactional email sending (e.g., Resend free tier) for teams without Google OAuth.
 
 ---
 
