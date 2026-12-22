@@ -13,7 +13,7 @@
         <input
           v-model="search"
           type="text"
-          placeholder="Search 17 integrations..."
+          placeholder="Search integrations..."
           class="rounded-full bg-[#080C18] border border-white/15 px-4 py-2 text-xs text-white placeholder-[#5B6B92] focus:outline-none focus:border-[#BFE268]"
         />
         <select
@@ -28,6 +28,44 @@
 
     <div v-if="notice" class="p-3.5 rounded-xl bg-[#1558C9]/15 border border-[#1558C9]/45 text-xs text-[#DCE7FF]">
       {{ notice }}
+    </div>
+
+    <!-- 1-Click Google Workspace Connect Banner -->
+    <div
+      v-if="googleOAuthReady"
+      class="rounded-2xl bg-[#080C18] border p-5 flex flex-wrap items-center justify-between gap-4"
+      :class="googleConnectedCount === 4 ? 'border-[#BFE268]/50' : 'border-[#1558C9]/45'"
+    >
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-grotesk font-bold text-white">Google Workspace (1-Click Connect)</span>
+          <span
+            class="px-2 py-0.5 rounded-full text-[10px] font-mono-code uppercase"
+            :class="googleConnectedCount > 0 ? 'bg-[#BFE268]/15 text-[#BFE268]' : 'bg-white/10 text-[#93A0C0]'"
+          >
+            {{ googleConnectedCount }}/4 connected
+          </span>
+        </div>
+        <p class="text-xs text-[#93A0C0]">
+          Connects Gmail, Google Calendar, Google Drive &amp; Google Meet together in one step. Make sure to check all permission boxes on Google's screen.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          :disabled="connectingGoogle"
+          @click="startOAuth('google')"
+          class="lime-btn px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider disabled:opacity-50"
+        >
+          {{
+            connectingGoogle
+              ? 'Redirecting...'
+              : googleConnectedCount === 4
+                ? 'Reconnect Google Workspace'
+                : 'Connect All Google Apps'
+          }}
+        </button>
+      </div>
     </div>
 
     <!-- Integrations Grid -->
@@ -64,8 +102,26 @@
             <li v-for="(feat, i) in app.enables" :key="i">• {{ feat }}</li>
           </ul>
 
-          <div class="text-[11px] text-[#5A6580]" :title="app.scopes.join(', ')">
-            {{ app.scopes.length }} permission{{ app.scopes.length === 1 ? '' : 's' }}
+          <div class="flex items-center justify-between gap-2 text-[11px] text-[#5A6580]" :title="app.scopes.join(', ')">
+            <span>{{ app.scopes.length }} permission{{ app.scopes.length === 1 ? '' : 's' }}</span>
+            <a
+              v-if="app.id === 'github'"
+              href="https://github.com/settings/tokens/new?scopes=repo,read:user&description=BriefReady"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#93B8FF] hover:text-[#BFE268]"
+            >
+              Create token ↗
+            </a>
+            <a
+              v-else-if="app.id === 'discord'"
+              href="https://discord.com/developers/applications"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[#93B8FF] hover:text-[#BFE268]"
+            >
+              Developer Portal ↗
+            </a>
           </div>
         </div>
 
@@ -104,6 +160,20 @@
                 {{ busyApp === app.id ? '...' : 'Connect' }}
               </button>
             </form>
+            <div
+              v-if="cardFeedback[app.id]"
+              class="text-[11px] rounded-lg px-2.5 py-1.5 border"
+              :class="
+                cardFeedback[app.id].type === 'error'
+                  ? 'bg-[#FF4D6D]/10 border-[#FF4D6D]/40 text-[#FF8FA3]'
+                  : 'bg-emerald-500/10 border-emerald-400/40 text-emerald-300'
+              "
+            >
+              {{ cardFeedback[app.id].text }}
+            </div>
+            <div v-if="app.id === 'discord'" class="text-[10px] text-[#7D8FB8]">
+              Use a <strong class="text-[#DCE7FF]">Bot Token</strong> (Developer Portal → App → Bot → Reset Token).
+            </div>
           </div>
 
           <div v-else class="flex flex-wrap items-center justify-between gap-2">
@@ -144,14 +214,31 @@ const search = ref('');
 const categoryFilter = ref('All');
 const notice = ref('');
 const busyApp = ref('');
+const connectingGoogle = ref(false);
 const tokenInputs = reactive({});
 const showToken = reactive({});
+const cardFeedback = reactive({});
 // OAuth apps get one primary "Connect" button; the token field is an opt-in fallback
 const isOAuthApp = (app) => (app.authType === 'oauth_google' || app.authType === 'oauth_microsoft') && app.oauthConfigured;
 const syncPreview = ref([]);
 const syncAppId = ref('');
 
-onMounted(() => ws.refreshIntegrations());
+const googleApps = computed(() => ws.integrationsCatalog.filter((a) => a.authType === 'oauth_google'));
+const googleOAuthReady = computed(() => googleApps.value.some((a) => a.oauthConfigured));
+const googleConnectedCount = computed(() => googleApps.value.filter((a) => a.connected).length);
+
+onMounted(() => {
+  ws.refreshIntegrations();
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const oauthErr = params.get('oauth_error');
+    if (oauthErr) {
+      notice.value = `Google connection failed: ${oauthErr}. Try clicking "Connect All Google Apps" again and make sure all checkboxes are ticked.`;
+    } else if (params.get('oauth') === 'google') {
+      notice.value = 'Google Workspace connected! Your Gmail, Calendar, Drive, and Meet permissions are ready.';
+    }
+  } catch { /* ignore */ }
+});
 
 const categories = computed(() => [...new Set(ws.integrationsCatalog.map((a) => a.category))]);
 
@@ -166,19 +253,29 @@ const filteredApps = computed(() => {
 
 async function startOAuth(provider) {
   notice.value = '';
-  const res = await fetch(`/api/oauth/${provider}/url`);
-  const data = await res.json();
-  if (data.url) {
-    window.location.href = data.url;
-  } else {
-    notice.value = data.error;
+  if (provider === 'google') connectingGoogle.value = true;
+  try {
+    const res = await fetch(`/api/oauth/${provider}/url`);
+    const data = await res.json();
+    if (res.ok && data.url) {
+      window.location.href = data.url;
+      return;
+    }
+    notice.value = data.error || 'Could not start OAuth connection.';
+  } catch {
+    notice.value = 'Network error starting OAuth connection. Check that the API server is running.';
+  } finally {
+    connectingGoogle.value = false;
   }
 }
 
 async function connectApp(app) {
-  const cred = tokenInputs[app.id];
-  if (!cred || !cred.trim()) {
-    notice.value = `Enter ${app.tokenHint} to verify and connect ${app.name}.`;
+  const cred = String(tokenInputs[app.id] || '').trim();
+  cardFeedback[app.id] = null;
+  if (!cred) {
+    const msg = `Enter ${app.tokenHint} to verify and connect ${app.name}.`;
+    notice.value = msg;
+    cardFeedback[app.id] = { type: 'error', text: msg };
     return;
   }
   busyApp.value = app.id;
@@ -191,13 +288,28 @@ async function connectApp(app) {
     });
     const data = await res.json();
     if (!res.ok) {
-      notice.value = data.error || `Could not verify ${app.name} credential.`;
+      const msg = data.error || `Could not verify ${app.name} credential.`;
+      notice.value = msg;
+      cardFeedback[app.id] = { type: 'error', text: msg };
       return;
     }
     tokenInputs[app.id] = '';
     await ws.refreshIntegrations();
+    const stillConnected = Boolean(ws.integrationsCatalog.find((a) => a.id === app.id)?.connected);
+    if (!stillConnected) {
+      const msg = `${app.name} verified, but the browser could not save the session cookie. Disconnect unused apps or retry.`;
+      notice.value = msg;
+      cardFeedback[app.id] = { type: 'error', text: msg };
+      return;
+    }
     ws.logActivity(`Connected ${app.name} (${data.accountLabel})`, 'Integrations');
-    notice.value = `${app.name} connected as ${data.accountLabel}.`;
+    const okMsg = `${app.name} connected as ${data.accountLabel}.`;
+    notice.value = okMsg;
+    cardFeedback[app.id] = { type: 'success', text: okMsg };
+  } catch {
+    const msg = `Network error connecting ${app.name}. Check that the API server is running.`;
+    notice.value = msg;
+    cardFeedback[app.id] = { type: 'error', text: msg };
   } finally {
     busyApp.value = '';
   }

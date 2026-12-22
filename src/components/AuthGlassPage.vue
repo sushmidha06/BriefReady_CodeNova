@@ -581,7 +581,7 @@ async function submitReset() {
 async function continueWithGoogle() {
   clearAlerts();
   try {
-    const res = await fetch('/api/oauth/google/url');
+    const res = await fetch('/api/oauth/google/url?purpose=auth');
     const data = await res.json();
     if (res.ok && data.url) {
       window.location.href = data.url;

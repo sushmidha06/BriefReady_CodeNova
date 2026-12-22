@@ -1,5 +1,5 @@
 /**
- * Centralized Integration Registry & Live Connectors for 17 Freelancer Apps.
+ * Centralized Integration Registry & Live Connectors.
  *
  * Truthfulness rule:
  * - Never mark an app connected unless real credentials/tokens were verified.
@@ -19,19 +19,6 @@ export const INTEGRATION_CATALOG = [
       'Read & summarize authorized client emails',
       'Detect scope changes & extract tasks/deadlines',
       'Draft & send approved client replies'
-    ]
-  },
-  {
-    id: 'outlook',
-    name: 'Outlook',
-    category: 'Email',
-    authType: 'oauth_microsoft',
-    scopes: ['Mail.Read', 'Mail.Send'],
-    tokenHint: 'Microsoft Graph Access Token or Microsoft 365 OAuth',
-    enables: [
-      'Sync Outlook inbox & sent threads',
-      'Identify unanswered client questions',
-      'Approve & send replies via Microsoft Graph'
     ]
   },
   {
@@ -74,19 +61,6 @@ export const INTEGRATION_CATALOG = [
     ]
   },
   {
-    id: 'slack',
-    name: 'Slack',
-    category: 'Messaging',
-    authType: 'token',
-    scopes: ['channels:history', 'channels:read', 'chat:write'],
-    tokenHint: 'Slack Bot or User OAuth Token (xoxb-... or xoxp-...)',
-    enables: [
-      'Import & summarize project channel discussions',
-      'Extract client requirements & unanswered questions',
-      'Link chat threads to BriefReady projects'
-    ]
-  },
-  {
     id: 'discord',
     name: 'Discord',
     category: 'Messaging',
@@ -100,133 +74,16 @@ export const INTEGRATION_CATALOG = [
     ]
   },
   {
-    id: 'microsoft_teams',
-    name: 'Microsoft Teams',
-    category: 'Messaging',
-    authType: 'oauth_microsoft',
-    scopes: ['Chat.Read', 'ChannelMessage.Read.All'],
-    tokenHint: 'Microsoft Graph Access Token',
-    enables: [
-      'Connect Teams project conversations',
-      'Summarize chat decisions & open questions',
-      'Convert action items into project tasks'
-    ]
-  },
-  {
-    id: 'notion',
-    name: 'Notion',
-    category: 'Documents',
-    authType: 'token',
-    scopes: ['read_content', 'insert_content'],
-    tokenHint: 'Notion Internal Integration Secret (secret_... / ntn_...)',
-    enables: [
-      'Search Notion workspace pages & specs',
-      'Import project docs into RAG knowledge base',
-      'Push approved briefs directly to Notion pages'
-    ]
-  },
-  {
-    id: 'trello',
-    name: 'Trello',
-    category: 'Tasks',
-    authType: 'key_token',
-    scopes: ['read', 'write'],
-    tokenHint: 'Trello API Key + Token ("apiKey:token")',
-    enables: [
-      'List Trello boards & lists',
-      'Send confirmed deliverables as Trello cards',
-      'Sync task progress across boards'
-    ]
-  },
-  {
-    id: 'linear',
-    name: 'Linear',
-    category: 'Tasks',
-    authType: 'token',
-    scopes: ['read', 'write'],
-    tokenHint: 'Linear Personal API Key (lin_api_...)',
-    enables: [
-      'Create Linear issues from confirmed requirements',
-      'Sync priorities & engineering tasks',
-      'Track delivery status against project brief'
-    ]
-  },
-  {
-    id: 'jira',
-    name: 'Jira',
-    category: 'Tasks',
-    authType: 'domain_token',
-    scopes: ['read:jira-work', 'write:jira-work'],
-    tokenHint: 'Atlassian Domain + Email + API Token ("domain|email|token")',
-    enables: [
-      'Connect Jira Cloud projects',
-      'Create issues from BriefReady deliverables',
-      'Monitor sprint progress & blockers'
-    ]
-  },
-  {
-    id: 'asana',
-    name: 'Asana',
-    category: 'Tasks',
-    authType: 'token',
-    scopes: ['default'],
-    tokenHint: 'Asana Personal Access Token',
-    enables: [
-      'Verify Asana workspace & projects',
-      'Convert deliverables into Asana tasks',
-      'Track deadlines & assignees'
-    ]
-  },
-  {
-    id: 'clickup',
-    name: 'ClickUp',
-    category: 'Tasks',
-    authType: 'token',
-    scopes: ['tasks:write'],
-    tokenHint: 'ClickUp Personal API Token (pk_...)',
-    enables: [
-      'Verify ClickUp teams & spaces',
-      'Push confirmed tasks & checklists',
-      'Sync due dates & priorities'
-    ]
-  },
-  {
-    id: 'dropbox',
-    name: 'Dropbox',
-    category: 'Documents',
-    authType: 'token',
-    scopes: ['files.metadata.read', 'files.content.read'],
-    tokenHint: 'Dropbox OAuth Access Token',
-    enables: [
-      'Browse & import project files',
-      'Index shared briefs into RAG search',
-      'Attach client assets to projects'
-    ]
-  },
-  {
-    id: 'zoom',
-    name: 'Zoom',
+    id: 'google_meet',
+    name: 'Google Meet',
     category: 'Meetings',
-    authType: 'token',
-    scopes: ['meeting:read', 'user:read'],
-    tokenHint: 'Zoom Server-to-Server / OAuth Access Token',
+    authType: 'oauth_google',
+    scopes: ['calendar.events'],
+    tokenHint: 'Google OAuth Access Token (with calendar.events)',
     enables: [
-      'Verify Zoom account & list scheduled meetings',
-      'Import cloud meeting transcripts if enabled',
-      'Link meeting notes to projects'
-    ]
-  },
-  {
-    id: 'figma',
-    name: 'Figma',
-    category: 'Design',
-    authType: 'token',
-    scopes: ['file_read'],
-    tokenHint: 'Figma Personal Access Token (figd_...)',
-    enables: [
-      'Verify Figma account & inspect design file metadata',
-      'Link design specs to Visual & Design requirements',
-      'Attach Figma URLs to deliverables'
+      'Automatically generate Google Meet links when a client asks to schedule a meeting',
+      'Attach live Meet links directly to Calendar events',
+      'Share confirmed meeting links with clients'
     ]
   }
 ];
@@ -371,6 +228,14 @@ export async function verifyIntegrationToken(appId, credential) {
       });
       if (!r.ok) throw new Error(`Google Calendar rejected token (${r.status})`);
       return { accountLabel: 'Google Calendar Primary', metadata: {} };
+    }
+
+    case 'google_meet': {
+      const r = await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=1', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!r.ok) throw new Error(`Google Meet (Calendar API) rejected token (${r.status})`);
+      return { accountLabel: 'Google Meet (Auto-Create)', metadata: {} };
     }
 
     case 'gmail': {

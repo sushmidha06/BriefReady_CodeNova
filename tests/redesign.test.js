@@ -124,27 +124,16 @@ describe('Integration Catalog & Workspace Store', () => {
     setActivePinia(createPinia());
   });
 
-  it('exposes all 17 expected freelancer apps with honest disconnected defaults', () => {
-    expect(INTEGRATION_CATALOG).toHaveLength(17);
+  it('exposes the 6 focused integrations with honest disconnected defaults', () => {
+    expect(INTEGRATION_CATALOG).toHaveLength(6);
     const ids = INTEGRATION_CATALOG.map((app) => app.id);
     for (const expected of [
       'gmail',
-      'outlook',
       'google_calendar',
       'google_drive',
       'github',
-      'slack',
       'discord',
-      'notion',
-      'trello',
-      'microsoft_teams',
-      'zoom',
-      'dropbox',
-      'figma',
-      'jira',
-      'asana',
-      'linear',
-      'clickup'
+      'google_meet'
     ]) {
       expect(ids).toContain(expected);
     }
@@ -225,7 +214,7 @@ describe('Redesign Express API Endpoints', () => {
 
       const catalogRes = await requestJson(server, 'GET', '/api/integrations/catalog');
       expect(catalogRes.status).toBe(200);
-      expect(catalogRes.body.apps).toHaveLength(17);
+      expect(catalogRes.body.apps).toHaveLength(6);
       expect(catalogRes.body.apps.every((a) => a.connected === false)).toBe(true);
 
       const invalidConnect = await requestJson(server, 'POST', '/api/integrations/connect', {

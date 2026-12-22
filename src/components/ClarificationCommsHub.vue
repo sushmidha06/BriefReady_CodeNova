@@ -77,7 +77,7 @@
           <div class="text-[10px] font-mono-code uppercase tracking-[0.16em] text-[#93A0C0]">
             Communication Channel
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
               v-for="ch in channels"
               :key="ch.id"
@@ -127,7 +127,7 @@
           </div>
 
           <!-- Email Subject OR Connected Target -->
-          <div v-if="selectedChannel === 'gmail' || selectedChannel === 'outlook'">
+          <div v-if="selectedChannel === 'gmail'">
             <label class="block text-[10px] font-mono-code uppercase text-[#93A0C0] mb-1">
               Client Email Recipient
             </label>
@@ -143,9 +143,9 @@
             </datalist>
           </div>
 
-          <div v-else-if="selectedChannel === 'slack' || selectedChannel === 'discord'">
+          <div v-else-if="selectedChannel === 'discord'">
             <label class="block text-[10px] font-mono-code uppercase text-[#93A0C0] mb-1">
-              {{ selectedChannel === 'slack' ? 'Slack Channel / DM' : 'Discord Channel' }}
+              Discord Channel
             </label>
             <div class="flex gap-1.5">
               <select
@@ -160,13 +160,13 @@
                 v-else
                 v-model="selectedTargetChannel"
                 type="text"
-                :placeholder="selectedChannel === 'slack' ? 'Channel ID (e.g. C0123...)' : 'Discord Channel ID'"
+                placeholder="Discord Channel ID"
                 class="flex-1 rounded-xl bg-[#030407] border border-white/15 px-3 py-2 text-xs text-white"
               />
               <button
                 type="button"
                 @click="loadTargetChannels"
-                :disabled="!isAppConnected(selectedChannel) || loadingChannels"
+                :disabled="!isAppConnected('discord') || loadingChannels"
                 class="px-3 py-2 rounded-xl text-[11px] border border-[#1558C9]/60 text-[#CFE0FF] hover:border-[#BFE268] disabled:opacity-40"
               >
                 {{ loadingChannels ? '...' : 'Load' }}
@@ -182,7 +182,7 @@
         </div>
 
         <!-- Subject Line (Email only) -->
-        <div v-if="selectedChannel === 'gmail' || selectedChannel === 'outlook'">
+        <div v-if="selectedChannel === 'gmail'">
           <label class="block text-[10px] font-mono-code uppercase text-[#93A0C0] mb-1">
             Email Subject
           </label>
@@ -278,7 +278,7 @@
           <div class="text-xs text-[#DCE7FF] space-y-1">
             <div><span class="text-[#7D8FB8]">Channel:</span> {{ channelLabel(selectedChannel) }}</div>
             <div><span class="text-[#7D8FB8]">To:</span> {{ sendTargetValue || 'Missing target!' }}</div>
-            <div v-if="selectedChannel === 'gmail' || selectedChannel === 'outlook'">
+            <div v-if="selectedChannel === 'gmail'">
               <span class="text-[#7D8FB8]">Subject:</span> {{ draftSubject }}
             </div>
           </div>
@@ -343,7 +343,7 @@
         </div>
 
         <p class="text-xs text-[#93A0C0]">
-          Paste the client's reply from Email, Slack, Discord, or WhatsApp. BriefReady extracts only explicitly stated answers and recalculates your Readiness Score without assuming unanswered questions.
+          Paste the client's reply from Email, Discord, or WhatsApp. BriefReady extracts only explicitly stated answers and recalculates your Readiness Score without assuming unanswered questions.
         </p>
 
         <textarea
@@ -467,8 +467,6 @@ const ws = useWorkspaceStore();
 const channels = [
   { id: 'whatsapp', label: 'WhatsApp', noAuth: true },
   { id: 'gmail', label: 'Gmail', noAuth: false },
-  { id: 'outlook', label: 'Outlook', noAuth: false },
-  { id: 'slack', label: 'Slack', noAuth: false },
   { id: 'discord', label: 'Discord', noAuth: false }
 ];
 
@@ -519,7 +517,7 @@ const importableMessages = computed(() => {
 });
 
 const sendTargetValue = computed(() => {
-  if (selectedChannel.value === 'gmail' || selectedChannel.value === 'outlook') {
+  if (selectedChannel.value === 'gmail') {
     return recipientEmail.value.trim();
   }
   return selectedTargetChannel.value.trim();
@@ -537,7 +535,7 @@ async function rebuildDraft(useServerAi = false) {
   if (!store.analysis) return;
   const payload = {
     analysis: store.analysis,
-    channel: selectedChannel.value === 'gmail' || selectedChannel.value === 'outlook' ? 'email' : selectedChannel.value,
+    channel: selectedChannel.value === 'gmail' ? 'email' : selectedChannel.value,
     tone: tone.value,
     length: lengthMode.value,
     clientName: clientName.value
@@ -578,7 +576,7 @@ function selectChannel(id) {
   channelOptions.value = [];
   selectedTargetChannel.value = '';
   rebuildDraft(false);
-  if ((id === 'slack' || id === 'discord') && isAppConnected(id)) {
+  if (id === 'discord' && isAppConnected(id)) {
     loadTargetChannels();
   }
 }
@@ -589,7 +587,7 @@ function toggleShorten() {
 }
 
 async function loadTargetChannels() {
-  if (selectedChannel.value !== 'slack' && selectedChannel.value !== 'discord') return;
+  if (selectedChannel.value !== 'discord') return;
   loadingChannels.value = true;
   sendFeedback.value = null;
   try {
@@ -625,9 +623,9 @@ function openSendConfirmation() {
     sendFeedback.value = {
       type: 'error',
       text:
-        selectedChannel.value === 'gmail' || selectedChannel.value === 'outlook'
+        selectedChannel.value === 'gmail'
           ? 'Enter a client recipient email address before sending.'
-          : 'Select or enter a target Slack or Discord channel before sending.'
+          : 'Select or enter a target Discord channel before sending.'
     };
     return;
   }

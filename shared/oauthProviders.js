@@ -9,13 +9,24 @@ import crypto from 'crypto';
  * on both local Express and Vercel serverless without storing user secrets in plaintext.
  */
 
+const GOOGLE_AUTH_SCOPES = ['openid', 'email', 'profile'].join(' ');
+
 const GOOGLE_SCOPES = [
   'https://www.googleapis.com/auth/gmail.readonly',
   'https://www.googleapis.com/auth/gmail.send',
   'https://www.googleapis.com/auth/calendar.readonly',
   'https://www.googleapis.com/auth/calendar.events',
-  'https://www.googleapis.com/auth/userinfo.email'
+  'https://www.googleapis.com/auth/drive.readonly',
+  'https://www.googleapis.com/auth/userinfo.email',
+  'https://www.googleapis.com/auth/userinfo.profile'
 ].join(' ');
+
+export function hasGoogleScope(googleToken, keyword) {
+  if (!googleToken?.access_token) return false;
+  // Direct tokens pasted by users do not carry a `scope` string; keep those working.
+  if (googleToken.scope === undefined) return true;
+  return String(googleToken.scope).toLowerCase().includes(String(keyword).toLowerCase());
+}
 
 const MICROSOFT_SCOPES = [
   'offline_access',
@@ -64,11 +75,30 @@ function stateCookie(value, maxAgeSec) {
 }
 
 /** Create a random OAuth `state`, bound to the provider, and store it in a short-lived signed cookie. */
-export function beginOAuthState(res, provider) {
+export function beginOAuthState(res, provider, returnOrigin = '') {
   const nonce = crypto.randomBytes(24).toString('base64url');
-  const payload = encryptTokenPayload({ n: nonce, p: provider, exp: Date.now() + 10 * 60 * 1000 });
+  const payload = encryptTokenPayload({
+    n: nonce,
+    p: provider,
+    ro: sanitizeReturnOrigin(returnOrigin),
+    exp: Date.now() + 10 * 60 * 1000
+  });
   appendSetCookie(res, stateCookie(payload, 600));
   return nonce;
+}
+
+function sanitizeReturnOrigin(candidate) {
+  if (!candidate) return '';
+  try {
+    const u = new URL(String(candidate));
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') {
+      return u.origin;
+    }
+    return '';
+  } catch {
+    return '';
+  }
 }
 
 /** Verify the `state` returned by the provider against the cookie (one-time use). */
@@ -81,6 +111,13 @@ export function consumeOAuthState(req, res, provider, returnedState) {
   const a = Buffer.from(String(saved.n));
   const b = Buffer.from(String(returnedState));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/** Read the optional validated return origin from the OAuth state cookie before consuming it. */
+export function peekOAuthReturnOrigin(req) {
+  const cookies = parseCookies(req.headers?.cookie || '');
+  const saved = decryptTokenPayload(cookies.br_oauth_state);
+  return sanitizeReturnOrigin(saved?.ro || '');
 }
 
 export function encryptTokenPayload(obj) {
@@ -142,17 +179,19 @@ export function getProviderConfigStatus() {
   };
 }
 
-export function getGoogleAuthUrl(origin, state) {
+export function getGoogleAuthUrl(origin, state, purpose = 'integrations') {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) return null;
   const redirectUri = `${origin}/api/oauth/google/callback`;
+  const isAuthOnly = purpose === 'auth';
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: 'code',
-    scope: GOOGLE_SCOPES,
-    access_type: 'offline',
-    prompt: 'consent',
+    scope: isAuthOnly ? GOOGLE_AUTH_SCOPES : GOOGLE_SCOPES,
+    ...(isAuthOnly
+      ? { prompt: 'select_account' }
+      : { access_type: 'offline', prompt: 'consent' }),
     ...(state ? { state } : {})
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
@@ -268,7 +307,14 @@ export async function sendGmailMessage(accessToken, { to, subject, body }) {
     },
     body: JSON.stringify({ raw })
   });
-  if (!res.ok) throw new Error(`Gmail send failed (${res.status})`);
+  if (!res.ok) {
+    let reason = '';
+    try {
+      const e = await res.json();
+      reason = e?.error?.errors?.[0]?.reason || e?.error?.details?.[0]?.reason || e?.error?.status || e?.error?.message || '';
+    } catch { /* ignore */ }
+    throw new Error(`Gmail send failed (${res.status}) ${reason}`.trim());
+  }
   return res.json();
 }
 
@@ -333,19 +379,31 @@ export async function fetchGoogleCalendarEvents(accessToken) {
   }));
 }
 
-export async function createGoogleCalendarEvent(accessToken, { title, start, end, description = '' }) {
-  const res = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+export async function createGoogleCalendarEvent(accessToken, { title, start, end, description = '', createMeet = false }) {
+  const payload = {
+    summary: title,
+    description,
+    start: { dateTime: new Date(start).toISOString() },
+    end: { dateTime: new Date(end).toISOString() }
+  };
+  if (createMeet) {
+    payload.conferenceData = {
+      createRequest: {
+        requestId: `br-meet-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        conferenceSolutionKey: { type: 'hangoutsMeet' }
+      }
+    };
+  }
+  const url = createMeet
+    ? 'https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1'
+    : 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({
-      summary: title,
-      description,
-      start: { dateTime: new Date(start).toISOString() },
-      end: { dateTime: new Date(end).toISOString() }
-    })
+    body: JSON.stringify(payload)
   });
   if (!res.ok) throw new Error(`Google Calendar create failed (${res.status})`);
   return res.json();

@@ -608,6 +608,9 @@ export const useWorkspaceStore = defineStore('workspace', {
         taskId: ev.taskId || null,
         description: ev.description || '',
         provider: ev.provider || 'workspace',
+        hangoutLink: ev.hangoutLink || '',
+        meetFallbackUrl: ev.meetFallbackUrl || '',
+        htmlLink: ev.htmlLink || '',
         prefillUrl: ev.prefillUrl || ''
       };
       this.calendarEvents.push(item);

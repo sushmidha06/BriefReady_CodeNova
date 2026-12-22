@@ -31,6 +31,8 @@ import {
   getMicrosoftAuthUrl,
   getOAuthTokensFromReq,
   getProviderConfigStatus,
+  hasGoogleScope,
+  peekOAuthReturnOrigin,
   sendGmailMessage,
   sendOutlookMessage,
   setOAuthCookie
@@ -84,8 +86,21 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Unknown OAuth provider.' });
     }
     if (oauthAction === 'url') {
-      const state = beginOAuthState(res, oauthProvider);
-      const url = oauthProvider === 'google' ? getGoogleAuthUrl(origin, state) : getMicrosoftAuthUrl(origin, state);
+      let returnOrigin = '';
+      if (req.headers.origin) {
+        returnOrigin = req.headers.origin;
+      } else if (req.headers.referer) {
+        try {
+          returnOrigin = new URL(req.headers.referer).origin;
+        } catch {
+          returnOrigin = '';
+        }
+      }
+      const state = beginOAuthState(res, oauthProvider, returnOrigin);
+      const url =
+        oauthProvider === 'google'
+          ? getGoogleAuthUrl(origin, state, query.purpose)
+          : getMicrosoftAuthUrl(origin, state);
       if (!url) {
         return res.status(400).json({
           configured: false,
@@ -96,7 +111,15 @@ export default async function handler(req, res) {
     }
 
     if (oauthAction === 'callback') {
+      const returnOrigin = peekOAuthReturnOrigin(req);
       const code = query.code;
+      if (query.error) {
+        res.setHeader(
+          'Location',
+          `${returnOrigin}/?oauth=${oauthProvider}&oauth_error=${encodeURIComponent(String(query.error))}#workspace-hub`
+        );
+        return res.status(302).end();
+      }
       if (!code) return res.status(400).send('Missing OAuth code');
       if (!consumeOAuthState(req, res, oauthProvider, query.state)) {
         return res.status(400).send('Invalid or expired OAuth state. Please start the sign-in again.');
@@ -104,7 +127,16 @@ export default async function handler(req, res) {
       try {
         if (oauthProvider === 'google') {
           const tok = await exchangeGoogleCode(code, origin);
-          setOAuthCookie(res, { ...tokens, google: tok });
+          const grantedScope = String(tok?.scope || '');
+          const hasWorkspaceScopes =
+            grantedScope.includes('gmail') ||
+            grantedScope.includes('calendar') ||
+            grantedScope.includes('drive');
+          if (hasWorkspaceScopes) {
+            // Strip large id_token so br_oauth stays well under the 4KB browser cookie limit
+            const { id_token: _unusedIdToken, ...slimGoogleTok } = tok;
+            setOAuthCookie(res, { ...tokens, google: slimGoogleTok });
+          }
           if (tok?.access_token) {
             await signInOrRegisterWithGoogleAccessToken(res, req, tok.access_token).catch((e) => {
               console.error('[oauth/callback] app sign-in failed:', e?.message);
@@ -115,11 +147,15 @@ export default async function handler(req, res) {
           const tok = await exchangeMicrosoftCode(code, origin);
           setOAuthCookie(res, { ...tokens, microsoft: tok });
         }
-        res.setHeader('Location', '/?oauth=' + oauthProvider + '#workspace-hub');
+        res.setHeader('Location', `${returnOrigin}/?oauth=${oauthProvider}#workspace-hub`);
         return res.status(302).end();
       } catch (e) {
         console.error('OAuth callback error:', e?.message);
-        return res.status(500).send('OAuth sign-in failed. Please try again.');
+        res.setHeader(
+          'Location',
+          `${returnOrigin}/?oauth=${oauthProvider}&oauth_error=${encodeURIComponent(e?.message || 'OAuth sign-in failed')}#workspace-hub`
+        );
+        return res.status(302).end();
       }
     }
 
@@ -139,7 +175,13 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && intAction === 'catalog') {
       const cfg = getProviderConfigStatus();
       const apps = INTEGRATION_CATALOG.map((app) => {
-        const isGoogle = app.authType === 'oauth_google' && Boolean(tokens.google?.access_token);
+        const isGoogle =
+          app.authType === 'oauth_google' &&
+          (app.id === 'gmail'
+            ? hasGoogleScope(tokens.google, 'gmail')
+            : app.id === 'google_drive'
+              ? hasGoogleScope(tokens.google, 'drive')
+              : hasGoogleScope(tokens.google, 'calendar'));
         const isMs = app.authType === 'oauth_microsoft' && Boolean(tokens.microsoft?.access_token);
         const appRecord = savedApps[app.id];
         const connected = Boolean(appRecord?.token || isGoogle || isMs);
@@ -171,7 +213,10 @@ export default async function handler(req, res) {
             lastSyncedAt: new Date().toISOString()
           }
         };
-        const nextTokens = { ...tokens, apps: nextApps };
+        const slimGoogle = tokens.google
+          ? (({ id_token: _unusedIdToken, ...rest }) => rest)(tokens.google)
+          : undefined;
+        const nextTokens = { ...tokens, ...(slimGoogle ? { google: slimGoogle } : {}), apps: nextApps };
         if (appId === 'gmail' || appId === 'google_calendar' || appId === 'google_drive') {
           nextTokens.google = { access_token: String(credential).trim() };
         }
@@ -226,6 +271,10 @@ export default async function handler(req, res) {
         }
         return res.status(400).json({ error: `Channel listing is supported for Slack and Discord.` });
       } catch (e) {
+        if (appId === 'gmail' || appId === 'outlook') {
+          const { status, error } = providerError(appId, e);
+          return res.status(status).json({ error });
+        }
         return res.status(502).json({ error: e.message });
       }
     }
@@ -241,8 +290,10 @@ export default async function handler(req, res) {
 
       try {
         if (appId === 'gmail') {
-          const tok = savedApps.gmail?.token || tokens.google?.access_token;
-          if (!tok) return res.status(400).json({ error: 'Gmail is not connected. Connect Gmail in Integrations first.' });
+          const tok =
+            savedApps.gmail?.token ||
+            (hasGoogleScope(tokens.google, 'gmail') ? tokens.google?.access_token : null);
+          if (!tok) return res.status(400).json({ error: 'Gmail is not connected with send permission. Connect Gmail in Integrations and allow Gmail access.' });
           const sent = await sendGmailMessage(tok, {
             to: target,
             subject: subject || 'Project Clarification Request',
@@ -278,6 +329,10 @@ export default async function handler(req, res) {
 
         return res.status(400).json({ error: `Sending is not supported for "${appId}".` });
       } catch (e) {
+        if (appId === 'gmail' || appId === 'outlook') {
+          const { status, error } = providerError(appId, e);
+          return res.status(status).json({ error });
+        }
         return res.status(502).json({ error: e.message });
       }
     }
@@ -299,7 +354,7 @@ export default async function handler(req, res) {
       return res.status(200).json({
         ...getProviderConfigStatus(),
         connected: {
-          google: Boolean(tokens.google?.access_token),
+          google: hasGoogleScope(tokens.google, 'gmail') || Boolean(tokens.apps?.gmail?.token),
           microsoft: Boolean(tokens.microsoft?.access_token)
         }
       });
